@@ -174,5 +174,37 @@ function patchPageBreakRules(html,options) {
    replace('beforeCost = lIdx === 0 ? wrapped.beforePx : 0;','beforeCost = lIdx === 0 && !curPage.autoFlowBreak ? wrapped.beforePx : 0;');
   }
  }
+ return options.noteWidows?patchFootnoteWidows(html):html;
+}
+function fitFootnoteFragmentEnd(note,start,end,maxHeight) {
+ const lines=note.lines;
+ if(end<lines.length && end>start) {
+  const para=lines[end].paraIndex,st=lines[end].layout||{};
+  let a=end,b=end;while(a>0&&lines[a-1].paraIndex===para)a--;while(b<lines.length&&lines[b].paraIndex===para)b++;
+  const shown=end-Math.max(a,start),remaining=b-end;
+  const wholeHeight=lines.slice(a,b).reduce((sum,l)=>sum+l.beforePx+l.heightPx+l.afterPx,0);
+  if(shown>0) {
+   if(st.keepLines&&wholeHeight<=maxHeight)end=Math.max(a,start);
+   else if(st.widowControl!==false) {
+    if(shown===1||remaining===1&&shown===2)end=Math.max(a,start);
+    else if(remaining===1)end--;
+   }
+  }
+ }
+ return end;
+}
+function patchFootnoteWidows(html) {
+ const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Ambiguous note split correction '+from.slice(0,50));html=html.replace(from,to);};
+ replace("const count=st.keepLines ? end-start : Math.min(end-start,st.widowControl===false ? 1 : 2);","const count=st.keepLines ? end-start : Math.min(end-start,st.widowControl===false ? 1 : end-start===3 ? 3 : 2);");
+ replace('        function appendNotePart(item, bodyReserve) {',fitFootnoteFragmentEnd.toString()+'\n        function appendNotePart(item, bodyReserve) {');
+ replace(`          if (end === start) return false;
+          // Avoid a lone continuation line when two or more fit in this fragment.
+          if (note.lines.length - end === 1 && end - start > 2) {
+            end--;
+            const last = note.lines[end];
+            height -= last.beforePx + last.heightPx + last.afterPx;
+          }`,`          end=fitFootnoteFragmentEnd(note,start,end,curPage.availHeightPx-separatorHeightPx);
+          if (end === start) return false;
+          height=note.lines.slice(start,end).reduce((sum,line)=>sum+line.beforePx+line.heightPx+line.afterPx,0);`);
  return html;
 }
