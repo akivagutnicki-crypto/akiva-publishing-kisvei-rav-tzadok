@@ -190,7 +190,7 @@
   }
   // Gemini engine: the user's own Gemini key, kept only in this browser and sent only with Gemini requests.
   const GEMINI_STORE = 'seferstudio.geminiKey';
-  const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+  const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
   function geminiKey() {
     const value = (find('studio-gemini-key')?.value || '').trim();
     if (!/^[A-Za-z0-9._-]{20,200}$/.test(value)) throw new Error('Paste your Gemini API key in the Gemini key box to use the Gemini engine.');

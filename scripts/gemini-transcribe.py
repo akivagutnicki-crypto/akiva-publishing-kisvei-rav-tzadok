@@ -8,7 +8,7 @@ import json, os, sys, time, urllib.request, urllib.error
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
 AUDIO = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-2.5-flash').split(',') if m]
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
 PROMPT = """You are transcribing a recorded Torah shiur (lecture) given in English mixed with Hebrew and Aramaic, mostly on the writings of Rav Tzadok HaKohen of Lublin.
 
 Write a complete, verbatim transcript of the whole recording, from the first word to the last. Do not summarize, shorten or skip anything.
