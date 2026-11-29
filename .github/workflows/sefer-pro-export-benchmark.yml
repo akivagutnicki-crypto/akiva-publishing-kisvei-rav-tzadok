@@ -8,6 +8,8 @@ on:
       - scripts/sefer-pro-export-benchmark.py
       - scripts/sefer-pro-browser-benchmark.mjs
       - scripts/sefer-pro-pdf-audit.py
+      - scripts/sefer-pro-layout-probe.mjs
+      - scripts/sefer-pro-layout-reference.py
       - dist/sefer-studio/index.html
       - dist/sefer-studio/studio-pdf-download.js
   workflow_dispatch:
@@ -17,6 +19,48 @@ permissions:
   actions: read
 
 jobs:
+  layout-probe:
+    if: contains(github.event.head_commit.message, '[layout-probe]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sefer-pro-layout-probe.mjs
+            /scripts/sefer-pro-layout-reference.py
+            /dist/sefer-studio/index.html
+            /dist/sefer-studio/studio-pdf-download.js
+            /sources/akiva/docx/Tzidkas_HaTzaddik_Volume_I_7x10.docx
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install layout inspection tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sefer-pro-benchmark" playwright
+          "$RUNNER_TEMP/sefer-pro-benchmark/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46232847459
+          name: tzidkas-libreoffice-comparison
+          path: libreoffice-reference
+      - name: Locate the actual reference page starts and line spacing
+        run: |
+          mkdir -p layout-probe-output
+          python3 scripts/sefer-pro-layout-reference.py
+      - name: Compare source-preserving pagination corrections
+        run: node scripts/sefer-pro-layout-probe.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tzidkas-layout-probe
+          path: layout-probe-output
+          retention-days: 7
   audit-prepared:
     if: contains(github.event.head_commit.message, '[audit-only]')
     runs-on: ubuntu-24.04
@@ -46,7 +90,7 @@ jobs:
           path: sefer-pro-benchmark-output/pdf-audit.json
           retention-days: 7
   sefer-pro:
-    if: "!contains(github.event.head_commit.message, '[audit-only]')"
+    if: "!contains(github.event.head_commit.message, '[audit-only]') && !contains(github.event.head_commit.message, '[layout-probe]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
