@@ -251,7 +251,7 @@ export function finalize(site) {
   const shelf = html
     .replace(INFO_OLD, `  'Tiferet Yosef': {d:'Rabbi Mordechai Yosef Elazar Leiner of Radzin on the festivals, the Torah and the Talmud.'},`)
     .replace(INFO_LAST, `  "Sha'ar HaEmunah VeYesod HaChasidut": {d:'Rabbi Gershon Henoch of Radzin: the introduction and entrance gate to the Beit Yaakov, and the essay on Divine Providence. Complete interlinear edition with source notes.'},
-  "Ne'ot Deshe": {d:'Izhbitz–Radzin teachings on the Torah and the festivals. Complete interlinear edition with source notes.'},
+  "Ne'ot Deshe": {d:'Rabbi Shmuel Dov Asher Leiner of Biskovitz, son of the Mei HaShiloach, on the Torah and the festivals, in the Izhbitz–Radzin tradition. Complete interlinear edition with source notes.'},
   'Tiferet HaChanokhi': {d:'Rabbi Gershon Henoch of Radzin on the holy Zohar, parashah by parashah. Complete interlinear edition with source notes.'},
   'Ein HaTekhelet': {d:'Rabbi Gershon Henoch of Radzin: the third treatise on the renewal of techeiles. Complete interlinear edition with source notes.'},
   'Ptil Tekhelet': {d:'Rabbi Gershon Henoch of Radzin: the second treatise on techeiles, its signs, dyeing and tying. Complete interlinear edition with source notes.'},

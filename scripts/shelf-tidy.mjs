@@ -12,6 +12,9 @@ export function tidyShelf(html) {
   const table = html.slice(start, end).replace(/^(  (?:'(?:[^'\\]|\\.)*'|"[^"]*"): \{d:')((?:[^'\\]|\\.)*)(')/gm,
     (m, a, d, z) => a + dropSefariaSentences(d) + z);
   html = html.slice(0, start) + table + html.slice(end);
+  // Ne'ot Deshe: say whose sefer it is, like the other descriptions
+  html = html.split(`"Ne'ot Deshe": {d:'Izhbitz–Radzin teachings on the Torah and the festivals.`)
+    .join(`"Ne'ot Deshe": {d:'Rabbi Shmuel Dov Asher Leiner of Biskovitz, son of the Mei HaShiloach, on the Torah and the festivals, in the Izhbitz–Radzin tradition.`);
   // 2. the Meshiv HaTa'anah notice on the home page
   html = html.split('Read the Hebrew with phrase-by-phrase English, editorial explanations, topic headings, and linked Sefaria sources.')
     .join('Read the Hebrew with phrase-by-phrase English, editorial explanations and topic headings.');

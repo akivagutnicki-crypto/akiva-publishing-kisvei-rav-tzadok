@@ -11,4 +11,5 @@ assert.equal(html.split(SHELF_TIDY_MARKER).length, 2, 'One Beit Yaakov shelf car
 assert(html.includes('${shelfCards(list)}'), 'Shelf uses the grouped cards');
 assert(!html.includes('Lech Lecha · earlier study DOCX'), 'Lech Lecha labels restored');
 assert.equal(tidyShelf(html), html, 'Tidy is stable');
+assert(html.includes(`"Ne'ot Deshe": {d:'Rabbi Shmuel Dov Asher Leiner of Biskovitz, son of the Mei HaShiloach`), 'Ne\'ot Deshe description names its author');
 console.log('Reader shelf tidy checks out.');
