@@ -19,6 +19,12 @@ const browser = await chromium.launch({headless:true});
 const context = await browser.newContext({acceptDownloads:true,serviceWorkers:'block',viewport:{width:1440,height:1100},locale:'en-US'});
 const page = await context.newPage();
 const diagnostics = [];
+const serviceTiming=new Map();
+const isPdfService=url=>url.startsWith('https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/studio-api/');
+const servicePath=url=>new URL(url).pathname.replace(/session\/[^/]+\//,'session/[id]/');
+page.on('request',request=>{if(isPdfService(request.url()))serviceTiming.set(request,performance.now());});
+page.on('response',response=>{if(isPdfService(response.url()))console.log('PDF_SERVICE_RESPONSE '+JSON.stringify({path:servicePath(response.url()),status:response.status(),seconds:+((performance.now()-(serviceTiming.get(response.request())||performance.now()))/1000).toFixed(2)}));});
+page.on('requestfailed',request=>{if(isPdfService(request.url()))console.log('PDF_SERVICE_REQUEST_FAILED '+JSON.stringify({path:servicePath(request.url()),error:request.failure()?.errorText}));});
 let requestMetadata, completedMetadata;
 page.on('console', message => {
   const text = message.text();
@@ -63,7 +69,9 @@ try {
   let automaticDownloads=0;
   page.on('download',()=>automaticDownloads++);
   await page.getByRole('button',{name:'Prepare PDF',exact:true}).click();
-  await page.locator('#status-pdf-export').filter({hasText:'PDF ready:'}).waitFor({state:'visible',timeout:130000});
+  await page.locator('#status-pdf-export').filter({hasText:/^(PDF ready:|PDF:)/}).waitFor({state:'visible',timeout:130000});
+  const preparedStatus=await page.locator('#status-pdf-export').innerText();
+  if(!preparedStatus.startsWith('PDF ready:'))throw Error(preparedStatus);
   if(automaticDownloads!==0)throw new Error('Prepare PDF unexpectedly triggered a browser download');
   const preparedLink=page.locator('#status-pdf-file');
   await preparedLink.waitFor({state:'visible',timeout:10000});
