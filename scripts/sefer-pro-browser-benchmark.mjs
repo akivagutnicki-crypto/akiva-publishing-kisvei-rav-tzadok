@@ -1,3 +1,4 @@
+import {applyReconciliation} from './sefer-pro-reconciliation-candidate.mjs';
 // Integration test in an isolated CI browser. No files touch the user's Chrome.
 import {createRequire} from 'node:module';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -31,7 +32,7 @@ page.on('pageerror', error => diagnostics.push(error.message.slice(0,300)));
 // Other app assets/CDNs remain the live published versions; no auth is bypassed.
 await page.route(base+'**', async route => {
   const url = new URL(route.request().url());
-  if (url.pathname === new URL(base).pathname) return route.fulfill({contentType:'text/html',body:await readFile('dist/sefer-studio/index.html')});
+  if (url.pathname === new URL(base).pathname) return route.fulfill({contentType:'text/html',body:applyReconciliation(await readFile('dist/sefer-studio/index.html','utf8'))});
   if (url.pathname.endsWith('/studio-pdf-download.js')) return route.fulfill({contentType:'application/javascript',body:await readFile('dist/sefer-studio/studio-pdf-download.js')});
   return route.continue();
 });
