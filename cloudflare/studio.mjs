@@ -182,14 +182,22 @@ async function rateLimit(request,env,label) {
   assert(result.success,'Please wait before creating another connection.',429,'rate_limited');
 }
 
+// Native Codex uses an IP-loopback callback with an ephemeral listener port.
+// Keep the host and callback path narrow; web callbacks remain exact matches.
+const loopbackRedirect = value => typeof value === 'string' && /^http:\/\/127\.0\.0\.1(?::[0-9]{1,5})?\/callback(?:\/[A-Za-z0-9_-]{8,200})?$/.test(value);
 function validRedirect(value) {
   try {
     const url = new URL(value);
     if (url.username || url.password || url.hash || url.search) return false;
+    if (loopbackRedirect(value)) return true;
     if (url.origin === 'https://chatgpt.com') return url.pathname === '/connector_platform_oauth_redirect' || /^\/connector\/oauth\/[A-Za-z0-9_-]{8,200}$/.test(url.pathname);
     // Claude (claude.ai web, desktop and mobile custom connectors)
     return (url.origin === 'https://claude.ai' || url.origin === 'https://claude.com') && url.pathname === '/api/mcp/auth_callback';
   } catch { return false; }
+}
+function registeredRedirect(registered,value) {
+  if (!validRedirect(value)) return false;
+  return registered.some(uri => uri === value || validRedirect(uri) && loopbackRedirect(uri) && loopbackRedirect(value) && new URL(uri).pathname === new URL(value).pathname);
 }
 function scopeList(raw) {
   assert(typeof raw === 'string' && raw.length <= 100,'Invalid OAuth scope.');
@@ -203,7 +211,7 @@ function consentPage(data,error = '') {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect Sefer Pro</title><style>body{font:16px/1.6 system-ui,sans-serif;color:#18243a;background:#f2f5fa;margin:0;padding:28px}main{max-width:620px;margin:6vh auto;background:white;border:1px solid #d9e0eb;border-radius:18px;padding:30px}h1{line-height:1.2;font-size:27px}label{display:block;font-weight:650;margin-top:22px}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #8996ac;border-radius:6px;font:14px monospace}button{background:#1e40af;color:white;font:600 16px system-ui;border:0;border-radius:7px;padding:12px 18px;margin-top:20px}small{color:#526079}.notice{padding:15px;background:#eef3ff;border-radius:8px}.error{color:#a31926}code{overflow-wrap:anywhere}</style><main><h1>Connect Sefer Pro</h1><p>Approve ${html(data.clientName)} once to work with the document open in Sefer Pro on this computer. Your connection is remembered for future use.</p><div class="notice"><b>Requested access</b><br>${html(scopes)}<br><small>Client: ${html(data.clientName)}<br>Return destination: ${html(new URL(data.redirectUri).origin)}<br>Scopes: ${html(data.scopes.join(', '))}</small></div><p>The connection stays active on that computer until you click Disconnect in Sefer Pro, or after 30 days without opening Sefer Pro. While Sefer Pro is closed, Claude is asked to wait until you open it again. Manuscript snippets and command receipts pass through your Cloudflare service while connected; this does not publish your manuscript.</p>${error?'<p class="error">'+html(error)+'</p>':''}<form method="post" action="/studio-oauth/authorize"><input type="hidden" name="request_id" value="${html(data.requestId)}"><input type="hidden" name="csrf" value="${html(data.csrf)}"><label for="pairing">Connection code from Sefer Pro</label><p><small>In Sefer Pro, open “Connect Claude / ChatGPT” and choose “Copy setup code”. Paste it here, review the access above, and connect. This pairing step is needed once for each AI app. ${edit?'Enable text editing there before connecting with write access.':''}</small></p><input id="pairing" name="pairing_code" type="password" autocomplete="off" spellcheck="false" required maxlength="60"><button type="submit">Connect Sefer Pro</button></form><p><small>You can revoke access any time with Disconnect in Sefer Pro.</small></p></main></html>`;
 }
 // same-origin: with no-referrer, browsers send `Origin: null` when the consent form posts back, and the form is refused.
-const pageHeaders = cookie => ({'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'same-origin','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://claude.ai https://claude.com https://chatgpt.com; base-uri 'none'; frame-ancestors 'none'",...(cookie?{'set-cookie':cookie}:{})});
+const pageHeaders = (cookie,redirectUri) => ({'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'same-origin','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"+(validRedirect(redirectUri)?' '+new URL(redirectUri).origin:'')+"; base-uri 'none'; frame-ancestors 'none'",...(cookie?{'set-cookie':cookie}:{})});
 
 async function authorize(request,env) {
   if (request.method === 'GET') {
@@ -212,7 +220,7 @@ async function authorize(request,env) {
     assert(p.response_type === 'code', 'Only the authorization-code flow is supported.');
     assert(HEX_ID.test(p.client_id || ''), 'Unknown OAuth client.',400,'invalid_client');
     const client = await internal(env,'client',p.client_id,'client/read');
-    assert(client.redirectUris.includes(p.redirect_uri) && validRedirect(p.redirect_uri), 'The callback does not match this client.');
+    assert(registeredRedirect(client.redirectUris,p.redirect_uri), 'The callback does not match this client.');
     if (p.resource === undefined) p.resource = resourceUrl(request); // RFC 8707 resource is optional for clients
     assert(p.resource === resourceUrl(request), 'The requested resource is not this studio MCP server.');
     assert(p.code_challenge_method === 'S256' && SECRET.test(p.code_challenge || ''), 'S256 PKCE is required.');
@@ -222,7 +230,7 @@ async function authorize(request,env) {
     const requestId = randomId();
     const data = {requestId, clientId:p.client_id, clientName:client.name, redirectUri:p.redirect_uri, resource:p.resource, state:p.state, challenge:p.code_challenge, scopes, expiresAt:now()+PAIR_MS, csrfHash:await digest(csrf)};
     await internal(env,'auth',requestId,'auth/init',data);
-    return new Response(consentPage({...data,csrf}),{headers:pageHeaders('__Host-ss-oauth-'+requestId+'='+csrf+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600')});
+    return new Response(consentPage({...data,csrf}),{headers:pageHeaders('__Host-ss-oauth-'+requestId+'='+csrf+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600',data.redirectUri)});
   }
   assert(request.method === 'POST','Use GET or POST.',405);
   assert(request.headers.get('origin') === new URL(request.url).origin,'The authorization form must be submitted from this service.',403,'origin_denied');
@@ -241,7 +249,7 @@ async function authorize(request,env) {
   try { grant = await internal(env,'session',parts[0],'session/authorize',{...data,pairHash:await digest(parts[1])}); }
   catch (error) {
     if (!(error instanceof StudioError)) throw error;
-    return new Response(consentPage({...data,csrf:p.csrf},error.message),{status:error.status,headers:pageHeaders()});
+    return new Response(consentPage({...data,csrf:p.csrf},error.message),{status:error.status,headers:pageHeaders(undefined,data.redirectUri)});
   }
   const destination = new URL(data.redirectUri);
   destination.searchParams.set('code',parts[0]+'.'+grant.code);
@@ -260,7 +268,7 @@ async function oauthToken(request,env) {
   if (p.resource === undefined) p.resource = resourceUrl(request);
   assert(p.resource === resourceUrl(request),'The token resource does not match this studio MCP server.');
   if (p.grant_type === 'authorization_code') {
-    assert(validRedirect(p.redirect_uri) && client.redirectUris.includes(p.redirect_uri),'The callback does not match this client.');
+    assert(registeredRedirect(client.redirectUris,p.redirect_uri),'The callback does not match this client.');
     assert(/^[A-Za-z0-9._~-]{43,128}$/.test(p.code_verifier || ''),'A valid PKCE verifier is required.',400,'invalid_grant');
     const parsed = tokenParts(p.code);
     return json(await internal(env,'session',parsed.id,'session/token',{codeHash:await digest(parsed.secret),clientId:p.client_id,redirectUri:p.redirect_uri,resource:p.resource,challenge:await digest(p.code_verifier)}));
@@ -294,6 +302,7 @@ async function browserApi(request,env,path) {
 }
 
 const rpcError = (id,code,message) => ({jsonrpc:'2.0',id:id ?? null,error:{code,message}});
+const authChallenge = (request,scopes,code,description) => 'Bearer resource_metadata="'+new URL('/.well-known/oauth-protected-resource/studio-mcp',request.url).href+'", scope="'+scopes.join(' ')+'", error="'+code+'", error_description="'+description+'"';
 function toolAuthChallenge(request,id,name,error) {
   const scopes = mutationNames.has(name) ? SCOPES : [SCOPES[0]];
   const code = error.status === 403 ? 'insufficient_scope' : 'invalid_token';
@@ -303,7 +312,7 @@ function toolAuthChallenge(request,id,name,error) {
   const prompt = code === 'insufficient_scope'
     ? 'Connect Sefer Pro with the additional access needed for this request. Review and approve the permissions in the connection window.'
     : 'Connect Sefer Pro to continue. Approve the connection once in the connection window; Sefer Pro remembers it for future use on this computer.';
-  const challenge = 'Bearer resource_metadata="'+new URL('/.well-known/oauth-protected-resource/studio-mcp',request.url).href+'", scope="'+scopes.join(' ')+'", error="'+code+'", error_description="'+description+'"';
+  const challenge = authChallenge(request,scopes,code,description);
   const data = {error:error.code,message:error.message};
   // ChatGPT opens its linking UI from a tool error's mcp/www_authenticate
   // metadata. The handler exits here without returning or queueing document data.
@@ -317,6 +326,12 @@ async function mcp(request,env) {
   assert(!version || VERSIONS.includes(version),'Unsupported MCP protocol version.');
   if (msg.id === undefined && msg.method.startsWith('notifications/')) return new Response(null,{status:202});
   assert(typeof msg.id === 'string' || typeof msg.id === 'number','A JSON-RPC request id is required.');
+  // Native MCP clients discover that sign-in is required from an HTTP 401
+  // during startup. A public initialize result incorrectly marks them ready.
+  if (msg.method !== 'tools/call') {
+    const parsed = tokenParts(bearer(request));
+    await internal(env,'session',parsed.id,'session/access',{tokenHash:await digest(parsed.secret),resource:resourceUrl(request)});
+  }
   const response = result => json({jsonrpc:'2.0',id:msg.id,result});
   if (msg.method === 'initialize') return response({protocolVersion:VERSIONS.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:VERSIONS[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'sefer-studio',version:'1.0.0'},instructions:'Work only in the explicitly paired open SeferStudio tab. Read the document identity and revision before edits. Use exact text preimages, never structural edits. Every command returns a job id; use studio_get_job and verify completed acknowledgments before claiming success. Prepare export only opens browser controls; do not claim a PDF was generated. Disconnected or expired tabs cannot execute commands.'});
   if (msg.method === 'ping') return response({});
@@ -360,7 +375,7 @@ export default async function studio(request,env) {
       assert(request.method === 'POST','Use POST.',405);
       await rateLimit(request,env,'register');
       const body = await readBody(request);
-      assert(Array.isArray(body.redirect_uris) && body.redirect_uris.length >= 1 && body.redirect_uris.length <= 5 && body.redirect_uris.every(validRedirect),'Only exact Claude or ChatGPT OAuth callback URLs can be registered.');
+      assert(Array.isArray(body.redirect_uris) && body.redirect_uris.length >= 1 && body.redirect_uris.length <= 5 && body.redirect_uris.every(validRedirect),'Only Claude, ChatGPT or IP-loopback Codex OAuth callback URLs can be registered.');
       assert(!body.token_endpoint_auth_method || body.token_endpoint_auth_method === 'none','Only public PKCE clients are supported.');
       assert(!body.grant_types || Array.isArray(body.grant_types) && body.grant_types.every(g => ['authorization_code','refresh_token'].includes(g)),'Unsupported OAuth grant.');
       assert(!body.response_types || Array.isArray(body.response_types) && body.response_types.every(g => g === 'code'),'Unsupported OAuth response type.');
@@ -381,7 +396,7 @@ export default async function studio(request,env) {
     const code = error instanceof StudioError ? error.code : 'internal_error';
     const message = error instanceof StudioError ? error.message : 'The studio service could not complete this request.';
     if (status === 405) headers.allow = 'POST, OPTIONS';
-    if (status === 401 || status === 403 && code === 'insufficient_scope') headers['www-authenticate'] = 'Bearer resource_metadata="'+new URL('/.well-known/oauth-protected-resource/studio-mcp',request.url).href+'", scope="studio:read studio:write", error="'+code+'"';
+    if (status === 401 || status === 403 && code === 'insufficient_scope') headers['www-authenticate'] = authChallenge(request,status === 403 ? SCOPES : [SCOPES[0]],code,'Connect Sefer Pro to authorize access to your open document.');
     return json({error:code,message},status,headers);
   }
 }
@@ -534,6 +549,7 @@ export class SeferStudioSession {
       await this.save(); return {sessionId:this.data.id,expiresAt:this.data.expiresAt,pairingExpiresAt:this.data.pairingExpiresAt,allowEditing:this.data.allowEditing};
     }
     await this.live('session');
+    if (path === '/session/access') { this.access(body); return {ok:true}; }
     if (['/session/poll','/session/result','/session/pairing','/session/disconnect'].includes(path)) this.owner(body);
     if (path === '/session/disconnect') { await this.purge(); return {ok:true,disconnected:true}; }
     if (path === '/session/pairing') {
@@ -659,3 +675,4 @@ export class SeferStudioSession {
 }
 
 export const TEST_LIMITS = {SESSION_MS,PAIR_MS,ACCESS_MS,AUTH_CODE_MS,HEARTBEAT_MS,JOB_MS,MAX_BODY,MAX_IMAGE_BODY,MAX_IMAGE_BYTES,MAX_QUEUE,MAX_JOBS};
+

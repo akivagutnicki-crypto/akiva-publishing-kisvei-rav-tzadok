@@ -113,17 +113,36 @@ function assertAuthChallenge(response,scope='studio:read',code='invalid_token') 
 }
 
 await test('SeferStudio private MCP security and mailbox contract',async t=>{
-  await t.test('publishes 15 typed tools and OAuth metadata without document data',async()=>{
+  await t.test('startup requires OAuth while discovery metadata stays public',async()=>{
     const env=environment();
     const init=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2024-11-05'}}});
-    assert.equal(init.status,200);assert.equal(init.data.result.protocolVersion,'2024-11-05');
-    const listed=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:2,method:'tools/list'}});
-    assert.equal(listed.data.result.tools.length,15);assert.equal(env.objects.size,0);
+    assert.equal(init.status,401);assert.equal(init.data.error,'invalid_token');
+    assert.ok(init.headers.get('www-authenticate').includes('scope="studio:read"'));
+    assert.ok(init.headers.get('www-authenticate').includes('resource_metadata="'+ORIGIN+'/.well-known/oauth-protected-resource/studio-mcp"'));
+    for (const method of ['tools/list','ping','resources/list','resources/templates/list','prompts/list']) {
+      const refused=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:2,method}});
+      assert.equal(refused.status,401,method+' must request authorization during setup');
+      assert.equal(refused.data.result,undefined);
+    }
+    assert.equal(env.objects.size,0,'Missing credentials must not access any workspace');
     const meta=await request(env,'/.well-known/oauth-protected-resource/studio-mcp',{method:'GET'});
     assert.equal(meta.data.resource,RESOURCE);
     const auth=await request(env,'/.well-known/oauth-authorization-server/studio-oauth',{method:'GET'});
     assert.deepEqual(auth.data.code_challenge_methods_supported,['S256']);assert.equal(auth.data.authorization_response_iss_parameter_supported,true);
     const health=await request(env,'/studio-api/health',{method:'GET'});assert.equal(health.status,200);assert.equal(health.data.ok,true);
+  });
+  await t.test('authorized startup lists the tools without queuing document work',async()=>{
+    const env=environment(),f=await flow(env);
+    const headers={authorization:'Bearer '+f.tokens.access_token};
+    const init=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2024-11-05'}},headers});
+    assert.equal(init.status,200);assert.equal(init.data.result.protocolVersion,'2024-11-05');
+    const listed=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:2,method:'tools/list'},headers});
+    assert.equal(listed.status,200);assert.equal(listed.data.result.tools.length,15);
+    assert.equal(Object.keys(env.objects.get('session:'+f.session.sessionId).instance.data.jobs).length,0);
+    clock+=TEST_LIMITS.ACCESS_MS+1;
+    const expired=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:3,method:'initialize'},headers});
+    assert.equal(expired.status,401);assert.equal(expired.data.result,undefined);
+    assert.ok(!expired.text.includes(f.tokens.access_token));
   });
   await t.test('missing OAuth returns the tool challenge that opens ChatGPT linking',async()=>{
     const env=environment();const r=await rpc(env,null,'studio_get_state');
@@ -157,7 +176,7 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
   });
   await t.test('DCR rejects hostile redirects and accepts callback-ID ChatGPT URLs',async()=>{
     const env=environment();
-    for(const uri of ['https://evil.test/callback','https://chatgpt.com.evil.test/connector_platform_oauth_redirect','https://name:password@chatgpt.com/connector_platform_oauth_redirect',REDIRECT+'?to=evil',REDIRECT+'#fragment']) {
+    for(const uri of ['https://evil.test/callback','https://chatgpt.com.evil.test/connector_platform_oauth_redirect','https://name:password@chatgpt.com/connector_platform_oauth_redirect',REDIRECT+'?to=evil',REDIRECT+'#fragment','http://localhost:4321/callback','http://127.0.0.2:4321/callback','http://127.0.0.1.evil.test/callback','http://127.0.0.1:4321/other','http://127.0.0.1:4321/callback?to=evil','http://127.0.0.1:4321/callback#fragment','http://2130706433/callback','http://127.0.0.1:99999/callback','http://name:password@127.0.0.1:4321/callback']) {
       const r=await request(env,'/studio-oauth/register',{body:{redirect_uris:[uri]}});assert.equal(r.status,400);
     }
     await register(env,{redirect_uris:['https://chatgpt.com/connector/oauth/abcde_12345']});
@@ -165,6 +184,27 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
     for(const uri of ['https://claude.ai/api/mcp/other','https://claude.ai.evil.test/api/mcp/auth_callback','https://claude.ai/api/mcp/auth_callback?x=1']) {
       const r=await request(env,'/studio-oauth/register',{body:{redirect_uris:[uri]}});assert.equal(r.status,400);
     }
+  });
+  await t.test('native Codex loopback OAuth accepts the listener port and binds the exact issued callback',async()=>{
+    const env=environment(),session=await createSession(env);
+    const callback='http://127.0.0.1:54321/callback';
+    const client=await register(env,{redirect_uris:['http://127.0.0.1/callback'],client_name:'Codex desktop'});
+    const start=await begin(env,client,'studio:read',{redirect_uri:callback});
+    assert.equal(start.status,200);
+    assert.ok(start.headers.get('content-security-policy').includes("form-action 'self' http://127.0.0.1:54321;"));
+    assert.equal((await begin(env,client,'studio:read',{redirect_uri:'http://127.0.0.1:54321/callback/another_123'})).status,400);
+    const consent=await approve(env,session,start);assert.equal(consent.status,303);
+    const destination=new URL(consent.headers.get('location'));
+    assert.equal(destination.origin,'http://127.0.0.1:54321');assert.equal(destination.searchParams.get('state'),start.params.state);
+    assert.equal(destination.searchParams.get('iss'),ORIGIN+'/studio-oauth');
+    const code=destination.searchParams.get('code');
+    assert.equal((await exchange(env,client,start,code,{redirect_uri:'http://127.0.0.1:54322/callback'})).status,400,'Token exchange stays bound to the exact approved listener port');
+    const tokens=await exchange(env,client,start,code,{redirect_uri:callback});assert.equal(tokens.status,200);
+    const init=await request(env,'/studio-mcp',{body:{jsonrpc:'2.0',id:1,method:'initialize'},headers:{authorization:'Bearer '+tokens.data.access_token}});
+    assert.equal(init.status,200);
+    const scoped=await register(env,{redirect_uris:['http://127.0.0.1/callback/abcde_12345']});
+    assert.equal((await begin(env,scoped,'studio:read',{redirect_uri:'http://127.0.0.1:4321/callback/abcde_12345'})).status,200);
+    assert.equal((await begin(env,scoped,'studio:read',{redirect_uri:'http://127.0.0.1:4321/callback/other_12345'})).status,400);
   });
   await t.test('rejects invalid authorization client/resource/redirect/PKCE/state without raw 500',async()=>{
     const env=environment(),client=await register(env);
@@ -174,7 +214,7 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
   });
   await t.test('OAuth form uses CSP, no-referrer and CSRF cookie binding',async()=>{
     const env=environment(),session=await createSession(env),client=await register(env),start=await begin(env,client);
-    assert.ok(start.headers.get('content-security-policy').includes("frame-ancestors 'none'"));assert.ok(start.headers.get('content-security-policy').includes("form-action 'self' https://claude.ai"),'the consent form must be allowed to redirect back to Claude');assert.equal(start.headers.get('referrer-policy'),'same-origin');
+    assert.ok(start.headers.get('content-security-policy').includes("frame-ancestors 'none'"));assert.ok(start.headers.get('content-security-policy').includes("form-action 'self' https://chatgpt.com;"),'the consent form allows its exact callback origin');assert.equal(start.headers.get('referrer-policy'),'same-origin');
     assert.ok(start.text.includes('Read this open document. Text editing is disabled.'));
     const invalid=await approve(env,session,{...start,cookie:'__Host-ss-oauth-'+start.requestId+'=invalid'});assert.equal(invalid.status,403);
     const forged=await approve(env,session,{...start,csrf:'0'.repeat(start.csrf.length)});assert.equal(forged.status,403);
@@ -380,3 +420,4 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
   });
 });
 Date.now=realNow;
+
