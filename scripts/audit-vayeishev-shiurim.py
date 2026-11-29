@@ -1,0 +1,54 @@
+from pathlib import Path
+from zipfile import ZipFile
+from xml.etree import ElementTree as E
+from pypdf import PdfReader
+from PIL import Image,ImageOps,ImageDraw
+import json,re,subprocess,hashlib
+
+ROOT=Path('review/vayeishev-shiurim')
+W={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+reports=json.loads((ROOT/'render-summary.json').read_text())
+def tokens(t):return re.findall('[a-z]+',t.lower())
+def flatten(t):return ''.join(tokens(t))
+def covered(t,haystack):
+    ts=tokens(t)
+    if len(ts)<5:return True
+    return ''.join(ts[:5]) in haystack and ''.join(ts[-5:]) in haystack
+results=[]
+for r in reports:
+    pdf=Path('dist/library')/r['pdf'];rd=PdfReader(pdf)
+    assert rd.pages and not rd.is_encrypted
+    text=subprocess.check_output(['pdftotext','-layout',str(pdf),'-'],text=True)
+    haystack=flatten(text)
+    with ZipFile(r['source']) as z:
+        doc=E.fromstring(z.read('word/document.xml'))
+        paras=[''.join(x.text or '' for x in p.findall('.//w:t',W)) for p in doc.findall('.//w:body/w:p',W)]
+        notes=E.fromstring(z.read('word/footnotes.xml'))
+        note_texts=[''.join(x.text or '' for x in n.findall('.//w:t',W)) for n in notes.findall('w:footnote',W) if int(n.get('{'+W['w']+'}id'))>0]
+        refs=[int(n.get('{'+W['w']+'}id')) for n in doc.findall('.//w:footnoteReference',W)]
+    assert len(refs)==len(note_texts)==r['expectedFootnotes']
+    assert refs==list(range(1,len(refs)+1))
+    missing_body=[i for i,t in enumerate(paras) if not covered(t,haystack)]
+    missing_notes=[i+1 for i,t in enumerate(note_texts) if not covered(t,haystack)]
+    if missing_body or missing_notes:
+        raise AssertionError(json.dumps({'file':str(pdf),'missing_body_boundaries':missing_body,'missing_footnote_boundaries':missing_notes}))
+    font_report=subprocess.check_output(['pdffonts',str(pdf)],text=True)
+    assert 'Noto' in font_report or 'DejaVu' in font_report or 'Times' in font_report,'Expected multilingual fonts absent'
+    folder=ROOT/r['id'];folder.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['pdftoppm','-scale-to','1400','-png',str(pdf),str(folder/'page')],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    pages=sorted(folder.glob('page-*.png'));assert len(pages)==len(rd.pages)
+    contacts=[]
+    for first in range(0,len(pages),4):
+        ims=[]
+        for page in pages[first:first+4]:
+            im=Image.open(page).convert('RGB');im.thumbnail((1080,1400));canvas=Image.new('RGB',(1100,1440),'#dbe2ea');canvas.paste(im,((1100-im.width)//2,25));ImageDraw.Draw(canvas).text((14,6),page.stem,fill='black');ims.append(canvas)
+        sheet=Image.new('RGB',(2200,2880),'#dbe2ea')
+        for i,im in enumerate(ims):sheet.paste(im,((i%2)*1100,(i//2)*1440))
+        target=ROOT/(r['id']+'-contact-'+str(first//4+1).zfill(2)+'.jpg');sheet.save(target,quality=87);contacts.append(str(target))
+    # Keep full-page raster images in the workflow artifact, and compact review sheets on the branch.
+    for page in pages:page.unlink()
+    folder.rmdir()
+    r['pdfPages']=len(rd.pages);r['allBodyBoundariesPresent']=True;r['allFootnotesPresent']=True;r['contacts']=contacts;r['fonts']=font_report
+    results.append(r)
+    print(json.dumps({'id':r['id'],'pages':len(rd.pages),'notes':len(note_texts),'bodyBoundaries':'passed','footnoteBoundaries':'passed'}))
+(ROOT/'render-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')

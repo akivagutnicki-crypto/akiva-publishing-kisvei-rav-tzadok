@@ -1,0 +1,55 @@
+name: Prepare Vayeishev and Chanukah shiur transcripts
+on:
+  push:
+    branches: [shiurim-vayeishev-chanukah-20261129]
+    paths:
+      - incoming/vayeishev-chanukah-20261129/docx/**
+      - incoming/vayeishev-chanukah-20261129/manifest.json
+      - scripts/render-vayeishev-shiurim.mjs
+      - scripts/audit-vayeishev-shiurim.py
+      - .github/workflows/vayeishev-shiurim-build.yml
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            incoming/vayeishev-chanukah-20261129
+            scripts/render-vayeishev-shiurim.mjs
+            scripts/audit-vayeishev-shiurim.py
+            dist/library/audio/transcripts/vayeishev-chanukah
+            review/vayeishev-shiurim
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated browser and PDF inspection tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shiur-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/shiur-browser/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf python3-pil
+      - name: Convert the revised Word files using Sefer Pro
+        run: node scripts/render-vayeishev-shiurim.mjs
+      - name: Inspect the PDF text and render every page
+        run: python3 scripts/audit-vayeishev-shiurim.py
+      - name: Retain the prepared PDFs for review
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/library/audio/transcripts/vayeishev-chanukah review/vayeishev-shiurim
+          git commit -m 'Prepare source-verified shiur PDFs for review [skip ci]'
+          git push origin HEAD:shiurim-vayeishev-chanukah-20261129
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vayeishev-chanukah-transcripts
+          path: |
+            dist/library/audio/transcripts/vayeishev-chanukah
+            review/vayeishev-shiurim
+          retention-days: 30
