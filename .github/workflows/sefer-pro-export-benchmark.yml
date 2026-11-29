@@ -1,0 +1,39 @@
+name: Compare Sefer Pro full book with LibreOffice
+
+on:
+  push:
+    branches: [sefer-pro-export-benchmark]
+    paths:
+      - .github/workflows/sefer-pro-export-benchmark.yml
+      - scripts/sefer-pro-export-benchmark.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  libreoffice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sefer-pro-export-benchmark.py
+            /sources/akiva/docx/Tzidkas_HaTzaddik_Volume_I_7x10.docx
+      - name: Install isolated comparison engine and PDF inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils python3-fonttools python3-pypdf fonts-liberation2 fonts-noto-core
+      - name: Time three conversions and inspect the full book
+        run: /usr/bin/python3 scripts/sefer-pro-export-benchmark.py
+      - name: Retain comparison results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tzidkas-libreoffice-comparison
+          path: benchmark-output/
+          if-no-files-found: warn
+          retention-days: 7
