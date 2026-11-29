@@ -34,7 +34,7 @@ def call(req, timeout=600):
             raise SystemExit(f'Gemini error {e.code}: {body}')
 
 def transcribe(r2key, out_dir):
-    with urllib.request.urlopen(AUDIO + r2key, timeout=300) as r:
+    with urllib.request.urlopen(urllib.request.Request(AUDIO + r2key, headers={'User-Agent': 'akiva-gemini-transcribe/1.0'}), timeout=300) as r:
         audio = r.read()
     print(f'{r2key}: {len(audio)} bytes', flush=True)
     start = urllib.request.Request(API + '/upload/v1beta/files', method='POST', data=json.dumps({'file': {'display_name': r2key}}).encode(),
