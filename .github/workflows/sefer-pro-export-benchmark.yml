@@ -31,6 +31,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/sefer-pro-reconciliation-candidate.mjs
             /scripts/sefer-pro-layout-candidate.mjs
             /scripts/sefer-pro-layout-probe.mjs
             /scripts/sefer-pro-layout-reference.py

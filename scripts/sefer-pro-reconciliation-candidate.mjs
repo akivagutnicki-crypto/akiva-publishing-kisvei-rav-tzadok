@@ -1,5 +1,5 @@
 // Review candidate only; this module is used by the isolated full-book test.
-export function applyReconciliation(original) {
+export function applyReconciliation(original, options={}) {
 const minimumNoteFunction=`
       function minimumFootnoteStartHeight(note) {
         let end=0, height=0;
@@ -52,7 +52,7 @@ function candidate(variant){
 }
 
  const html=candidate({custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true});
- return patchFixedPagePositions(patchMeasuredRendering(html));
+ return patchPageBreakRules(patchFixedPagePositions(patchMeasuredRendering(html)),options);
 }
 function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
  const pad=((st.indentLeftPt||0)+(st.indentRightPt||0))*DPI/72;
@@ -94,4 +94,73 @@ function patchFixedPagePositions(html) {
  if(start<0||end<0)throw Error('Missing page composition');
  const fn=fixedPageComposition.toString(),body=fn.slice(fn.indexOf('{')+1,-1);
  return html.slice(0,start)+body+'\n      }\n\n'+html.slice(end);
+}
+function headingCarryHelpers() {
+ function takeHeadingChain() {
+  const result=[];
+  for(let i=curPage.slices.length-1;i>=0;i--) {
+   const sl=curPage.slices[i];
+   if(!sl.isStart||!sl.isEnd||!sl.layout.keepNext||sl.atoms.some(a=>a.kind==='fnRef'))break;
+   result.unshift(sl);
+  }
+  if(result.length===curPage.slices.length && !curPage.footnotes.length)return [];
+  for(const sl of result)curPage.usedBodyH-=sl.beforePx+sl.afterPx+sl.visualLines.reduce((sum,l)=>sum+l.heightPx,0);
+  if(result.length)curPage.slices.splice(-result.length);
+  curPage.trailingAfterPx=curPage.slices.at(-1)?.afterPx||0;
+  return result;
+ }
+ function headingChainHeight(chain,automatic) {
+  let height=0,after=0;
+  for(let i=0;i<chain.length;i++) {
+   const sl=chain[i],st=sl.layout;
+   const before=i===0&&automatic&&SUPPRESS_AUTO_TOP_BEFORE?0:Math.max(0,(st.beforePt||0)*DPI/72-after);
+   height+=before+sl.visualLines.reduce((sum,l)=>sum+l.heightPx,0)+sl.afterPx;after=sl.afterPx;
+  }
+  return height;
+ }
+ function putHeadingChain(chain,automatic) {
+  for(let i=0;i<chain.length;i++) {
+   const sl={...chain[i]};
+   sl.beforePx=i===0&&automatic&&SUPPRESS_AUTO_TOP_BEFORE?0:Math.max(0,(sl.layout.beforePt||0)*DPI/72-curPage.trailingAfterPx);
+   curPage.slices.push(sl);curPage.usedBodyH+=sl.beforePx+sl.afterPx+sl.visualLines.reduce((sum,l)=>sum+l.heightPx,0);
+   curPage.trailingAfterPx=sl.afterPx;
+   for(const bookmark of wrapParagraphIntoLines(docState.paragraphs[sl.paraIdx],sl.paraIdx,curPage.contentWidthPx).bookmarks)docState.bookmarkPageMap[bookmark]=curPage.pageIndex+1;
+  }
+ }
+}
+function patchPageBreakRules(html,options) {
+ const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Ambiguous pagination correction '+from.slice(0,70));html=html.replace(from,to);};
+ if(options.supBaseline)replace('    .ws-para-slice {','    .ws-page-sheet sup,.ws-page-sheet sub { vertical-align:baseline;position:relative;line-height:0; }\n    .ws-para-slice {');
+ if(options.inkInsetPx)replace('const PAGE_BODY_INK_INSET_PX = 0;','const PAGE_BODY_INK_INSET_PX = '+Number(options.inkInsetPx)+';');
+ if(options.widows) {
+  replace("            if (pendingNotes.length) { beginNextPage(line.heightPx); activeSlice = null; }\n            const newNotes = line.fnIds.filter((fid) => !allocatedNotes.has(fid));",`            const protectedCount=st.widowControl===false ? 1 : lIdx===0&&wrapped.lines.length===3 ? 3 : wrapped.lines.length>1&&(lIdx===0||lIdx===wrapped.lines.length-2) ? 2 : 1;
+            const protectedLines=wrapped.lines.slice(lIdx,lIdx+protectedCount);
+            const protectedIds=[...new Set(protectedLines.flatMap(item=>item.fnIds))].filter(fid=>!allocatedNotes.has(fid));
+            const newNotes = line.fnIds.filter((fid) => !allocatedNotes.has(fid));
+            const protectedNoteCost=protectedIds.reduce((sum,fid,index)=>{const note=noteLayout(fid,curPage.contentWidthPx);return sum+(index===protectedIds.length-1?minimumFootnoteStartHeight(note):note.heightPx);},0);
+            const futureNoteReserve=protectedIds.some(fid=>!newNotes.includes(fid)) ? Math.max(0,protectedNoteCost-newNotes.reduce((sum,fid)=>sum+noteLayout(fid,curPage.contentWidthPx).heightPx,0)) : 0;
+            if (pendingNotes.length && protectedIds.length) { beginNextPage(protectedLines.reduce((sum,item)=>sum+item.heightPx,0)+protectedNoteCost); activeSlice = null; }`);
+  replace('            let protectedHeight = line.heightPx + afterCost;\n            if (st.widowControl !== false && wrapped.lines.length > 1 && (lIdx === 0 || lIdx === wrapped.lines.length - 2)) protectedHeight += wrapped.lines[lIdx + 1].heightPx;', '            const protectedHeight = protectedLines.reduce((sum,item)=>sum+item.heightPx+(item.isLast?wrapped.afterPx:0),0);');
+  replace('const newNoteHeight = newNotes.reduce((sum, fid, index) => { const note = noteLayout(fid, curPage.contentWidthPx); return sum + (index === newNotes.length - 1 ? minimumFootnoteStartHeight(note) : note.heightPx); }, 0);','const newNoteHeight = protectedNoteCost;');
+  replace('const separator = newNotes.length && !curPage.footnotes.length ? separatorHeightPx : 0;','const separator = protectedIds.length && !curPage.footnotes.length ? separatorHeightPx : 0;');
+  replace('              beginNextPage(line.heightPx);', '              beginNextPage(protectedHeight+newNoteHeight+(lIdx===0?'+(options.suppressTopBefore?'0':'wrapped.beforePx')+':0));');
+  replace('appendNotePart(item, Math.max(0, protectedHeight - line.heightPx - afterCost))','appendNotePart(item, Math.max(0, protectedHeight - line.heightPx - afterCost)+futureNoteReserve)');
+ }
+ if(options.headingChains||options.suppressTopBefore) {
+  const start=html.indexOf('        function beginNextPage(bodyReserve) {'),end=html.indexOf('\n        for (let pIdx = 0;',start);
+  if(start<0||end<0)throw Error('Missing automatic page creation');
+  let block=html.slice(start,end).replace('function beginNextPage(bodyReserve) {',`function beginNextPage(bodyReserve,automatic=true) {
+          const headings=${options.headingChains?'takeHeadingChain()':'[]'};
+          bodyReserve=(bodyReserve||0)+headingChainHeight(headings,automatic);`);
+  block=block.replaceAll('curPage = makeNewPage();','curPage = makeNewPage(); curPage.autoFlowBreak=automatic;');
+  const last=block.lastIndexOf('        }');block=block.slice(0,last)+'          putHeadingChain(headings,automatic);\n'+block.slice(last);
+  const helper=headingCarryHelpers.toString();const functions=helper.slice(helper.indexOf('{')+1,-1).replaceAll('SUPPRESS_AUTO_TOP_BEFORE',String(!!options.suppressTopBefore));
+  html=html.slice(0,start)+functions+'\n'+block+html.slice(end);
+  replace('beginNextPage(wrapped.lines[0].heightPx);\n          const paragraphHeight','beginNextPage(wrapped.lines[0].heightPx,false);\n          const paragraphHeight');
+  if(options.suppressTopBefore) {
+   replace('let beforeCost = lIdx === 0 ? Math.max(0, wrapped.beforePx - curPage.trailingAfterPx) : 0;','let beforeCost = lIdx === 0 && !(curPage.autoFlowBreak && !curPage.usedBodyH) ? Math.max(0, wrapped.beforePx - curPage.trailingAfterPx) : 0;');
+   replace('beforeCost = lIdx === 0 ? wrapped.beforePx : 0;','beforeCost = lIdx === 0 && !curPage.autoFlowBreak ? wrapped.beforePx : 0;');
+  }
+ }
+ return html;
 }
