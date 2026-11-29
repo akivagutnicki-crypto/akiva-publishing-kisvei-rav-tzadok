@@ -53,19 +53,27 @@ try {
   await banner.getByRole('button',{name:'Convert to PDF',exact:true}).click();
   const modal=await page.locator('#modal-body').innerText();
   const exportStart=performance.now();
-  const downloadPromise=page.waitForEvent('download',{timeout:130000});
-  await page.getByRole('button',{name:'Download PDF',exact:true}).click();
+  let automaticDownloads=0;
+  page.on('download',()=>automaticDownloads++);
+  await page.getByRole('button',{name:'Prepare PDF',exact:true}).click();
+  await page.locator('#status-pdf-export').filter({hasText:'PDF ready:'}).waitFor({state:'visible',timeout:130000});
+  if(automaticDownloads!==0)throw new Error('Prepare PDF unexpectedly triggered a browser download');
+  const preparedLink=page.locator('#status-pdf-file');
+  await preparedLink.waitFor({state:'visible',timeout:10000});
+  if(!(await preparedLink.getAttribute('href')).startsWith('blob:'))throw new Error('Missing prepared PDF asset');
+  const downloadPromise=page.waitForEvent('download',{timeout:10000});
+  await preparedLink.click();
   const download=await downloadPromise;
   await download.saveAs(join(output,'Tzidkas_Volume_I_Sefer_Pro_Comparison.pdf'));
   await page.locator('#loading-overlay').waitFor({state:'hidden',timeout:20000});
   const exportWallSeconds=(performance.now()-exportStart)/1000;
   const pdfStatus=await page.locator('#status-pdf-export').innerText();
-  if (!pdfStatus.startsWith('Last PDF:')) throw new Error('Missing persistent PDF success status: '+pdfStatus);
+  if (!pdfStatus.startsWith('PDF ready:')) throw new Error('Missing persistent PDF success status: '+pdfStatus);
   const report={source_sha256:sha256,playwrightVersion,browserVersion:browser.version(),
     environment:'Isolated GitHub Actions ubuntu-24.04 browser plus the actual Cloudflare PDF service',
     importWallSeconds:Number(importWallSeconds.toFixed(3)),importStatus,importStages,footerBeforeExport,
     exportWallSeconds:Number(exportWallSeconds.toFixed(3)),pdfStatus,requestMetadata,completedMetadata,
-    modal,diagnostics,
+    modal,diagnostics,prepareTriggeredAutomaticDownloads:false,
     timingLimit:'One integration observation; source transfer and UI automation included in wall times, dependencies excluded. Cloudflare rendering is remote, unlike local LibreOffice.'};
   await writeFile(join(output,'comparison.json'),JSON.stringify(report,null,2));
   await page.screenshot({path:join(output,'export-result.png')});
