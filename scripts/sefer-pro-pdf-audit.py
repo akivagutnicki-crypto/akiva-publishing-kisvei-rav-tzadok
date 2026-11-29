@@ -25,7 +25,7 @@ for index, page in enumerate(node for node in boxes.iter() if node.tag.rsplit('}
         if index>=7 and 49<y1<54: top_ink.append(index+1)
 
 def tokens(value):
-    value=re.sub(r'([A-Za-z])-\s*\n\s*([A-Za-z])',r'\1\2',value)
+    value=re.sub(r'(?<=[A-Za-z])[-\u00ad\u2010\u2011]\s*(?=[A-Za-z])','',value)
     return re.findall(r'[a-z]+',unicodedata.normalize('NFKC',value).casefold())
 
 hay=' '+' '.join(tokens(text))+' '
