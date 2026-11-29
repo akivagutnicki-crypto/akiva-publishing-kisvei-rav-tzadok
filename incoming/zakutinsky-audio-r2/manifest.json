@@ -1,0 +1,366 @@
+{
+ "release": "zakutinsky-audio",
+ "bucket": "akiva-audio",
+ "files": [
+  {
+   "key": "zakutinsky-2015-02-25-part-1-the-love-between-hashem-and-the-jewish-people.mp3",
+   "bytes": 32089153,
+   "sha256": "836c03061a513ae0894a26562c6b7d0e1a870f9c4793fe744a6a7c534a27afbf"
+  },
+  {
+   "key": "zakutinsky-2015-02-25-part-2-who-is-amalek.mp3",
+   "bytes": 27154225,
+   "sha256": "4619a9e4dc2dca2d176d24eb88a3404db59e611c772cfcabfa2f6f5cc267d98e"
+  },
+  {
+   "key": "zakutinsky-2015-03-04-part-3-mashiach-ben-david-and-mashiach-ben-yosef.mp3",
+   "bytes": 35839945,
+   "sha256": "56b7ebaca68fc3bdf3d0b3940b9be7286a2d14f70ce1ac5b9286ec7f4af328a9"
+  },
+  {
+   "key": "zakutinsky-2015-03-11-part-4-free-will-and-its-limits.mp3",
+   "bytes": 34257265,
+   "sha256": "34b8db718aa5e69c1a057577f858309bc64b4b56892979f610e8ca4e7e9e92d1"
+  },
+  {
+   "key": "zakutinsky-2015-03-18-part-5-the-tribe-of-dan-and-mashiach.mp3",
+   "bytes": 30013777,
+   "sha256": "13bd61d84c13f88b8ad7bb503201f21df9ff8512bf3ac07d70efc4fc2bc3c386"
+  },
+  {
+   "key": "zakutinsky-2015-03-25-part-6-pesach-and-the-jewish-people.mp3",
+   "bytes": 34884481,
+   "sha256": "fb71d337509da504138cbee4987b73b3df542e6029436be5032d8658c7e07483"
+  },
+  {
+   "key": "zakutinsky-2015-04-21-part-7-torah-shel-ba-al-peh.mp3",
+   "bytes": 32327161,
+   "sha256": "091767d2d04e3512e2479d8957c87f625746e41e9cf0d97fdd8e9a6e9293ed22"
+  },
+  {
+   "key": "zakutinsky-2015-04-28-part-8-torah-the-portion-of-every-jew.mp3",
+   "bytes": 31841041,
+   "sha256": "fbabfaca64b56ceb124f513f18b63b169e3289332ac6c8164be00da4523b7641"
+  },
+  {
+   "key": "zakutinsky-2015-05-06-part-9-the-deeper-meaning-behind-lag-b-omer.mp3",
+   "bytes": 33929041,
+   "sha256": "46e27f2a67623b7d5f4cb327869714f019bece41fd53e9600611049de1c51c2b"
+  },
+  {
+   "key": "zakutinsky-2015-05-13-part-10-universal-torah.mp3",
+   "bytes": 26221081,
+   "sha256": "028817dd5059b4ce30c86d794a168f8f587a983dbe73a3977b02ef472a0d1a3d"
+  },
+  {
+   "key": "zakutinsky-2015-05-20-part-11-the-3-loves-of-shavuot.mp3",
+   "bytes": 26485633,
+   "sha256": "7af04d1e18f48345948f9142b51cce12b8ccfd71dec0d8c740b09520a1b5fc7d"
+  },
+  {
+   "key": "zakutinsky-2015-06-03-part-12-talmud-bavli-vs-talmud-yerushalmi.mp3",
+   "bytes": 33866185,
+   "sha256": "38f5e84a92f0ab4da67d6e979f18e2d3c059eb026a20691023b37d4b7f0e35e9"
+  },
+  {
+   "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-2.mp3",
+   "bytes": 12794881,
+   "sha256": "55015e5157b5a7fc53e99e9a880eaedb339d7befd61d17289a7a0ac9ee905421"
+  },
+  {
+   "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-3.mp3",
+   "bytes": 22669969,
+   "sha256": "8ef589992f609f256b63f21faf8010fe2147730e77ee9cb7fa615a7f9a033d94"
+  },
+  {
+   "key": "zakutinsky-2016-09-28-the-shofar-the-sound-of-confidence.mp3",
+   "bytes": 26852194,
+   "sha256": "474ad488d519ca6408ef1b39a30e9d672e68c0456526223d27cdd2eb9b129ce8"
+  },
+  {
+   "key": "zakutinsky-2016-11-02-the-heart-of-the-generation.mp3",
+   "bytes": 39949420,
+   "sha256": "4176a10baeae3c963caff644be79cd08c6cdcf5f3234b3907ac706b8586bf743"
+  },
+  {
+   "key": "zakutinsky-2016-11-09-avraham-and-david-connecting-the-2-ends.mp3",
+   "bytes": 40174634,
+   "sha256": "5507bbb810c46de3e0cedd147b332aff92f16a706b3580e497f353544efb8dbb"
+  },
+  {
+   "key": "zakutinsky-2016-11-16-perfecting-a-midda-through-its-opposite.mp3",
+   "bytes": 40406857,
+   "sha256": "861ce1d089762b5f14dfd4f794987ebfd8c695a27afdcdabb99a76025655c6d8"
+  },
+  {
+   "key": "zakutinsky-2016-11-23-parashat-chayei-sarah-and-yitzchaks-laughter.mp3",
+   "bytes": 38841295,
+   "sha256": "79ab5faaa167b8672df2b6e208024deab25b21d5d17a7eeb85881866a75c8bd5"
+  },
+  {
+   "key": "zakutinsky-2016-11-30-parashat-toldot-yaakov-and-mashiach.mp3",
+   "bytes": 37368617,
+   "sha256": "e2581857f901e98acb0cab07af543119307974ce1c3ec6a9e35155e5d4b45295"
+  },
+  {
+   "key": "zakutinsky-2016-12-07-how-to-live-forever.mp3",
+   "bytes": 42786332,
+   "sha256": "4bff804cd3660887abb7f3f432ec4b1e528489639285fbeea55a1315e4aa9b30"
+  },
+  {
+   "key": "zakutinsky-2016-12-15-parashat-vayishlach-binyamin-a-sign-of-weakness-and-strength.mp3",
+   "bytes": 42614100,
+   "sha256": "a8fe73a5e75c7cc166d1c73ac6a824be2e45a35b6c7a022f94233a59fe54d405"
+  },
+  {
+   "key": "zakutinsky-2016-12-21-the-mystery-of-chanukah.mp3",
+   "bytes": 38891892,
+   "sha256": "034d5493e6dd823bf49ccd79c7e35f837197fa43da2e2f25d917c3bde0fd0b61"
+  },
+  {
+   "key": "zakutinsky-2017-01-04-parashat-vayigash-the-two-sides-of-jewish-holiness.mp3",
+   "bytes": 34017473,
+   "sha256": "bacc718963133335821b22733483703878f0f49674e73077bb0afec1caf71e1e"
+  },
+  {
+   "key": "zakutinsky-2017-01-18-parashat-shemot.mp3",
+   "bytes": 28455074,
+   "sha256": "339cbda8fec27add3b38e0f43bb16c89cf58a472e989557fff1395dbcce3e6f2"
+  },
+  {
+   "key": "zakutinsky-2017-01-25-parashat-va-eira-the-2-systems-of-divine-providence.mp3",
+   "bytes": 33870679,
+   "sha256": "9406c233270d8734c0d2b386f03c1d33964f5421c115d7639671b0ded580c0b2"
+  },
+  {
+   "key": "zakutinsky-2017-02-09-parashat-beshalach-what-to-do-when-prayer-doesn-t-work.mp3",
+   "bytes": 38208747,
+   "sha256": "2fc8181030c309fb779d5a070211f453342b2228b404eb167678f8beb15265fa"
+  },
+  {
+   "key": "zakutinsky-2017-02-16-parashat-yitro-being-a-holy-fool.mp3",
+   "bytes": 21757741,
+   "sha256": "713b2b42478b0f1d62855156e050cd47cf5b3224022a57057a19c7c424f9f5da"
+  },
+  {
+   "key": "zakutinsky-2017-02-22-parashat-mishpatim-how-to-fix-old-neshamot.mp3",
+   "bytes": 36242792,
+   "sha256": "df11b64608f1cedffbf83bbae4bf7be8034dfd6a53bb3590bfa46b282a18c538"
+  },
+  {
+   "key": "zakutinsky-2017-03-02-purim-a-good-theme-for-meshloach-manot.mp3",
+   "bytes": 26159759,
+   "sha256": "f703d8a7ace8cb166cb6b9dbf628f07ce6376bbeb645b2a3a338e6d8b7147c60"
+  },
+  {
+   "key": "zakutinsky-2017-03-08-purim-purim-and-shushan-purim-why-2-days.mp3",
+   "bytes": 35811522,
+   "sha256": "6d14b8dbaaa6ced01abcf17a7b7d1374f48173441713d0093feb2e9eb31072d9"
+  },
+  {
+   "key": "zakutinsky-2017-03-22-parashat-hachodesh-know-yourself.mp3",
+   "bytes": 33566053,
+   "sha256": "3d9bc127bbdd8dcaed5cc26be91ce5e9da23905ab5650037ed74e8a324a10767"
+  },
+  {
+   "key": "zakutinsky-2017-03-29-pesach-being-remembered-by-hashem.mp3",
+   "bytes": 33827429,
+   "sha256": "997fd7f7b4dc8e7d36e75711f937bf74b0dc950672595eba351728c49e5f7899"
+  },
+  {
+   "key": "zakutinsky-2017-04-26-sefirat-haomer-the-secret-to-r-akiva-s-optimism.mp3",
+   "bytes": 37635321,
+   "sha256": "d30c7545b4e08ec8555e00ce330041dcbf31dc9b9da21effa1daf7ef70aeb3eb"
+  },
+  {
+   "key": "zakutinsky-2017-05-03-parashat-acharei-mot-kedoshim-vegetarianism-and-torah.mp3",
+   "bytes": 34844854,
+   "sha256": "445c45e483319ff7eab15e3738f48494b5540de4fec69f238659e7ef2ba337ce"
+  },
+  {
+   "key": "zakutinsky-2017-05-10-the-secret-of-lag-baomer.mp3",
+   "bytes": 32626236,
+   "sha256": "2ca532e3386437e565ebbaffe8aef54a16d9798c12b1209317b059e7b1ba1725"
+  },
+  {
+   "key": "zakutinsky-2017-05-17-parashat-behar-bechukotai-holding-on-to-details.mp3",
+   "bytes": 29117802,
+   "sha256": "64688c65198ec433ca5a70b2d1f8eb0f2c2d97d8ed058fb3d3bf5d65121cf09e"
+  },
+  {
+   "key": "zakutinsky-2017-05-24-shavuot-beauty-hidden-in-ugly-vessels.mp3",
+   "bytes": 27125459,
+   "sha256": "915a1a703c465addd00de23c31ec1d24f53cf331a553b328a7b390ed076c498e"
+  },
+  {
+   "key": "zakutinsky-2017-06-08-parashat-behalotcha-how-to-receive-a-beracha.mp3",
+   "bytes": 33225814,
+   "sha256": "f0ac0f920ce40d6ca6ab98b97b68e7f268802b93ffc8025d2f3fe70bf802da33"
+  },
+  {
+   "key": "zakutinsky-2017-06-15-parashat-shelach-balance-of-hishtadlut.mp3",
+   "bytes": 29171170,
+   "sha256": "6d22702cef7eef9d132c3f8b4858f8d6980063d97098cadf013c786e6ddc4550"
+  },
+  {
+   "key": "zakutinsky-2017-06-21-parashat-korach-we-will-need-teachers-when-mashiach-comes.mp3",
+   "bytes": 28611381,
+   "sha256": "4b20a46c08d981d2278bcb84fbac9ed1d8171f677bc88c60883f25270debb7d6"
+  },
+  {
+   "key": "zakutinsky-2017-06-28-parashat-chukat-the-well-of-miriam-and-the-secret-of-hishtad.mp3",
+   "bytes": 27467936,
+   "sha256": "1f38f79ec9ac036caff923b103bab01466948fe24729a5a04f45d3f3ad2a556c"
+  },
+  {
+   "key": "zakutinsky-2017-07-19-the-3-weeks-the-avodah-of-the-3-weeks.mp3",
+   "bytes": 26264508,
+   "sha256": "a2f83c06f915e8b9a4692789dc27300bece23d501438ba72f4f51f1bc9ed6956"
+  },
+  {
+   "key": "zakutinsky-2017-09-14-rosh-hashanah-dread-and-joy.mp3",
+   "bytes": 20620014,
+   "sha256": "7152bb23e32b4ce767ecca2becfd485516a8cb44132b74501000a8b26e478ca8"
+  },
+  {
+   "key": "zakutinsky-2017-10-18-parashat-noach-from-the-raven-to-the-dove-darkness-emerging.mp3",
+   "bytes": 30657396,
+   "sha256": "155f1ac56fdb07aa321432a745db01b2eaf422be7270c0ae1271142bcb6ae351"
+  },
+  {
+   "key": "zakutinsky-2017-10-25-parashat-lech-lecha-the-unity-within-war.mp3",
+   "bytes": 29136923,
+   "sha256": "54d1bc1e4e090a1a83509e71b3b2070b6e31e182efd95ce335fee651cdb45c12"
+  },
+  {
+   "key": "zakutinsky-2017-11-01-parashat-vayeira-believeing-in-hashem-is-believing-in-onesel.mp3",
+   "bytes": 30751916,
+   "sha256": "2fd9ffc0e077c47d7ed4b1ff7012183d18a1f5d7e11d0e909f153f63477fcc03"
+  },
+  {
+   "key": "zakutinsky-2017-11-08-parashat-chayei-sarah-think-good-and-it-will-be-good.mp3",
+   "bytes": 29380036,
+   "sha256": "d82af69ad696f18573833f05832164c18d24fd34f01ffe8193cdf092048d2301"
+  },
+  {
+   "key": "zakutinsky-2017-11-15-parashat-toldot-lentil-soup-and-the-fountain-of-youth.mp3",
+   "bytes": 30321954,
+   "sha256": "1cf3fc72c07363163baa6cfa8ba3b8d16ec1200fccb82ee39136f0986fb0d9a1"
+  },
+  {
+   "key": "zakutinsky-2017-11-22-parashat-vayetzei-rediscovering-jewish-intuition.mp3",
+   "bytes": 31663425,
+   "sha256": "037b6be42d0c1695d0a370a3f5e0a5582e71a437ce1d60db9c3bc5e58037c85d"
+  },
+  {
+   "key": "zakutinsky-2017-11-29-parashat-vayishlach-finding-perfection-in-shechem.mp3",
+   "bytes": 30488732,
+   "sha256": "71d7828221b56a0e16126556728b15913a1d6f011c6913b948a273c29c8cafc8"
+  },
+  {
+   "key": "zakutinsky-2017-12-06-parashat-vayeshev-uniting-yosef-and-yehuda-through-naftali.mp3",
+   "bytes": 31157289,
+   "sha256": "ae06bef8d15ace156f1cbdecf2667b23516cccf78ae307840f7d7206758afda3"
+  },
+  {
+   "key": "zakutinsky-2018-01-03-parashat-shemot-the-key-to-shemirat-halashon.mp3",
+   "bytes": 30956279,
+   "sha256": "478fecb2fe7301574a42ec244bdf50b4d2ba3ff40a100bc37620c1a0ecc787dd"
+  },
+  {
+   "key": "zakutinsky-2018-01-10-parashat-vaeira-why-would-mashiach-come-for-us.mp3",
+   "bytes": 28231072,
+   "sha256": "8388936a91a39623f63c70414dabcc4297677878ee8807f48596dcf0de128b83"
+  },
+  {
+   "key": "zakutinsky-2018-01-17-parashat-bo-dealing-with-doubt-the-lesson-of-the-locust.mp3",
+   "bytes": 34698333,
+   "sha256": "3b8a88f2d46674a4c4dba9c6ae99d988e3150192b0f140906a67d3fb655afc58"
+  },
+  {
+   "key": "zakutinsky-2018-01-24-parashat-beshalach-the-song-of-mashiach.mp3",
+   "bytes": 29151601,
+   "sha256": "01c95c3c3e115cfc4bfb9437ca117044102908735262ab834c6b310d364a8257"
+  },
+  {
+   "key": "zakutinsky-2018-02-07-parashat-mishpatim-from-shopping-to-shidduchim-everything-is.mp3",
+   "bytes": 29867923,
+   "sha256": "37af79f1a90f10e6c3a8b99c5ad89ff8a3867bf1bafbe1b54a695af5440ce67b"
+  },
+  {
+   "key": "zakutinsky-2018-02-14-parashat-terumah-mishkan-and-beit-hamikdash-2-paths-in-avoda.mp3",
+   "bytes": 23810453,
+   "sha256": "838cc8b429b39cf2ce0c072822ecc316155fd3fd3033aa0ba9ad4f90bb51728f"
+  },
+  {
+   "key": "zakutinsky-2018-02-21-parashat-zachor-defeating-amalek-with-the-power-of-shabbat.mp3",
+   "bytes": 29014133,
+   "sha256": "d5fef594da8431fb956e68f77af3ce2ab614e5119ddff11df15bc490fe9d591a"
+  },
+  {
+   "key": "zakutinsky-2018-03-14-parashat-hachodesh-receiving-the-gift-of-nissan.mp3",
+   "bytes": 28946812,
+   "sha256": "a79b5b19a4327a9e1bc28894ef2c645acf05a1a90e3fa6d76cdbeccaa25693fe"
+  },
+  {
+   "key": "zakutinsky-2018-03-20-parashat-tzav-the-mystery-of-the-korbanot.mp3",
+   "bytes": 24488809,
+   "sha256": "626684eb26bc2f110b6435a0bff7664761471e13407c8c7738833188c770b282"
+  },
+  {
+   "key": "zakutinsky-2018-04-11-parashat-shemini-learning-how-to-daven.mp3",
+   "bytes": 32501712,
+   "sha256": "cf6f28f690551f045bc73b0523186c3eae245e66a4d005feef8982f7fd6a18ae"
+  },
+  {
+   "key": "zakutinsky-2018-04-18-parashat-tazria-metzora-the-lesson-of-the-metzora-believe-in.mp3",
+   "bytes": 28909026,
+   "sha256": "3ff792465f220408c6c89fea49df0e258c92dd59b37ada2ae852773a60ed3dbe"
+  },
+  {
+   "key": "zakutinsky-2018-04-25-parashat-acharei-mot-kedoshim-health-and-fitness-in-avodat-h.mp3",
+   "bytes": 26983554,
+   "sha256": "74e3bb37740f5301e976979516acf3fe7223b0dc45f3a053fb72c4ec533f0341"
+  },
+  {
+   "key": "zakutinsky-2018-05-09-parashat-bahar-bechukoti-youre-never-alone.mp3",
+   "bytes": 30947322,
+   "sha256": "3a3a8327ac36921a389d8996c1d0e797255532d7b4599eae96edaa61ac1c4ce6"
+  },
+  {
+   "key": "zakutinsky-2018-05-16-shavuot-the-3-loaves-of-shavuot.mp3",
+   "bytes": 25888925,
+   "sha256": "58eb7867a217b57c218fd86a275a3e4da93bcb2b0d617812c44c7fbee25fe807"
+  },
+  {
+   "key": "zakutinsky-2018-06-13-parashat-korach-the-fight-between-tahara-and-chassidut.mp3",
+   "bytes": 33054017,
+   "sha256": "43e4baf2cd855f8582032bd15f4acac4316b8772baea4741f06e0c3dad6be1ab"
+  },
+  {
+   "key": "zakutinsky-2018-06-19-parashat-chukat-the-conquest-of-sichon-and-og-and-why-we-are.mp3",
+   "bytes": 30173429,
+   "sha256": "3dc91da7993c30ef474234e095a9a29bfafcfd43af70caf2deadc453c5165853"
+  },
+  {
+   "key": "zakutinsky-2018-07-18-parashat-devarim-chazon-finding-the-path-to-eretz-yisrael.mp3",
+   "bytes": 33037750,
+   "sha256": "4095d1d3a8d533cdbc4b96e7c69fe8760151e616727b93723e5859b38906c5c3"
+  },
+  {
+   "key": "zakutinsky-2019-11-12-parashat-vayeira-being-hashems-chariot.mp3",
+   "bytes": 24121893,
+   "sha256": "8aa6d61e177162da1df63966340a27814c5c0c255b487e09110c2df9be84983c"
+  },
+  {
+   "key": "zakutinsky-2024-09-12-ein-yaakov-uniting-moshiach-ben-yosef-and-moshiach-ben-david.mp3",
+   "bytes": 21105434,
+   "sha256": "b226617fb970dd70427fdbece527fcbd7c46a749c1121566a5852e029d828271"
+  },
+  {
+   "key": "zakutinsky-2025-09-02-farbregin-uniting-the-two-moshiachs.mp3",
+   "bytes": 47251628,
+   "sha256": "a63f60314b515ee30d352bead99c25f22460dcc54e01604ac58f47975958c703"
+  }
+ ]
+}

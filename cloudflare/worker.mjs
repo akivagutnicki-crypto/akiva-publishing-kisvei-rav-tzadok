@@ -83,6 +83,36 @@ async function ask(request, env) {
 }
 
 import bigFiles from './big-files.json' with { type: 'json' };
+
+// Shiur recordings kept in R2 (bucket akiva-audio). Public, read-only, with byte ranges for seeking.
+const AUDIO_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg' };
+export async function audioFile(request, env) {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, ETag' };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: cors });
+  const key = decodeURIComponent(new URL(request.url).pathname.slice('/audio-files/'.length));
+  if (!env.AUDIO_BUCKET || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/.test(key)) return new Response('Not found', { status: 404, headers: cors });
+  const range = request.headers.get('Range');
+  const object = request.method === 'HEAD' ? await env.AUDIO_BUCKET.head(key) : await env.AUDIO_BUCKET.get(key, range ? { range: request.headers } : {});
+  if (!object) return new Response('Not found', { status: 404, headers: cors });
+  const headers = new Headers(cors);
+  object.writeHttpMetadata(headers);
+  headers.set('Content-Type', AUDIO_TYPES[key.split('.').pop().toLowerCase()] || 'application/octet-stream');
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('ETag', object.httpEtag);
+  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  if (new URL(request.url).searchParams.has('download')) headers.set('Content-Disposition', `attachment; filename="${key}"`);
+  if (request.method === 'HEAD' || !object.body) { headers.set('Content-Length', String(object.size)); return new Response(null, { headers }); }
+  if (range && object.range) {
+    const start = object.range.offset ?? (object.size - object.range.suffix);
+    const length = object.range.length ?? (object.size - start);
+    headers.set('Content-Range', `bytes ${start}-${start + length - 1}/${object.size}`);
+    headers.set('Content-Length', String(length));
+    return new Response(object.body, { status: 206, headers });
+  }
+  headers.set('Content-Length', String(object.size));
+  return new Response(object.body, { headers });
+}
 const RELEASE = 'https://github.com/akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok/releases/download/site-latest/';
 
 export default {
@@ -100,6 +130,7 @@ export default {
     }
     if (handlesUnifiedPath(pathname)) return unified(request, env);
     if (pathname === AUDIO_PATH) return audio.fetch(request, env);
+    if (pathname.startsWith('/audio-files/')) return audioFile(request, env);
     if (pathname === PROVIDER_OCR_PATH) return providerOcr.fetch(request, env);
     if (pathname === '/sefer-studio-api/ocr') return ocr.fetch(request, env);
     if (pathname === '/health' && request.method === 'GET') return health(env);

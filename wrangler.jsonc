@@ -11,6 +11,8 @@
   "assets": { "directory": "./site", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
   // Cloudflare Workers AI, for /ask (short written answers in the reader's Mafteach search)
   "ai": { "binding": "AI" },
+  // Cloudflare R2: original shiur recordings for the reader's Audio section, served at /audio-files/<name>
+  "r2_buckets": [{ "binding": "AUDIO_BUCKET", "bucket_name": "akiva-audio" }],
   "browser": { "binding": "STUDIO_PDF_BROWSER" },
   "durable_objects": { "bindings": [{ "name": "STUDIO_SESSIONS", "class_name": "SeferStudioSession" }, { "name": "SOFER_KEY_STORE", "class_name": "SoferKeyStore" }] },
   "migrations": [{ "tag": "sefer-studio-session-v1", "new_sqlite_classes": ["SeferStudioSession"] }, { "tag": "sofer-key-store-v1", "new_sqlite_classes": ["SoferKeyStore"] }],
