@@ -62,7 +62,7 @@
     const originalHtmlBytes = new Blob([html]).size;
     html = compactHtml(html);
     const body = JSON.stringify({html,fileName,pageCount});
-    console.info('Sefer Pro PDF export', {pages:pageCount,originalHtmlBytes,optimizedHtmlBytes:new Blob([html]).size,requestBytes:new Blob([body]).size});
+    console.info('Sefer Pro PDF export ' + JSON.stringify({pages:pageCount,originalHtmlBytes,optimizedHtmlBytes:new Blob([html]).size,requestBytes:new Blob([body]).size}));
     let session;
     const signal = AbortSignal.timeout(90000);
     try {
