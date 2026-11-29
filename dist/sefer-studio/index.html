@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./kdp-cover.css" />
   <link rel="stylesheet" href="./studio-creative.css" />
   <script defer src="./studio-creative.js?v=akiva-engine"></script>
-  <script defer src="./studio-pdf-download.js?v=3"></script>
+  <script defer src="./studio-pdf-download.js?v=4"></script>
   <script defer src="./kdp-geometry.js"></script>
   <script defer src="./kdp-render.js"></script>
   <script defer src="./kdp-png.js"></script>
@@ -590,6 +590,7 @@
         <button type="button" data-action="show-fn-pane" class="hover:underline" id="status-fn-count">0 bottom-of-page footnotes</button>
         <span id="status-import-time" class="hidden sm:inline" aria-live="polite"></span>
         <span id="status-pdf-export" class="max-w-64 truncate" aria-live="polite"></span>
+        <a id="status-pdf-file" class="hidden hover:underline font-medium" type="application/pdf">Save PDF</a>
         <span id="status-word-preview-note" class="hidden xl:inline text-white/80" style="display:none">Preview pagination may differ from Word</span>
       </div>
       <div class="flex items-center gap-2">
@@ -2097,6 +2098,9 @@
         const importStatus = document.getElementById('status-import-time');
         const previousPdfStatus = document.getElementById('status-pdf-export');
         if (previousPdfStatus) { previousPdfStatus.textContent = ''; previousPdfStatus.title = ''; }
+        const previousPdfFile = document.getElementById('status-pdf-file');
+        if (previousPdfFile) { previousPdfFile.classList.add('hidden'); previousPdfFile.removeAttribute('href'); }
+        window.SeferPdfDownload?.clearPreparedPdf?.();
         const finishImportStage = (name) => {
           const now = performance.now();
           importStages.push(`${name}: ${((now - importStageStarted) / 1000).toFixed(3)}s`);
@@ -4147,6 +4151,7 @@
                 <span>${hasDesktopNative ? 'Save Native PDF Now' : 'Print / Save as PDF'}</span>
               </button>
               <button type="button" id="btn-download-pdf" class="px-4 py-1.5 rounded bg-[#185abd] hover:bg-[#103f91] text-white font-semibold">Download PDF</button>
+              <button type="button" id="btn-prepare-pdf" class="px-3 py-1.5 rounded border border-slate-300 hover:bg-slate-100 font-medium" title="Create the PDF here without starting a browser download">Prepare PDF</button>
             </div>
           </div>
         `, (bodyEl) => {
@@ -4176,16 +4181,24 @@
             closeModal();
             await executeVectorPdfExport(sPage, ePage, true);
           });
+          bodyEl.querySelector('#btn-prepare-pdf').addEventListener('click', async () => {
+            const [start, end] = getRange();
+            const allPages = bodyEl.querySelector('input[name="pdf-range"]:checked').value === 'all';
+            closeModal();
+            await executeDirectPdfDownload(start, end, allPages, true);
+          });
         });
       }
 
-      async function executeDirectPdfDownload(start, end, allPages = false) {
+      async function executeDirectPdfDownload(start, end, allPages = false, prepareOnly = false) {
         if (wordPrintExportBusy) return;
         if (!window.SeferPdfDownload) { showToast('PDF download is still loading. Try again shortly.', 'error'); return; }
         if (document.activeElement?.isContentEditable) document.activeElement.blur();
         wordPrintExportBusy = true;
         const exportStarted = performance.now();
         const exportStatus = document.getElementById('status-pdf-export');
+        const exportFile = document.getElementById('status-pdf-file');
+        if (exportFile) { exportFile.classList.add('hidden'); exportFile.removeAttribute('href'); }
         if (exportStatus) { exportStatus.textContent = 'Creating PDF…'; exportStatus.title = ''; }
         try {
           setLoading(true, 'Preparing PDF Download…', 'Including the manuscript fonts and page-bottom footnotes', 15);
@@ -4215,9 +4228,10 @@
           const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><style>' + css.replace(/<\/style/gi, '<\\/style') + '</style></head><body class="ws-document-print"><div id="print-export-mount">' + pageHtml + '</div></body></html>';
           const fileName = (docState.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0,140) || 'Manuscript') + '.pdf';
           setLoading(true, 'Creating PDF…', 'Preparing your download. This may take a moment for a large manuscript.', 60);
-          const result = await window.SeferPdfDownload.download({html, fileName, pageCount:pages.length, pageSizes:pages.map(page=>({width:page.pageW*72/DPI,height:page.pageH*72/DPI}))});
+          const result = await window.SeferPdfDownload.download({html, fileName, pageCount:pages.length, pageSizes:pages.map(page=>({width:page.pageW*72/DPI,height:page.pageH*72/DPI})),downloadImmediately:!prepareOnly});
           const seconds = ((performance.now() - exportStarted) / 1000).toFixed(1);
-          if (exportStatus) { exportStatus.textContent = `Last PDF: ${result.pageCount} pages · ${seconds}s`; exportStatus.title = fileName; }
+          if (exportStatus) { exportStatus.textContent = `${prepareOnly ? 'PDF ready' : 'Last PDF'}: ${result.pageCount} pages · ${seconds}s`; exportStatus.title = fileName; }
+          if (result.assetUrl && exportFile) { exportFile.href = result.assetUrl; exportFile.download = fileName; exportFile.title = fileName; exportFile.classList.remove('hidden'); }
           console.info('Sefer Pro PDF ready ' + JSON.stringify({pages:result.pageCount,seconds:+seconds,bytes:result.size}));
           showToast('PDF ready: ' + fileName + ' (' + result.pageCount + ' pages)');
         } catch (error) {

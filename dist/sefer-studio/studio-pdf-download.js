@@ -3,6 +3,11 @@
   'use strict';
   const service = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev';
   const fontCache = new Map();
+  let preparedPdfUrl = null;
+  function clearPreparedPdf() {
+    if (preparedPdfUrl) URL.revokeObjectURL(preparedPdfUrl);
+    preparedPdfUrl = null;
+  }
   const knownFonts = new Set(['Frank Ruhl Libre','David Libre','Noto Serif Hebrew','Noto Rashi Hebrew','Miriam Libre','Heebo','Rubik','Assistant','Secular One','Crimson Pro','EB Garamond','Playfair Display','Inter']);
   function compactHtml(html) {
     const boundary = html.indexOf('</head>');
@@ -58,7 +63,8 @@
     })().catch(error=>{fontCache.delete(query);throw error;}));
     return embeddedCss+'\n'+await fontCache.get(query);
   }
-  async function download({html, fileName, pageCount, pageSizes}) {
+  async function download({html, fileName, pageCount, pageSizes, downloadImmediately = true}) {
+    clearPreparedPdf();
     const originalHtmlBytes = new Blob([html]).size;
     html = compactHtml(html);
     const body = JSON.stringify({html,fileName,pageCount});
@@ -76,7 +82,12 @@
       if (proof.getPageCount()!==pageCount) throw new Error('PDF page count differs from the preview. Use Print / Save as PDF and review the proof.');
       if (pageSizes && proof.getPages().some((page,index) => Math.abs(page.getWidth()-pageSizes[index].width)>0.1 || Math.abs(page.getHeight()-pageSizes[index].height)>0.1)) throw new Error('PDF trim size differs from the manuscript. Use Print / Save as PDF and review the proof.');
       const blob = new Blob([bytes],{type:'application/pdf'});
-      const url = URL.createObjectURL(blob), link=document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      if (!downloadImmediately) {
+        preparedPdfUrl = url;
+        return {pageCount:proof.getPageCount(),size:bytes.length,assetUrl:url};
+      }
+      const link=document.createElement('a');
       link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
       return {pageCount:proof.getPageCount(),size:bytes.length};
@@ -86,5 +97,5 @@
       }
     }
   }
-  window.SeferPdfDownload = Object.freeze({printFonts,download,compactHtml});
+  window.SeferPdfDownload = Object.freeze({printFonts,download,compactHtml,clearPreparedPdf});
 })();
