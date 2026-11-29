@@ -42,5 +42,6 @@ jobs:
           cd /tmp/out
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B gemini-transcripts
-          git add drafts && git commit -q -m "Gemini drafts: $KEYS" || exit 0
+          git sparse-checkout disable 2>/dev/null || true
+          git add --sparse -f drafts && git commit -q -m "Gemini drafts: $KEYS" || exit 0
           git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-transcripts
