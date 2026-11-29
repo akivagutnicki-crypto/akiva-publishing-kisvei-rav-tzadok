@@ -26,7 +26,7 @@
     cleanupFns.push(() => {disposed=true;disposers.forEach(f=>f());});
     app.innerHTML = '<section class="audio-library"><h1>Audio Shiurim</h1><p role="status">Loading shiurim…</p></section>';
     try {
-      const response = await fetch('audio/catalog.json?v=20261129-vayeishev');
+      const response = await fetch('audio/catalog.json?v=20261129-zakutinsky');
       if (!response.ok) throw new Error('catalog');
       const catalog = await response.json();
       if (disposed) return;

@@ -29,7 +29,8 @@ const server = http.createServer((req,res) => {
     for(const width of [1280,375]) {
       const context=await browser.newContext({viewport:{width,height:950},serviceWorkers:'block'});
       const page=await context.newPage(), errors=[];
-      await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin ? r.continue() : r.abort());
+      const allowedOrigins=new Set([new URL(base).origin,'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev']);
+      await page.route('**/*',r=>allowedOrigins.has(new URL(r.request().url()).origin) ? r.continue() : r.abort());
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(base+'/library/#/audio');
       await page.locator('.audio-library-card').first().waitFor();
@@ -54,7 +55,7 @@ const server = http.createServer((req,res) => {
           assert.equal(word,track.docx);
           const wordResponse=await page.request.get(base+'/library/'+word);
           assert.equal(wordResponse.status(),200);assert((await wordResponse.body()).subarray(0,2).equals(Buffer.from('PK')));
-          assert.equal(await card.locator('.audio-library-sources a').count(),track.sources.length);
+          assert.equal(await card.locator('.audio-library-sources a').count(),(track.sources||[]).length);
         }
         await card.locator('summary').click();
         assert.equal(await card.locator('iframe').getAttribute('src'),pdf+'#view=FitH');
