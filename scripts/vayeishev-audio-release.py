@@ -48,6 +48,7 @@ def apply():
         assert n==1,'Unknown audio asset reference: '+name
     html.write_text(text)
     original=json.loads((root/'library/audio/catalog.json').read_text())
+    release.base.write_json('vayeishev-audio-original-catalog.json',original)
     added=tracks()
     ids={t['id'] for t in added}
     assert not ids & {t['id'] for t in original['tracks']},'Shiur IDs already published; review before replacing'
@@ -76,6 +77,16 @@ def apply():
     release.base.write_json('vayeishev-audio-catalog.json',original)
     print('Nine original recordings, matching PDFs/Word files and unified volume prepared; all earlier Audio entries retained.')
 
+def verify():
+    release.verify()
+    before=json.loads(Path('vayeishev-audio-original-catalog.json').read_text())
+    after=json.loads((release.ROOT/'library/audio/catalog.json').read_text())
+    assert after['tracks'][:len(before['tracks'])]==before['tracks'],'Earlier Audio entries changed'
+    assert len(after['tracks'])==len(before['tracks'])+9
+    prior=before.get('collections',[])
+    assert after['collections'][:len(prior)]==prior,'Earlier collections changed'
+    print(f"Preserved {len(before['tracks'])} earlier Audio entries and added exactly nine matched shiurim.")
+
 release.tracks=tracks
 release.assets=assets
 release.allowed=allowed
@@ -84,7 +95,7 @@ if __name__=='__main__':
     if mode=='apply':apply()
     elif mode=='metadata':release.metadata()
     elif mode=='restore':release.restore(sys.argv[2])
-    elif mode=='verify':release.verify()
+    elif mode=='verify':verify()
     elif mode=='guard':release.guard()
     elif mode=='published':release.published()
     else:raise SystemExit('Unknown action')

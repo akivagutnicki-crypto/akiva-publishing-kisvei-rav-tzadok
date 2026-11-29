@@ -97,6 +97,11 @@ jobs:
       - name: Verify live recordings, documents and preserved reader
         if: github.ref == 'refs/heads/main'
         run: python3 scripts/vayeishev-audio-release.py published
+      - name: Check live desktop and mobile playback
+        if: github.ref == 'refs/heads/main'
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-audio-library.cjs .vayeishev-audio-site --url https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok
       - name: Retain playback and publication evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -107,4 +112,5 @@ jobs:
           path: |
             vayeishev-audio-*.json
             audio-library-live-verification.json
+            audio-library-playback-*.json
             artifacts/audio-library/
