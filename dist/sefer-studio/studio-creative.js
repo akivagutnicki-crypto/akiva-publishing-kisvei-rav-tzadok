@@ -190,7 +190,7 @@
   }
   // Gemini engine: the user's own Gemini key, kept only in this browser and sent only with Gemini requests.
   const GEMINI_STORE = 'seferstudio.geminiKey';
-  const GEMINI_MODELS = ['gemini-4-neon', 'gemini-flash-latest'];
+  const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
   function geminiKey() {
     const value = (find('studio-gemini-key')?.value || '').trim();
     if (!/^[A-Za-z0-9._-]{20,200}$/.test(value)) throw new Error('Paste your Gemini API key in the Gemini key box to use the Gemini engine.');
@@ -259,7 +259,7 @@
       try { return await request('gemini', { ...config, ...media, model }, access, signal, key); }
       catch (error) {
         signal.throwIfAborted(); failure = error;
-        if ([401, 403, 429].includes(error.status)) throw error;
+        if ([401, 403].includes(error.status)) throw error;
       }
     }
     throw failure;

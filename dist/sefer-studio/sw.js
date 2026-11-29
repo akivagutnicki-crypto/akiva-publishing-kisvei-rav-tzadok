@@ -1,13 +1,13 @@
 // Keep this installation's cache separate from other apps on the same host.
 const APP_SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = `seferstudio-${encodeURIComponent(APP_SCOPE.href)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v25-gemini-nokey`;
+const CACHE_NAME = `${CACHE_PREFIX}v26-gemini-flash`;
 const CORE_URLS = [
   './',
   './index.html',
   './kdp-cover.css',
   './studio-creative.css',
-  './studio-creative.js?v=gemini-nokey',
+  './studio-creative.js?v=gemini-flash',
   './audio-segments.js',
   './kdp-geometry.js',
   './kdp-render.js',
