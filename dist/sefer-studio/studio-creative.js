@@ -47,7 +47,7 @@
     return new File([blob], name, { type: blob.type || 'application/octet-stream' });
   }
   async function request(action, data, access, signal, extra = {}) {
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access, ...extra };
+    const headers = { 'Content-Type': 'application/json', ...(access ? { Authorization: 'Bearer ' + access } : {}), ...extra };
     const response = await fetch(endpoint, {
       method: 'POST', headers, body: JSON.stringify({ ...data, action }), signal,
       credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
@@ -271,6 +271,7 @@
     signal.throwIfAborted();
     const notes = [];
     let text = heard.text;
+    if (gemini && !access) return { text, warning: '', plain: text };
     progress('Claude is correcting the transcript…');
     try { text = (await request('claude-review', gemini ? { ...config, text: heard.text, context } : { ...config, whisper: heard.text, hebrew: heard.hebrew, context }, access, signal)).text; }
     catch (error) {
@@ -282,6 +283,7 @@
     return { text, warning: notes.join(' '), plain: text };
   }
   async function checkAudioAccess(access, engine, signal) {
+    if (engine === 'gemini' && !access) { geminiKey(); return; }
     const response = await fetch(api + 'health', {
       headers: { Authorization: 'Bearer ' + access }, credentials: 'omit',
       cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal,
@@ -324,9 +326,12 @@
     try {
       if (retrieve) throw new Error('Job retrieval is no longer used.');
       if (!retrieve && !clip && !url) throw new Error('Load a recording, record a shiur or paste a public audio link.');
-      access = requireAccess();
+      // Gemini needs only the Gemini key; the SoferStudio key, when saved, adds Claude's review
+      if (engine === 'gemini' && !keyShape.test(accessKey)) { geminiKey(); access = ''; }
+      else access = requireAccess();
     } catch (error) { status(error.message); return; }
     if (url && !clip) {
+      if (!access) { status('A shiur link needs the SoferStudio access key. Choose the file instead (or record), and Gemini works with just your Gemini key.'); return; }
       try { status('Downloading the recording…'); clip = await fetchLink(url, access); }
       catch (error) { status(error.message); return; }
     }

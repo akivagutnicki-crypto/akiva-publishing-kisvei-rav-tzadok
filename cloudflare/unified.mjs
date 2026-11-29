@@ -350,8 +350,10 @@ export default async function unified(request, env) {
     if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405, incoming);
     const limit = await env.STUDIO_RATE_LIMITER?.limit({ key: 'sofer-unified:' + (request.headers.get('CF-Connecting-IP') || 'unknown') });
     if (!limit?.success) throw problem(limit ? 429 : 503, 'rate_limit', 'The SoferStudio API is busy. Try again later.');
-    const owner = await authorize(request, env);
     const body = await parseBody(request);
+    // Sefer Pro's Gemini engine with the user's own Gemini key needs no SoferStudio key: it spends only that user's Gemini quota
+    const ownGemini = path === '/v1/audio' && body.action === 'gemini' && userGeminiKey(request) && !request.headers.has('Authorization');
+    const owner = ownGemini ? null : await authorize(request, env);
     if (path === '/v1/audio') return await runAudio(request, origin, body, env, owner);
     if (path === '/v1/audio-link') return await audioLink(body, origin && incoming);
     if (path === '/v1/design') return json(await runDesign(body, env, request.signal), 200, origin && incoming);
