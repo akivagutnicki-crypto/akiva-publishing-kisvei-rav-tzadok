@@ -25,5 +25,42 @@
     "OCR_ALLOWED_ORIGINS": "https://akivagutnicki-crypto.github.io,https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev",
     // SHA-256 verifier only; the private 256-bit service code is not in source.
     "OCR_ACCESS_TOKEN_SHA256": "9e30c3d563ebd726769c450f87459ca041166e6d23c2a5abe479802294aee05c"
+  },
+  // Preview state is isolated automatically; no production service verifier or AI binding is inherited.
+  "previews": {
+    "vars": {
+      "MCP_SITE_ORIGIN": "https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok",
+      "OCR_ALLOWED_ORIGINS": "https://akivagutnicki-crypto.github.io"
+    },
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "STUDIO_SESSIONS",
+          "class_name": "SeferStudioSession"
+        },
+        {
+          "name": "SOFER_KEY_STORE",
+          "class_name": "SoferKeyStore"
+        }
+      ]
+    },
+    "ratelimits": [
+      {
+        "name": "OCR_RATE_LIMITER",
+        "namespace_id": "76118101",
+        "simple": {
+          "limit": 5,
+          "period": 60
+        }
+      },
+      {
+        "name": "STUDIO_RATE_LIMITER",
+        "namespace_id": "76118102",
+        "simple": {
+          "limit": 20,
+          "period": 60
+        }
+      }
+    ]
   }
 }
