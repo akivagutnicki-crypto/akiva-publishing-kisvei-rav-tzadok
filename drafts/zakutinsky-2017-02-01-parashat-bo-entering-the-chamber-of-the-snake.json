@@ -1,0 +1,23 @@
+{
+ "key": "zakutinsky-2017-02-01-parashat-bo-entering-the-chamber-of-the-snake.mp3",
+ "model": "gemini-3.8-flash",
+ "finishReason": "STOP",
+ "usage": {
+  "promptTokenCount": 77272,
+  "candidatesTokenCount": 18891,
+  "totalTokenCount": 115294,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 181
+   },
+   {
+    "modality": "AUDIO",
+    "tokenCount": 77091
+   }
+  ],
+  "thoughtsTokenCount": 19131,
+  "serviceTier": "standard"
+ },
+ "words": 10025
+}
