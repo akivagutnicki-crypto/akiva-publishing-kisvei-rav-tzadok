@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import signal
 import statistics
 import subprocess
 import time
@@ -17,6 +18,7 @@ from fontTools.ttLib import TTFont
 from pypdf import PdfReader, PdfWriter
 
 SOURCE = Path("sources/akiva/docx/Tzidkas_HaTzaddik_Volume_I_7x10.docx").resolve()
+LO_BINARY = os.environ.get("LO_BINARY", "/usr/bin/libreoffice")
 EXPECTED_SHA256 = "1a899ad293821014a7c932be1e4017ea8537db363531004aad8165aa3d682806"
 OUTPUT = Path("benchmark-output").resolve()
 OUTPUT.mkdir(exist_ok=True)
@@ -28,6 +30,25 @@ R = "{" + NS["r"] + "}"
 
 def run(args, **kwargs):
     return subprocess.run(args, text=True, capture_output=True, check=True, **kwargs)
+
+
+def convert(source, destination, profile, timeout=300):
+    command = [LO_BINARY, f"-env:UserInstallation={profile.as_uri()}",
+               "--headless", "--nologo", "--nodefault", "--norestore",
+               "--convert-to", "pdf:writer_pdf_Export", "--outdir", str(destination), str(source)]
+    process = subprocess.Popen(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               env=environment, start_new_session=True)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        stdout, stderr = process.communicate()
+        (OUTPUT / "conversion-timeout.json").write_text(json.dumps({"engine": version,
+            "timeout_seconds": timeout, "source": source.name, "stdout": stdout[-1000:], "stderr": stderr[-2000:]}))
+        raise RuntimeError(f"LibreOffice conversion timed out after {timeout} seconds; see diagnostic artifact")
+    if process.returncode:
+        raise RuntimeError(f"LibreOffice failed: {stderr[:2000]}")
+    return stdout, stderr
 
 
 def text_of(element):
@@ -106,7 +127,18 @@ fontconfig.write_text(
 environment = dict(os.environ, FONTCONFIG_FILE=str(fontconfig), SAL_USE_VCLPLUGIN="svp")
 run(["fc-cache", "-f", str(font_directory)], env=environment)
 font_match = run(["fc-match", "Times New Roman"], env=environment).stdout.strip()
-version = run(["/usr/bin/libreoffice", "--version"], env=environment).stdout.strip()
+version = run([LO_BINARY, "--version"], env=environment).stdout.strip()
+print(json.dumps({"engine": version, "font_match": font_match}), flush=True)
+
+control = OUTPUT / "engine-control.txt"
+control.write_text("Sefer Pro comparison engine control\nA one page control verifies that headless PDF export works.\n")
+control_directory = OUTPUT / "control"
+control_directory.mkdir(exist_ok=True)
+control_start = time.perf_counter()
+convert(control, control_directory, Path(os.environ["RUNNER_TEMP"]) / "sefer-pro-control-profile", timeout=45)
+if not (control_directory / "engine-control.pdf").is_file():
+    raise RuntimeError("The control PDF was not created")
+print(json.dumps({"control_seconds": round(time.perf_counter() - control_start, 3), "control_passed": True}), flush=True)
 
 timings = []
 outputs = []
@@ -115,14 +147,11 @@ for attempt in range(1, 4):
     destination.mkdir(exist_ok=True)
     profile = Path(os.environ["RUNNER_TEMP"]) / f"sefer-pro-libreoffice-profile-{attempt}"
     start = time.perf_counter()
-    result = run(["/usr/bin/libreoffice", f"-env:UserInstallation={profile.as_uri()}",
-                  "--headless", "--nologo", "--nodefault", "--norestore",
-                  "--convert-to", "pdf:writer_pdf_Export", "--outdir", str(destination),
-                  str(SOURCE)], env=environment, timeout=300)
+    stdout, stderr = convert(SOURCE, destination, profile)
     elapsed = time.perf_counter() - start
     pdf = destination / (SOURCE.stem + ".pdf")
     if not pdf.is_file() or pdf.stat().st_size < 10000:
-        raise RuntimeError("LibreOffice returned without a usable PDF: " + result.stderr[:1000])
+        raise RuntimeError("LibreOffice returned without a usable PDF: " + stderr[:1000])
     timings.append(round(elapsed, 3))
     outputs.append(pdf)
     print(json.dumps({"conversion": attempt, "seconds": round(elapsed, 3), "pdf_bytes": pdf.stat().st_size}), flush=True)
