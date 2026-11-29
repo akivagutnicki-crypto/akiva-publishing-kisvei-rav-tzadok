@@ -142,6 +142,15 @@ function patchPageBreakRules(html,options) {
             if (pendingNotes.length && protectedIds.length) { beginNextPage(protectedLines.reduce((sum,item)=>sum+item.heightPx,0)+protectedNoteCost); activeSlice = null; }`);
   replace('            let protectedHeight = line.heightPx + afterCost;\n            if (st.widowControl !== false && wrapped.lines.length > 1 && (lIdx === 0 || lIdx === wrapped.lines.length - 2)) protectedHeight += wrapped.lines[lIdx + 1].heightPx;', '            const protectedHeight = protectedLines.reduce((sum,item)=>sum+item.heightPx+(item.isLast?wrapped.afterPx:0),0);');
   replace('const newNoteHeight = newNotes.reduce((sum, fid, index) => { const note = noteLayout(fid, curPage.contentWidthPx); return sum + (index === newNotes.length - 1 ? minimumFootnoteStartHeight(note) : note.heightPx); }, 0);','const newNoteHeight = protectedNoteCost;');
+  if(options.noteCohorts) {
+   const expression='const protectedNoteCost=protectedIds.reduce((sum,fid,index)=>{const note=noteLayout(fid,curPage.contentWidthPx);return sum+(index===protectedIds.length-1?minimumFootnoteStartHeight(note):note.heightPx);},0);';
+   replace(expression,`const cohorts=protectedLines.map(item=>item.fnIds.filter(fid=>protectedIds.includes(fid)));
+            const lastCohort=cohorts.filter(ids=>ids.length).at(-1)||[];
+            const anchorIndex=protectedIds.indexOf(lastCohort[0]);
+            const protectedNoteCost=protectedIds.slice(0,anchorIndex+1).reduce((sum,fid,index)=>{const note=noteLayout(fid,curPage.contentWidthPx);return sum+(index===anchorIndex?minimumFootnoteStartHeight(note):note.heightPx);},0);`);
+  } else if(options.noteFirstOnly) {
+   replace('const protectedNoteCost=protectedIds.reduce((sum,fid,index)=>{const note=noteLayout(fid,curPage.contentWidthPx);return sum+(index===protectedIds.length-1?minimumFootnoteStartHeight(note):note.heightPx);},0);','const protectedNoteCost=protectedIds.length?minimumFootnoteStartHeight(noteLayout(protectedIds[0],curPage.contentWidthPx)):0;');
+  }
   replace('const separator = newNotes.length && !curPage.footnotes.length ? separatorHeightPx : 0;','const separator = protectedIds.length && !curPage.footnotes.length ? separatorHeightPx : 0;');
   replace('              beginNextPage(line.heightPx);', '              beginNextPage(protectedHeight+newNoteHeight+(lIdx===0?'+(options.suppressTopBefore?'0':'wrapped.beforePx')+':0));');
   replace('appendNotePart(item, Math.max(0, protectedHeight - line.heightPx - afterCost))','appendNotePart(item, Math.max(0, protectedHeight - line.heightPx - afterCost)+futureNoteReserve)');

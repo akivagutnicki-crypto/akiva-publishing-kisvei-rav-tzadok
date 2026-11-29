@@ -9,14 +9,9 @@ const original=await readFile('dist/sefer-studio/index.html','utf8'),helper=awai
 const reference=JSON.parse(await readFile(join(output,'libreoffice-layout.json'),'utf8')).chapter_pages;
 const base='https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/sefer-pro/';
 const variants=[
- {name:'current-test'},
- {name:'sup-baseline',supBaseline:true},
- {name:'widows',widows:true},
- {name:'heading-chains',headingChains:true},
- {name:'top-spacing',suppressTopBefore:true},
- {name:'body-rules',widows:true,headingChains:true},
  {name:'complete-rules',widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true},
- {name:'complete-rules-ink2',widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,inkInsetPx:2}
+ {name:'ordered-coanchors',widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,noteCohorts:true},
+ {name:'first-note-only-diagnostic',widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,noteFirstOnly:true},
 ];
 function captureLayoutIntegrity(){
  const fragments=new Map();for(const pg of pages)for(const n of pg.footnotes){if(!fragments.has(n.fnId))fragments.set(n.fnId,[]);fragments.get(n.fnId).push([n.startLine,n.endLine]);}
