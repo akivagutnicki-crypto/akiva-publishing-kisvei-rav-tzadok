@@ -212,6 +212,7 @@ elif mode == 'verify':
                          ('library/index.html', 'kometz-haminchah-ii-70-72-interlinear-shiur.pdf'), ('library/blog/index.html', 'vayeitzei-feature-title'),
                          ('library/index.html', 'id="vayishlach-weekly"'), ('library/index.html', 'href="blog/going-back-for-the-small-jars/"'),
                          ('library/index.html', 'class="noach6-media kometz79-media"'), ('library/sw.js', '-20261127-vayishlach-small-jars-v1'),
+                         ('library/index.html', 'const shelfCards = list =>'),
                          ('library/blog/index.html', 'vayishlach-feature-title')]:
         assert marker in (ROOT / name).read_text(), 'Missing study hook: ' + name
     report = {'publication': state['publication'], 'expectedHead': state['expectedHead'],

@@ -83,6 +83,7 @@ jobs:
           node scripts/test-chanukah-weekly.mjs .vayeira-study-site/library
           node scripts/test-vayeitzei-weekly.mjs .vayeira-study-site/library
           node scripts/test-vayishlach-weekly.mjs .vayeira-study-site/library
+          node scripts/test-shelf-tidy.mjs .vayeira-study-site/library
           node --check .vayeira-study-site/library/sw.js
           python3 scripts/vayeira-study-release.py verify
 

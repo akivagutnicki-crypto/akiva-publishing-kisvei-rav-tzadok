@@ -404,6 +404,12 @@ const vayishlachCard = `<article class="card" aria-labelledby="vayishlach-featur
 blog = upsert(blog, /<article class="card" aria-labelledby="vayishlach-feature-title">[\s\S]*?<\/article>\n?/, vayishlachCard, '<article class="card" aria-labelledby="vayeitzei-feature-title">', 'Vayishlach listing');
 fs.writeFileSync(blogPath, blog);
 
+// November 28 · reader shelf tidy: descriptions without the Sefaria-links tail and one Beit Yaakov card (scripts/shelf-tidy.mjs).
+{
+  const {tidyShelf} = await import('./shelf-tidy.mjs');
+  fs.writeFileSync(indexPath, tidyShelf(fs.readFileSync(indexPath, 'utf8')));
+}
+
 if (path.resolve(root) !== path.resolve('dist')) {
   const chayeiFiles = ['blog/from-the-east', 'blog/from-the-east/shiur'].flatMap(dir =>
     ['index.html', ...fs.readdirSync(path.join('dist/library', dir, 'pages')).sort().map(name => 'pages/' + name)].map(name => dir + '/' + name))

@@ -249,7 +249,7 @@ export function finalize(site) {
   assert.equal(html.split(INFO_OLD).length, 2, 'Reader shelf descriptions unexpectedly changed');
   assert.equal(html.split(INFO_LAST).length, 2, 'Reader shelf descriptions unexpectedly changed');
   const shelf = html
-    .replace(INFO_OLD, `  'Tiferet Yosef': {d:'Rabbi Mordechai Yosef Elazar Leiner of Radzin on the festivals, the Torah and the Talmud. Complete interlinear edition with Sefaria source notes.'},`)
+    .replace(INFO_OLD, `  'Tiferet Yosef': {d:'Rabbi Mordechai Yosef Elazar Leiner of Radzin on the festivals, the Torah and the Talmud.'},`)
     .replace(INFO_LAST, `  "Sha'ar HaEmunah VeYesod HaChasidut": {d:'Rabbi Gershon Henoch of Radzin: the introduction and entrance gate to the Beit Yaakov, and the essay on Divine Providence. Complete interlinear edition with source notes.'},
   "Ne'ot Deshe": {d:'Izhbitz–Radzin teachings on the Torah and the festivals. Complete interlinear edition with source notes.'},
   'Tiferet HaChanokhi': {d:'Rabbi Gershon Henoch of Radzin on the holy Zohar, parashah by parashah. Complete interlinear edition with source notes.'},
