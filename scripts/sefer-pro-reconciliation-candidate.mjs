@@ -52,7 +52,7 @@ function candidate(variant){
 }
 
  const html=candidate({custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true});
- return patchMeasuredRendering(html);
+ return patchFixedPagePositions(patchMeasuredRendering(html));
 }
 function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
  const pad=((st.indentLeftPt||0)+(st.indentRightPt||0))*DPI/72;
@@ -76,4 +76,22 @@ function patchMeasuredRendering(html){
  replace('const body = renderAtomsHtml(atoms.filter((atom) => !(atom.run && atom.run.footnoteLead)), basePt, st);','const body = measuredLinesHtml(group.lines,basePt,st,pg.contentWidthPx,lead);');
  replace("${lead}${body || '<br/>'}","${body || '<br/>'}");
  return html;
+}
+
+function fixedPageComposition() {
+ const inset=(css)=>`position:absolute;left:${pg.padLeft}px;right:${pg.padRight}px;${css};`;
+ const position=(markup,css)=>markup.replace('style="','style="'+inset(css));
+ return `<div class="ws-page-sheet" data-page-sheet="${pg.pageIndex}" style="${sheetStyle}">` +
+   position(headerHtml,'top:0') +
+   `<div class="ws-page-body" style="${inset(`top:${pg.padTop}px;bottom:${pg.padBottom+pg.usedFnH}px`)}padding-top:${PAGE_BODY_INK_INSET_PX}px">${bodyHtml}</div>` +
+   position(fnSectionHtml,`bottom:${pg.padBottom}px`) +
+   position(footerHtml,'bottom:0') +
+   '</div>';
+}
+function patchFixedPagePositions(html) {
+ const from='        return `<div class="ws-page-sheet" data-page-sheet="${pg.pageIndex}" style="${sheetStyle}">` +';
+ const start=html.indexOf(from),end=html.indexOf('      function renderStagesVirtual',start);
+ if(start<0||end<0)throw Error('Missing page composition');
+ const fn=fixedPageComposition.toString(),body=fn.slice(fn.indexOf('{')+1,-1);
+ return html.slice(0,start)+body+'\n      }\n\n'+html.slice(end);
 }
