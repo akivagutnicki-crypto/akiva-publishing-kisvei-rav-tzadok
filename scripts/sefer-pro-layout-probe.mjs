@@ -1,3 +1,4 @@
+import {patchDynamicPagination} from './sefer-pro-layout-candidate.mjs';
 import {createRequire} from 'node:module';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -21,14 +22,11 @@ const minimumNoteFunction=`
       }
 `;
 const variants=[
- {name:'baseline'},
- {name:'custom-split-protect',custom:true,split:true,protect:true},
- {name:'custom-split-kerning-none',custom:true,split:true,protect:true,kerning:'none'},
- {name:'custom-split-kerning-normal',custom:true,split:true,protect:true,kerning:'normal'},
- {name:'custom-split-single-raise',custom:true,split:true,protect:true,singleRaise:true},
- {name:'custom-split-single-raise-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
- {name:'custom-split-single-raise-normal',custom:true,split:true,protect:true,singleRaise:true,kerning:'normal'},
- {name:'ordered-continuations-single-raise-normal',custom:true,split:true,firstOnly:true,protect:true,singleRaise:true,kerning:'normal'},
+ {name:'split-single-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
+ {name:'dynamic-note-flow',custom:true,dynamic:true,singleRaise:true,kerning:'none'},
+ {name:'dynamic-note-flow-keep-chains',custom:true,dynamic:true,chains:true,singleRaise:true,kerning:'none'},
+ {name:'dynamic-note-flow-tabs',custom:true,dynamic:true,tabs:true,singleRaise:true,kerning:'none'},
+ {name:'dynamic-note-flow-tabs-chains',custom:true,dynamic:true,tabs:true,chains:true,singleRaise:true,kerning:'none'},
 ];
 function replaceOnce(html,from,to){if(html.split(from).length!==2)throw new Error('Ambiguous test patch '+from.slice(0,80));return html.replace(from,to);}
 function candidate(variant){
@@ -49,6 +47,20 @@ function candidate(variant){
   html=replaceOnce(html,'font-size: 0.74em; vertical-align: super;','font-size: 0.74em; vertical-align: baseline; position: relative; top: -0.5em;');
   html=replaceOnce(html,'font-size:0.72em;line-height:0;vertical-align:super;font-weight:400;margin:0','font-size:0.72em;line-height:0;vertical-align:baseline;position:relative;top:-0.5em;font-weight:400;margin:0');
  }
+ if(variant.dynamic)html=patchDynamicPagination(html,variant);
+ if(variant.tabs){
+  html=replaceOnce(html,"          const a = atoms[i];\n          if (a.kind === 'lineBreak')",`          const a = atoms[i];
+          if(a.kind === 'tab' && para.style !== 'BookContents') {
+            const x=indentL+(lines.length===0?firstLineIndentPx:0)+curW;
+            const stops=[indentL,...(st.tabs || []).filter(t=>t.align==='left').map(t=>t.positionPt*DPI/72)].filter(v=>v>x+0.01);
+            const nextDefault=(Math.floor((x+0.01)/48)+1)*48;
+            a.width=Math.max(0,Math.min(nextDefault,...stops)-x);
+          }
+          if (a.kind === 'lineBreak')`);
+  html=replaceOnce(html,`html += '<span class="ws-toc-dots"></span>';`,`html += '<span style="display:inline-block;width:'+a.width+'px;text-indent:0"></span>';`);
+ }
+ html=replaceOnce(html,'        docState.pages = pages;',`        globalThis.__layoutStats = {pageCount:pages.length, pages:pages.map(p=>({page:p.pageIndex+1,body:p.usedBodyH,notes:p.usedFnH,available:p.availHeightPx,gap:p.availHeightPx-p.usedBodyH-p.usedFnH,paragraphs:p.slices.map(s=>s.paraIdx),start:p.slices.map(s=>s.atoms.filter(a=>a.text).map(a=>a.text).join('')).join(' ').slice(0,140),end:p.slices.map(s=>s.atoms.filter(a=>a.text).map(a=>a.text).join('')).join(' ').slice(-140),noteIds:p.footnotes.map(n=>n.fnId),continuations:p.footnotes.filter(n=>n.isContinuation).length}))};
+        docState.pages = pages;`);
  return html;
 }
 const browser=await chromium.launch({headless:true});const results=[];
@@ -72,8 +84,14 @@ try{for(const variant of variants){
     body:paragraphs.map(p=>({paragraph:p.getAttribute('data-para-idx'),lineHeight:getComputedStyle(p).lineHeight,fontSize:getComputedStyle(p).fontSize})),
     notes:Array.from(sheet.querySelectorAll('[data-fn-body]')).map(note=>({id:note.getAttribute('data-fn-body'),label:note.querySelector('sup')?.textContent,height:note.getBoundingClientRect().height}))};
  }));
- const result={variant,footer,chapters,geometry};results.push(result);await writeFile(join(output,'variants.json'),JSON.stringify(results,null,2));
- console.log('PAGINATION_VARIANT '+JSON.stringify({name:variant.name,footer,chapters:chapters.filter(c=>Number(c.label.match(/\d+/)[0])<=15),geometry:geometry.filter(p=>p.page>=7&&p.page<=10)}));
+ const stats=await page.evaluate(()=>globalThis.__layoutStats);
+ const result={variant,footer,chapters,geometry,stats};results.push(result);await writeFile(join(output,'variants.json'),JSON.stringify(results,null,2));
+ console.log('PAGINATION_VARIANT '+JSON.stringify({name:variant.name,footer,chapters,geometry:geometry.filter(p=>p.page>=7&&p.page<=10),stats:{firstPages:stats.pages.filter(p=>p.page>=7&&p.page<=12),totalGap:stats.pages.slice(6).reduce((s,p)=>s+p.gap,0),continuations:stats.pages.reduce((s,p)=>s+p.continuations,0),largestGaps:stats.pages.slice(6).sort((a,b)=>b.gap-a.gap).slice(0,8)}}));
+ if(variant.name==='dynamic-note-flow-tabs-chains')for(const p of [7,8,9]){
+  await page.locator('#status-page-indicator').click();await page.locator('#goto-p-inp').fill(String(p));await page.getByRole('button',{name:'Jump',exact:true}).click();
+  const sheet=page.locator('.ws-page-sheet[data-page-sheet="'+(p-1)+'"]');await sheet.waitFor({state:'visible',timeout:15000});
+  const png=await sheet.screenshot({type:'png',scale:'css'});console.log('APP_LAYOUT_QA_IMAGE '+JSON.stringify({page:p,base64:png.toString('base64')}));
+ }
  await context.close();
 } } finally{await browser.close();}
 await writeFile(join(output,'variants.json'),JSON.stringify(results,null,2));
