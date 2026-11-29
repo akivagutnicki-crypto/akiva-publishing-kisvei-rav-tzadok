@@ -57,6 +57,21 @@ async function createSession(env,allowEditing=false) {
   const r = await request(env,'/studio-api/session/create',{body:{allowEditing},headers:{origin:BROWSER}});
   assert.equal(r.status,201,'Session creation failed'); return r.data;
 }
+test('PDF export requires its own browser session owner and stores no manuscript HTML',async()=>{
+  const env=environment(),session=await createSession(env),other=await createSession(env);
+  env.STUDIO_PDF_RATE_LIMITER={limit:async()=>({success:true})};
+  let calls=0;
+  env.STUDIO_PDF_BROWSER={quickAction:async()=>{calls++;return new Response('%PDF-1.7\nproof',{headers:{'content-type':'application/pdf'}});}};
+  const body={html:'<!doctype html><html><head><style>@page{size:7in 10in}</style></head><body>Private manuscript marker</body></html>',fileName:'Book.pdf',pageCount:1};
+  const path='/studio-api/session/'+session.sessionId+'/pdf';
+  assert.equal((await request(env,path,{body,headers:{origin:BROWSER}})).status,401);
+  assert.equal((await request(env,path,{body,headers:{origin:BROWSER,authorization:'Bearer '+other.ownerToken}})).status,401);
+  assert.equal((await request(env,path,{body,headers:{origin:'https://evil.example',authorization:'Bearer '+session.ownerToken}})).status,403);
+  assert.equal(calls,0);
+  const result=await request(env,path,{body,headers:{origin:BROWSER,authorization:'Bearer '+session.ownerToken}});
+  assert.equal(result.status,200);assert.equal(result.headers.get('content-type'),'application/pdf');assert.equal(calls,1);
+  for(const object of env.objects.values()) assert.ok(!JSON.stringify([...object.storage.values]).includes('Private manuscript marker'));
+});
 async function register(env,overrides={}) {
   const r = await request(env,'/studio-oauth/register',{body:{redirect_uris:[REDIRECT],client_name:'ChatGPT test',token_endpoint_auth_method:'none',...overrides}});
   assert.equal(r.status,201,'Client registration failed'); return r.data;

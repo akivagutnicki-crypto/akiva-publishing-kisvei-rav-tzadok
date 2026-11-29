@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./kdp-cover.css" />
   <link rel="stylesheet" href="./studio-creative.css" />
   <script defer src="./studio-creative.js?v=akiva-engine"></script>
+  <script defer src="./studio-pdf-download.js?v=1"></script>
   <script defer src="./kdp-geometry.js"></script>
   <script defer src="./kdp-render.js"></script>
   <script defer src="./kdp-png.js"></script>
@@ -4092,14 +4093,14 @@
         const hIn = ((docState.pages[0] || {}).pageH / DPI || docState.pageSetup.heightIn).toFixed(2);
         const hasDesktopNative = !!(window.wordStudioDesktop && typeof window.wordStudioDesktop.exportPdfNative === 'function');
 
-        openModal('Save the Paginated Preview as PDF', `
+        openModal('Download PDF', `
           <div class="space-y-3">
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2.5">
               <i data-lucide="printer" class="w-5 h-5 text-[#185abd] shrink-0 mt-0.5"></i>
               <div>
                 <div class="font-semibold text-slate-900">Selectable Text PDF (${wIn}" × ${hIn}")</div>
                 <p class="text-slate-600 mt-0.5 leading-relaxed">
-                  Prints the current paginated preview with selectable Hebrew and English text, the manuscript’s fonts, section headers and footers, and continued footnotes.
+                  Downloads the current paginated preview as a PDF with selectable Hebrew and English text, headers, footers, and page-bottom footnotes.
                 </p>
               </div>
             </div>
@@ -4126,18 +4127,20 @@
             </div>
 
             <div class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 text-amber-900 rounded p-2">
-              ${hasDesktopNative
+              Direct downloads are generated privately through your connection service. Fonts embedded in your DOCX are included; other fonts may use print substitutes. Review the downloaded proof before publishing.
+              <details class="mt-1"><summary class="cursor-pointer">Printing options</summary>${hasDesktopNative
                 ? '<strong>Desktop Native PDF Engine Active:</strong> Writes exact-trim PDF directly to disk.'
-                : '<strong>Browser PDF:</strong> Choose <strong>Save as PDF</strong>, <strong>100% scale</strong>, and <strong>no added margins</strong>. Turn off browser <strong>headers and footers</strong>. Paper sizes come from the manuscript. The HTML proof also includes its embedded fonts.'}
+                : '<strong>Browser PDF:</strong> Choose <strong>Save as PDF</strong>, <strong>100% scale</strong>, and <strong>no added margins</strong>. Turn off browser <strong>headers and footers</strong>. Paper sizes come from the manuscript. The HTML proof also includes its embedded fonts.'}</details>
             </div>
 
             <p class="text-xs text-slate-600">This proof uses the browser’s pagination, which may differ from Word. Review page breaks and contents references before publication.${tocStatus.rows ? ` ${tocStatus.rows - tocStatus.unresolved} linked contents references use this preview’s page numbers.` : ''}${tocStatus.unresolved ? ` ${tocStatus.unresolved} contents references could not be recalculated and need manual checking.` : ''}</p>
             <div class="flex flex-wrap justify-end gap-2 pt-1">
               <button type="button" id="btn-export-print-html" class="px-3 py-1.5 rounded border border-slate-300 hover:bg-slate-100 font-medium">Download Print Proof (.html)</button>
-              <button type="button" id="btn-run-pdf-convert" class="px-4 py-1.5 rounded bg-[#185abd] hover:bg-[#103f91] text-white font-semibold flex items-center gap-1.5">
+              <button type="button" id="btn-run-pdf-convert" class="px-3 py-1.5 rounded border border-slate-300 font-medium flex items-center gap-1.5">
                 <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
                 <span>${hasDesktopNative ? 'Save Native PDF Now' : 'Print / Save as PDF'}</span>
               </button>
+              <button type="button" id="btn-download-pdf" class="px-4 py-1.5 rounded bg-[#185abd] hover:bg-[#103f91] text-white font-semibold">Download PDF</button>
             </div>
           </div>
         `, (bodyEl) => {
@@ -4155,12 +4158,48 @@
             await executeVectorPdfExport(sPage, ePage, false);
           });
 
+          bodyEl.querySelector('#btn-download-pdf').addEventListener('click', async () => {
+            const [start, end] = getRange();
+            closeModal();
+            await executeDirectPdfDownload(start, end);
+          });
+
           bodyEl.querySelector('#btn-export-print-html').addEventListener('click', async () => {
             const [sPage, ePage] = getRange();
             closeModal();
             await executeVectorPdfExport(sPage, ePage, true);
           });
         });
+      }
+
+      async function executeDirectPdfDownload(start, end) {
+        if (wordPrintExportBusy) return;
+        if (!window.SeferPdfDownload) { showToast('PDF download is still loading. Try again shortly.', 'error'); return; }
+        if (document.activeElement?.isContentEditable) document.activeElement.blur();
+        wordPrintExportBusy = true;
+        try {
+          setLoading(true, 'Preparing PDF Download…', 'Including the manuscript fonts and page-bottom footnotes', 15);
+          await nextFrame();
+          const pages = docState.pages.slice(start - 1, end);
+          if (!pages.length) throw new Error('There are no pages in this export range.');
+          const fonts = await window.SeferPdfDownload.printFonts(collectPrintFontRequests(pages), await buildEmbeddedDocxPrintCss());
+          const styles = Array.from(document.querySelectorAll('style')).map(style => {
+            try { return style.sheet ? Array.from(style.sheet.cssRules).map(rule => rule.cssText).join('\n') : style.textContent; }
+            catch (_) { return style.textContent; }
+          }).join('\n');
+          const bookFont = document.documentElement.style.getPropertyValue('--book-font').trim();
+          const css = styles + '\n' + fonts + '\n' + buildPrintPageCss(pages) + '\n' +
+            (bookFont ? ':root{--book-font:' + bookFont + ';}' : '') +
+            '\nhtml,body{margin:0!important;padding:0!important;background:white!important;overflow:visible!important;height:auto!important;}#print-export-mount{display:block!important}.ws-page-sheet{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}.ws-page-sheet:last-child{break-after:auto;page-break-after:auto}';
+          const pageHtml = pages.map(page => buildPageSheetHtml(page, 1, false)).join('');
+          const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><style>' + css.replace(/<\/style/gi, '<\\/style') + '</style></head><body class="ws-document-print"><div id="print-export-mount">' + pageHtml + '</div></body></html>';
+          const fileName = (docState.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0,140) || 'Manuscript') + '.pdf';
+          setLoading(true, 'Creating PDF…', 'Preparing your download. This may take a moment for a large manuscript.', 60);
+          const result = await window.SeferPdfDownload.download({html, fileName, pageCount:pages.length, pageSizes:pages.map(page=>({width:page.pageW*72/DPI,height:page.pageH*72/DPI}))});
+          showToast('PDF ready: ' + fileName + ' (' + result.pageCount + ' pages)');
+        } catch (error) {
+          showToast(error.message || 'PDF download could not finish. Try Print / Save as PDF.', 'error');
+        } finally { wordPrintExportBusy = false; setLoading(false); }
       }
 
       function buildPrintPageCss(pages) {

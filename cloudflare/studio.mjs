@@ -1,3 +1,4 @@
+import {renderStudioPdf, PdfError} from './studio-pdf.mjs';
 // SeferStudio's private, explicitly paired open-tab MCP bridge.
 // The public Torah library /mcp is deliberately independent of this module.
 // No document, browser credential, or command is returned before session authorization.
@@ -280,7 +281,7 @@ async function oauthToken(request,env) {
 async function browserApi(request,env,path) {
   requireBrowserOrigin(request,env);
   assert(request.method === 'POST','Use POST.',405);
-  const body = await readBody(request,false,/\/result$/.test(path) ? MAX_IMAGE_BODY : MAX_BODY);
+  const body = await readBody(request,false,/\/pdf$/.test(path) ? 17000000 : /\/result$/.test(path) ? MAX_IMAGE_BODY : MAX_BODY);
   if (path === '/studio-api/session/create') {
     await rateLimit(request,env,'create');
     assert(Object.keys(body).every(k => k === 'allowEditing') && (body.allowEditing === undefined || typeof body.allowEditing === 'boolean'),'Invalid session options.');
@@ -288,10 +289,16 @@ async function browserApi(request,env,path) {
     const result = await internal(env,'session',id,'session/init',{id,ownerHash:await digest(ownerToken),pairHash:await digest(pairSecret),allowEditing:body.allowEditing === true,resource:resourceUrl(request),createdAt:now()});
     return json({...result,ownerToken,pairingCode:id+'.'+pairSecret,mcpUrl:resourceUrl(request)},201);
   }
-  const match = /^\/studio-api\/session\/([a-f0-9]{32})\/(poll|result|pairing|disconnect)$/.exec(path);
+  const match = /^\/studio-api\/session\/([a-f0-9]{32})\/(poll|result|pairing|disconnect|pdf)$/.exec(path);
   assert(match,'Unknown studio session route.',404);
   const owner = bearer(request);
   assert(SECRET.test(owner),'Invalid browser connection.',401,'invalid_token');
+  if (match[2] === 'pdf') {
+    // Validate only the owner token in the mailbox. Never persist the HTML there.
+    await internal(env,'session',match[1],'session/pdf-authorize',{ownerHash:await digest(owner)});
+    try { return await renderStudioPdf(body,env); }
+    catch (error) { if (error instanceof PdfError) fail(error.message,error.status,error.code); throw error; }
+  }
   const args = {...body,ownerHash:await digest(owner)};
   if (match[2] === 'pairing') {
     const secret = randomSecret(16);
@@ -550,7 +557,8 @@ export class SeferStudioSession {
     }
     await this.live('session');
     if (path === '/session/access') { this.access(body); return {ok:true}; }
-    if (['/session/poll','/session/result','/session/pairing','/session/disconnect'].includes(path)) this.owner(body);
+    if (['/session/poll','/session/result','/session/pairing','/session/disconnect','/session/pdf-authorize'].includes(path)) this.owner(body);
+    if (path === '/session/pdf-authorize') return {ok:true};
     if (path === '/session/disconnect') { await this.purge(); return {ok:true,disconnected:true}; }
     if (path === '/session/pairing') {
       this.data.pairHash = body.pairHash;
