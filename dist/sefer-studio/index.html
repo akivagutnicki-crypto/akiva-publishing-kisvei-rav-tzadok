@@ -12,7 +12,7 @@
   <meta name="description" content="Edit Hebrew and English manuscripts, work with Word footnotes, create newsletters and covers, and open PDFs in SeferStudio Pro." />
   <link rel="stylesheet" href="./kdp-cover.css" />
   <link rel="stylesheet" href="./studio-creative.css" />
-  <script defer src="./studio-creative.js?v=akiva-engine"></script>
+  <script defer src="./studio-creative.js?v=gemini-engine"></script>
   <script defer src="./studio-pdf-download.js?v=5"></script>
   <script defer src="./kdp-geometry.js"></script>
   <script defer src="./kdp-render.js"></script>
@@ -1035,9 +1035,10 @@
       <section class="studio-creative-card">
         <h2>Transcription Engine &amp; Nikkudot</h2>
         <div class="studio-fields-grid">
-          <label>Engine<select id="studio-audio-engine"><option value="whisper-claude">Akiva Engine · Whisper + Claude</option></select></label>
+          <label>Engine<select id="studio-audio-engine"><option value="whisper-claude">Akiva Engine · Whisper + Claude</option><option value="gemini">Gemini · listens with your Gemini key</option></select></label>
           <label>Primary Language<select id="studio-audio-language"><option value="en">English + Hebrew</option><option value="he">Hebrew</option><option value="yi">Yiddish + Hebrew</option></select></label>
         </div>
+        <label id="studio-gemini-key-row" hidden>Gemini API key (kept only in this browser)<input id="studio-gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Gemini key from aistudio.google.com/api-keys" /></label>
         <label>Hebrew Word Format<select id="studio-audio-format"><option value="he">Hebrew letters</option><option value="both">Hebrew and transliteration</option><option value="hybrid">Hebrew quotes, transliterated short terms</option><option value="en">Transliteration</option></select></label>
         <div class="studio-creative-checks">
           <label>Add Hebrew Nikkudot Automatically <input id="studio-audio-nikkud" type="checkbox" checked /></label>

@@ -46,8 +46,8 @@
     if (!formats[extension(name)] && byType[blob.type]) name = name.replace(/\.[^.]*$/, '') + '.' + byType[blob.type];
     return new File([blob], name, { type: blob.type || 'application/octet-stream' });
   }
-  async function request(action, data, access, signal) {
-    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access };
+  async function request(action, data, access, signal, extra = {}) {
+    const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access, ...extra };
     const response = await fetch(endpoint, {
       method: 'POST', headers, body: JSON.stringify({ ...data, action }), signal,
       credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer',
@@ -188,11 +188,25 @@
       status('The microphone could not be opened. Check browser permissions or upload a recording.');
     } finally { requestingMic = false; updateButtons(); }
   }
+  // Gemini engine: the user's own Gemini key, kept only in this browser and sent only with Gemini requests.
+  const GEMINI_STORE = 'seferstudio.geminiKey';
+  const GEMINI_MODELS = ['gemini-4-neon', 'gemini-flash-latest'];
+  function geminiKey() {
+    const value = (find('studio-gemini-key')?.value || '').trim();
+    if (!/^[A-Za-z0-9._-]{20,200}$/.test(value)) throw new Error('Paste your Gemini API key in the Gemini key box to use the Gemini engine.');
+    return value;
+  }
   function updateEngine() {
     const engine = find('studio-audio-engine');
     if (![...engine.options].some(o => o.value === engine.value)) engine.value = 'whisper-claude';
     engine.disabled = false;
-    find('studio-audio-engine-note').textContent = 'Akiva Engine: Whisper listens on our own server; Claude then corrects misheard Hebrew, Aramaic, Yiddish and English, keeps the speaker\'s mix of languages, restores quoted pesukim and sources, spells sefarim and names correctly, and adds nikkud.';
+    const gemini = engine.value === 'gemini';
+    const row = find('studio-gemini-key-row');
+    if (row) row.hidden = !gemini;
+    try { localStorage.setItem('seferstudio.audioEngine', engine.value); } catch (_e) {}
+    find('studio-audio-engine-note').textContent = gemini
+      ? 'Gemini engine: Google Gemini listens to each part with your own Gemini key (free tier with no billing cannot be charged); Claude then corrects misheard Hebrew, Aramaic, Yiddish and English, restores quoted sources, and adds nikkud.'
+      : 'Akiva Engine: Whisper listens on our own server; Claude then corrects misheard Hebrew, Aramaic, Yiddish and English, keeps the speaker\'s mix of languages, restores quoted pesukim and sources, spells sefarim and names correctly, and adds nikkud.';
   }
   function options() {
     return {
@@ -238,14 +252,27 @@
   }
   // The Akiva Engine: Whisper listens on our server (twice for a mixed shiur: free, and held to Hebrew); Claude edits the drafts
   // into one transcript, keeping names and spellings consistent with the part before; then Claude adds nikkud.
+  async function geminiListen(media, config, access, signal) {
+    const key = { 'X-Gemini-API-Key': geminiKey() };
+    let failure;
+    for (const model of GEMINI_MODELS) {
+      try { return await request('gemini', { ...config, ...media, model }, access, signal, key); }
+      catch (error) {
+        signal.throwIfAborted(); failure = error;
+        if ([401, 403, 429].includes(error.status)) throw error;
+      }
+    }
+    throw failure;
+  }
   async function transcribePart(media, engine, config, access, signal, part, progress, context = '') {
-    progress('Whisper is listening…');
-    const heard = await request('whisper', { ...config, ...media }, access, signal);
+    const gemini = engine === 'gemini';
+    progress(gemini ? 'Gemini is listening…' : 'Whisper is listening…');
+    const heard = gemini ? await geminiListen(media, config, access, signal) : await request('whisper', { ...config, ...media }, access, signal);
     signal.throwIfAborted();
     const notes = [];
     let text = heard.text;
     progress('Claude is correcting the transcript…');
-    try { text = (await request('claude-review', { ...config, whisper: heard.text, hebrew: heard.hebrew, context }, access, signal)).text; }
+    try { text = (await request('claude-review', gemini ? { ...config, text: heard.text, context } : { ...config, whisper: heard.text, hebrew: heard.hebrew, context }, access, signal)).text; }
     catch (error) {
       signal.throwIfAborted();
       notes.push('Claude\'s review did not finish' + (error?.message ? ' (' + error.message + ')' : '') + '; showing the Whisper draft.');
@@ -261,6 +288,7 @@
     });
     const result = await response.json();
     if (!response.ok || !result.authorized) throw new Error(result.error || 'The service could not verify your SoferStudio access key.');
+    if (engine === 'gemini') { geminiKey(); return; }
     if (!result.providers.whisper || !result.providers.claude) throw new Error('The Akiva Engine is not fully configured on the server yet (Whisper and Claude are both needed).');
   }
   async function transcribeLarge(clip, engine, config, access, signal, state) {
@@ -450,6 +478,12 @@
     editor().addEventListener('input', () => { revision++; updateCount(); });
     find('studio-audio-url').addEventListener('input', () => { if (file) setFile(null); updateEngine(); });
     find('studio-audio-engine').addEventListener('change', updateEngine);
+    try { const saved = localStorage.getItem('seferstudio.audioEngine'); if (saved) find('studio-audio-engine').value = saved; } catch (_e) {}
+    const keyBox = find('studio-gemini-key');
+    if (keyBox) {
+      try { keyBox.value = localStorage.getItem(GEMINI_STORE) || ''; } catch (_e) {}
+      keyBox.addEventListener('input', () => { try { const v = keyBox.value.trim(); if (v) localStorage.setItem(GEMINI_STORE, v); else localStorage.removeItem(GEMINI_STORE); } catch (_e) {} });
+    }
     addEventListener('pagehide', () => { stopMic(); active?.abort(); });
     updateEngine(); updateButtons();
   }

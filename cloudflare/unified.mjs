@@ -208,10 +208,17 @@ function requireProviders(env, sofer, gemini) {
   if (gemini && !env.GEMINI_API_KEY?.trim()) throw unavailable('The server operator must configure GEMINI_API_KEY.');
 }
 
+// A user's own Gemini key (Sefer Pro's Gemini engine), used only for this request and never stored.
+function userGeminiKey(request) {
+  const key = (request.headers.get('X-Gemini-API-Key') || '').trim();
+  return /^[A-Za-z0-9._-]{20,200}$/.test(key) ? key : '';
+}
+
 function internalRequest(request, origin, body, env) {
   const headers = new Headers({ Origin: origin, 'Content-Type': 'application/json' });
   if (env.SOFERAI_API_KEY) headers.set('X-Sofer-API-Key', env.SOFERAI_API_KEY.trim());
-  if (env.GEMINI_API_KEY) headers.set('X-Gemini-API-Key', env.GEMINI_API_KEY.trim());
+  const geminiKey = userGeminiKey(request) || env.GEMINI_API_KEY?.trim();
+  if (geminiKey) headers.set('X-Gemini-API-Key', geminiKey);
   if (env.ANTHROPIC_API_KEY) headers.set('X-Anthropic-API-Key', env.ANTHROPIC_API_KEY.trim());
   const ip = request.headers.get('CF-Connecting-IP');
   if (ip) headers.set('CF-Connecting-IP', ip);
@@ -226,7 +233,7 @@ async function runAudio(request, origin, body, env, owner) {
     // Workers AI: no provider key
   } else if (!soferAction && ['nikkud', 'expand', 'translate'].includes(body.action) && env.ANTHROPIC_API_KEY?.trim()) {
     // Claude does the text passes when it is configured
-  } else requireProviders(env, soferAction, !soferAction);
+  } else requireProviders(env, soferAction, !soferAction && !(body.action === 'gemini' && userGeminiKey(request)));
   if (body.action === 'sofer-poll' && !(await keyStore(env, 'job-read', { id: String(body.id || '').slice(0, 36), owner })).allowed) {
     throw problem(404, 'job_not_found', 'No recent transcription matches this key and job ID.');
   }
@@ -334,7 +341,7 @@ export default async function unified(request, env) {
     }
     origin = trustedOrigin(env, incoming);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: responseHeaders(incoming, {
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '600',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Gemini-API-Key', 'Access-Control-Max-Age': '600',
     }) });
     if (path === '/v1/health' && request.method === 'GET') {
       const authorized = request.headers.has('Authorization') ? Boolean(await authorize(request, env)) : false;

@@ -4,6 +4,7 @@ import { decodeEntities, requireKey, upstreamJson } from './provider-ocr.mjs';
 export const AUDIO_PATH = '/sefer-studio-api/audio';
 const SOFER = 'https://api.sofer.ai/v1/transcriptions/';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
+export const GEMINI_AUDIO_MODELS = ['gemini-4-neon', 'gemini-4-carbon', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const CLAUDE = 'https://api.anthropic.com/v1/messages';
 export const CLAUDE_MODEL = 'claude-opus-5-5';
 const FORMATS = ['audio/m4a', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/webm', 'audio/flac', 'audio/aiff', 'audio/aac', 'audio/opus', 'audio/mpeg', 'audio/mp4'];
@@ -92,7 +93,9 @@ async function gemini(fetcher, key, model, instruction, parts, signal) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: instruction }] },
       contents: [{ role: 'user', parts }],
-      generationConfig: { maxOutputTokens: 32768, thinkingConfig: { thinkingLevel: model === 'gemini-4-hydrogen' ? 'MEDIUM' : 'HIGH' } },
+      generationConfig: model.startsWith('gemini-4-')
+        ? { maxOutputTokens: 32768, thinkingConfig: { thinkingLevel: model === 'gemini-4-hydrogen' ? 'MEDIUM' : 'HIGH' } }
+        : { maxOutputTokens: 32768, temperature: 0.2 },
     }),
   }, 'Gemini', 'transcription');
   const candidate = response?.candidates?.[0];
@@ -148,7 +151,7 @@ async function route(fetcher, request, body, signal, env = {}) {
   const keys = { claude: claudeKey, gemini: needsGemini ? requireKey(request, 'X-Gemini-API-Key', 'Gemini') : '' };
   const key = keys.gemini;
   if (body.action === 'gemini') {
-    if (!['gemini-4-neon', 'gemini-4-carbon'].includes(body.model)) throw BAD('Choose a supported Gemini transcription model.');
+    if (!GEMINI_AUDIO_MODELS.includes(body.model)) throw BAD('Choose a supported Gemini transcription model.');
     const data = audioInput(body, 12);
     return gemini(fetcher, key, body.model, TRANSCRIBE + ' ' + settingsPrompt(body), [{ inlineData: { mimeType: body.mime, data } }], signal);
   }
