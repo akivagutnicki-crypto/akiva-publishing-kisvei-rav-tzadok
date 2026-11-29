@@ -170,7 +170,8 @@ all_fonts_embedded = bool(font_rows) and all(row[-5] == "yes" for row in font_ro
 # no link annotations, matching the user's KDP interior preference.
 writer = PdfWriter()
 writer.clone_document_from_reader(reader)
-writer.remove_annotations(subtypes="/Link")
+for print_page in writer.pages:
+    print_page.pop("/Annots", None)
 print_pdf = OUTPUT / "Tzidkas_Volume_I_LibreOffice_Comparison.pdf"
 with print_pdf.open("wb") as stream:
     writer.write(stream)

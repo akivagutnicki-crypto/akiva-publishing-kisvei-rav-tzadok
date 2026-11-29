@@ -6,12 +6,45 @@ on:
     paths:
       - .github/workflows/sefer-pro-export-benchmark.yml
       - scripts/sefer-pro-export-benchmark.py
+      - scripts/sefer-pro-browser-benchmark.mjs
+      - dist/sefer-studio/index.html
+      - dist/sefer-studio/studio-pdf-download.js
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  sefer-pro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sefer-pro-browser-benchmark.mjs
+            /dist/sefer-studio/index.html
+            /dist/sefer-studio/studio-pdf-download.js
+            /sources/akiva/docx/Tzidkas_HaTzaddik_Volume_I_7x10.docx
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated test browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sefer-pro-benchmark" playwright
+          "$RUNNER_TEMP/sefer-pro-benchmark/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run the real full-book import and PDF download flow
+        run: node scripts/sefer-pro-browser-benchmark.mjs
+      - name: Retain Sefer Pro comparison proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tzidkas-sefer-pro-comparison
+          path: sefer-pro-benchmark-output/
+          if-no-files-found: warn
+          retention-days: 7
   libreoffice:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
