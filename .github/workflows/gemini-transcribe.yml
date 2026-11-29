@@ -1,0 +1,46 @@
+name: Transcribe shiurim with Gemini
+
+on:
+  workflow_dispatch:
+    inputs:
+      keys:
+        description: R2 recording names (space-separated .mp3 names in the akiva-audio bucket)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gemini-transcribe
+  cancel-in-progress: false
+
+jobs:
+  transcribe:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      KEYS: ${{ inputs.keys }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/gemini-transcribe.py
+      - name: Check the Gemini key is present
+        run: test -n "$GEMINI_API_KEY" || { echo "Add the GEMINI_API_KEY repository secret"; exit 1; }
+      - name: Get earlier drafts so nothing is redone
+        run: |
+          git fetch -q --depth 1 origin gemini-transcripts && git worktree add -q /tmp/out FETCH_HEAD || { mkdir -p /tmp/out; git -C /tmp/out init -q; }
+          mkdir -p /tmp/out/drafts
+      - name: Transcribe with Gemini
+        run: |
+          echo "$KEYS" | tr ' ,' '\n\n' | grep -E '^[A-Za-z0-9][A-Za-z0-9._-]*\.mp3$' > /tmp/keys.txt
+          python3 scripts/gemini-transcribe.py /tmp/out/drafts $(cat /tmp/keys.txt)
+      - name: Save the drafts on the gemini-transcripts branch
+        if: always()
+        run: |
+          cd /tmp/out
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B gemini-transcripts
+          git add drafts && git commit -q -m "Gemini drafts: $KEYS" || exit 0
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-transcripts
