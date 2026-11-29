@@ -30,24 +30,34 @@ const server = http.createServer((req,res) => {
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(base+'/library/#/audio');
       await page.locator('.audio-library-card').first().waitFor();
-      assert.equal(await page.locator('.audio-library-card').count(),2);
+      const catalog=JSON.parse(fs.readFileSync(path.join(root,'library/audio/catalog.json'),'utf8'));
+      assert.equal(await page.locator('.audio-library-card').count(),catalog.tracks.length);
       assert.equal(await page.locator('.topnav a[href="#/audio"]').getAttribute('aria-current'),'page');
       const cards=page.locator('.audio-library-card');
-      for(let i=0;i<2;i++) {
+      for(let i=0;i<catalog.tracks.length;i++) {
         const card=cards.nth(i), audio=card.locator('audio');
         assert.equal(await audio.getAttribute('preload'),'none');
         assert.equal(await audio.evaluate(a=>a.controls),true);
         assert.equal(await card.locator('iframe').count(),0);
-        const pdf=await card.locator('a[download]').nth(1).getAttribute('href');
+        const track=catalog.tracks[i];
+        assert.equal(await card.locator('h2').textContent(),track.title);
+        const pdf=await card.getByRole('link',{name:'Download transcript PDF',exact:true}).getAttribute('href');
         const response=await page.request.get(base+'/library/'+pdf);
         assert.equal(response.status(),200);assert((await response.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
+        if(track.docx){
+          const word=await card.getByRole('link',{name:'Download Word transcript',exact:true}).getAttribute('href');
+          const wordResponse=await page.request.get(base+'/library/'+word);
+          assert.equal(wordResponse.status(),200);assert((await wordResponse.body()).subarray(0,2).equals(Buffer.from('PK')));
+          assert.equal(await card.locator('.audio-library-sources a').count(),track.sources.length);
+        }
         await card.locator('summary').click();
         assert.equal(await card.locator('iframe').getAttribute('src'),pdf+'#view=FitH');
         await card.locator('summary').click();
         await card.locator('select').selectOption('1.5');
         await audio.evaluate(a=>{a.muted=true;a.load();});
         await page.waitForFunction(index=>document.querySelectorAll('.audio-library-card audio')[index].readyState>=1,i);
-        assert(Math.abs(await audio.evaluate(a=>a.duration)-(i===0 ? 3227.32 : 2738.3))<2);
+        const duration=track.duration.split(':').map(Number).reduce((a,n)=>a*60+n,0);
+        assert(Math.abs(await audio.evaluate(a=>a.duration)-duration)<2);
         assert.equal(await audio.evaluate(a=>a.playbackRate),1.5);
         await audio.evaluate(async a=>{a.currentTime=120;await a.play();});
         await page.waitForFunction(index=>document.querySelectorAll('.audio-library-card audio')[index].currentTime>120.1,i);
@@ -70,5 +80,5 @@ const server = http.createServer((req,res) => {
       await context.close();
     }
   } finally {await browser.close();server.close();}
-  console.log('PASS: desktop/mobile audio route, both original recordings, playback/seek/speed/resume, both PDF links/embeds, and home navigation.');
+  console.log('PASS: desktop/mobile audio route, every recording, playback/seek/speed/resume, matching PDF/Word links, source links, and home navigation.');
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
