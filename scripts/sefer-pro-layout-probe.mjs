@@ -23,7 +23,9 @@ const minimumNoteFunction=`
 `;
 const variants=[
  {name:'split-single-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
- {name:'split-single-none-word-sup',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',wordSup:true},
+ {name:'split-geometric',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true},
+ {name:'split-sup58',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',sup58:true},
+ {name:'split-compressed-spaces-diagnostic',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',compressed:true},
 ];
 function replaceOnce(html,from,to){if(html.split(from).length!==2)throw new Error('Ambiguous test patch '+from.slice(0,80));return html.replace(from,to);}
 function candidate(variant){
@@ -61,6 +63,17 @@ function candidate(variant){
  if(variant.wordSup)html=html.replaceAll('* 0.72','* 0.65').replaceAll('font-size:0.72em','font-size:0.65em');
  html=replaceOnce(html,'        docState.pages = pages;',`        globalThis.__noteMeasure = Array.from(footnoteLayouts.entries()).map(([id,n])=>({id,lines:n.lines.length,height:n.heightPx,textLines:['1','4','8','15','21','22','23','24'].includes(id.split(':')[0])?n.lines.map(l=>l.atoms.map(a=>a.text || '').join('')):undefined}));
         docState.pages = pages;`);
+ if(variant.geometric){
+  html=replaceOnce(html,"      const measureCtx = measureCanvas.getContext('2d');","      const measureCtx = measureCanvas.getContext('2d'); measureCtx.textRendering = 'geometricPrecision';");
+  html=replaceOnce(html,'    .ws-page-sheet { font-kerning:none;\n','    .ws-page-sheet { font-kerning:none; text-rendering:geometricPrecision;\n');
+ }
+ if(variant.sup58)html=html.replaceAll('* 0.72','* 0.58').replaceAll('font-size:0.72em','font-size:0.58em');
+ if(variant.compressed){
+  html=replaceOnce(html,"isSpace ? ' ' : part", "isSpace ? ' ' : part");
+  html=replaceOnce(html,'atoms.push({ kind: \'word\', text: part, isSpace: isSpace, width: w, run: run });',"atoms.push({ kind: 'word', text: part, isSpace: isSpace, width: isSpace && basePt===8.5 ? w*0.8 : w, run: run });");
+  html=replaceOnce(html,'data-fn-paragraph="${group.paraIndex}" dir=', 'data-fn-paragraph="${group.paraIndex}" data-diagnostic="compressed-space" dir=');
+  html=replaceOnce(html,'font-size:${basePt}pt;line-height:${first.heightPx}px','font-size:${basePt}pt;word-spacing:-0.425pt;line-height:${first.heightPx}px');
+ }
  return html;
 }
 const browser=await chromium.launch({headless:true});const results=[];
