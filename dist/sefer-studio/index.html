@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./kdp-cover.css" />
   <link rel="stylesheet" href="./studio-creative.css" />
   <script defer src="./studio-creative.js?v=akiva-engine"></script>
-  <script defer src="./studio-pdf-download.js?v=4"></script>
+  <script defer src="./studio-pdf-download.js?v=5"></script>
   <script defer src="./kdp-geometry.js"></script>
   <script defer src="./kdp-render.js"></script>
   <script defer src="./kdp-png.js"></script>
@@ -4339,11 +4339,14 @@ function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
           const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><style>' + css.replace(/<\/style/gi, '<\\/style') + '</style></head><body class="ws-document-print"><div id="print-export-mount">' + pageHtml + '</div></body></html>';
           const fileName = (docState.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0,140) || 'Manuscript') + '.pdf';
           setLoading(true, 'Creating PDF…', 'Preparing your download. This may take a moment for a large manuscript.', 60);
-          const result = await window.SeferPdfDownload.download({html, fileName, pageCount:pages.length, pageSizes:pages.map(page=>({width:page.pageW*72/DPI,height:page.pageH*72/DPI})),downloadImmediately:!prepareOnly});
+          const result = await window.SeferPdfDownload.download({html, fileName, pageCount:pages.length, pageSizes:pages.map(page=>({width:page.pageW*72/DPI,height:page.pageH*72/DPI})),downloadImmediately:!prepareOnly,onRetry:()=>{
+            if (exportStatus) exportStatus.textContent='Creating PDF… retrying once';
+            setLoading(true,'Retrying PDF export…','The connection took too long. Retrying automatically.',60);
+          }});
           const seconds = ((performance.now() - exportStarted) / 1000).toFixed(1);
           if (exportStatus) { exportStatus.textContent = `${prepareOnly ? 'PDF ready' : 'Last PDF'}: ${result.pageCount} pages · ${seconds}s`; exportStatus.title = fileName; }
           if (result.assetUrl && exportFile) { exportFile.href = result.assetUrl; exportFile.download = fileName; exportFile.title = fileName; exportFile.classList.remove('hidden'); }
-          console.info('Sefer Pro PDF ready ' + JSON.stringify({pages:result.pageCount,seconds:+seconds,bytes:result.size}));
+          console.info('Sefer Pro PDF ready ' + JSON.stringify({pages:result.pageCount,seconds:+seconds,bytes:result.size,attempts:result.attempts}));
           showToast('PDF ready: ' + fileName + ' (' + result.pageCount + ' pages)');
         } catch (error) {
           if (exportStatus) { exportStatus.textContent = 'PDF: ' + (error.message || 'Download failed'); exportStatus.title = exportStatus.textContent; }
