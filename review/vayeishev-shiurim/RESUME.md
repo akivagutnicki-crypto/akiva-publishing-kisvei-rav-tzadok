@@ -1,36 +1,41 @@
-# Resume Vayeishev and Chanukah shiur publication
+# Vayeishev and Chanukah shiur publication — complete
 
-Status: preparation and all audio transfers are complete; public Reader publication and live playback verification are pending. This is a checkpoint, not a completed publication.
+Status: published and verified on November 29, 2026. Do not repeat the uploads or rerun the additive publisher: all nine new IDs are already in the live catalog.
 
-## Completed
-- Nine unique original MP3 recordings (eleven supplied copies; two byte-identical duplicates).
-- Ten revised DOCX files: nine individual transcripts plus a unified compendium.
-- 85 native Word footnotes across the nine shiurim, repeated as 85 in the unified edition. Semantic titles, headings and subheadings.
-- Original transcript body text preserved. Reference corrections and qualified attributions appear in footnotes.
-- Ten PDFs generated through actual Sefer Pro. Individual page counts: 6, 6, 8, 8, 8, 10, 8, 9, 7. Compendium: 67 pages.
-- Source passages checked through Akiva reader/MCP and primary texts. No complete six-hour audio-word audit is claimed.
-- All audio bytes transferred and checked against original byte hashes. The first three recordings are whole-file parts; the remaining six are split into 66 verified Git blobs. Do not upload them again.
+## Live publication
 
-## Repository inputs
-- incoming/vayeishev-chanukah-20261129/manifest.json: nine recording/transcript pairs and full-file hashes.
-- incoming/vayeishev-chanukah-20261129/audio-parts.json: authoritative assembly order and chunk byte hashes. It replaces an earlier 20 MiB chunk plan.
-- incoming/vayeishev-chanukah-20261129/parts/: all 69 part files.
-- dist/library/audio/transcripts/vayeishev-chanukah/: ten final DOCX and ten final PDF outputs.
-- review/vayeishev-shiurim/render-summary.json: PDF audit. allFootnotesPresent and allBodyContentReviewed are true for all ten files. Bidi extraction exceptions were inspected against the exact rendered PDFs; automatic boundary flags are retained honestly.
-- scripts/vayeishev-audio-release.py; .github/workflows/vayeishev-audio-release.yml; dist/library/audio-library.js; scripts/test-audio-library.cjs: prepared publisher, UI and desktop/mobile playback tests.
+- Reader Audio: https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/#/audio
+- Unified Word: https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/audio/transcripts/vayeishev-chanukah/Compendium.docx
+- Unified PDF: https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/audio/transcripts/vayeishev-chanukah/Compendium.pdf
+- Merged PR: https://github.com/akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok/pull/156
+- Published commit: 3e2640f0eee8a6425e2527a87f2d126320ee6bdf
+- Successful preview: https://github.com/akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok/actions/runs/46277241731
+- Successful publication and live verification: https://github.com/akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok/actions/runs/46277704484
 
-## Finish next
-1. Review final changes against current main. Preserve all existing reader books and both existing Audio entries.
-2. Before release, inspect .github/workflows/pages.yml and site-mirror.yml. Ensure the new [vayeishev-audio-release] marker skips any competing full rebuild, and add the new publisher workflow name to mirror triggers where needed.
-3. Remove the temporary .github/workflows/vayeishev-shiurim-build.yml from the release branch; it refers to an old artifact and was for proof inspection.
-4. Final PDF proof contacts: 37 were emitted. All individual PDF pages and unified pages 1–44 and 53–67 were visually inspected. Re-open compendium-contact-12.jpg and compendium-contact-13.jpg (pages 45–52), because one tool output was truncated before they could be seen. Full compressed proof images are on shiurim-proof-20261129 at commit 0b7514325088938d3bbf03e9e4e79f18cbe8036c. Proof workflow run 46274523447 succeeded.
-5. Trigger the branch preview with a [vayeishev-audio-preview] commit. Diagnose any failures. Run the prepared desktop/mobile tests for all eleven total cards, matching Word/PDF links, original audio duration, seeking and resume.
-6. After preview passes, merge to main with [vayeishev-audio-release], observe successful publication, and verify live media, byte hashes and preserved baseline.
-7. Save the revised unified DOCX and ZIP as new versions of the original supplied files; save the nine individual DOCX files and ten PDFs. Update the existing personal Mafteach JSON and source review after actual publication. Use the current Library batch upload helper. Do not replace source files with stale originals or claim saving succeeded without receipts.
-8. Return working unified Word/PDF links and the Reader Audio link. Do not claim KDP certification: these are Letter reader transcripts, not a newly typeset 7×10 KDP interior.
+## Completed verification
 
-## Local continuation
-The existing Mac work directory is work/shiur-publish-20261129, within this task workspace. It holds revised/, pdf/, the updated DOCX bundle, footnote-and-heading-audit.json, current Mafteach/source review drafts, publication-manifest.local.json, and the current Library upload helpers. Original MP3s were retrieved from Downloads; do not ask the user to reattach or repeat setup.
+- Nine unique original recordings assembled from the 69 already stored parts. Full-file SHA-256 hashes match the original recordings. Eleven supplied copies include two byte-identical duplicate pairs; only nine unique new cards were published.
+- Nine individual DOCX/PDF transcript pairs and the unified DOCX/PDF compendium published. Original body wording preserved, with semantic titles, headings and subheadings.
+- 85 native Word footnotes across the individual files, repeated as 85 in the unified volume; reference corrections and qualified attributions remain in notes.
+- All individual PDF pages and all 67 compendium pages reviewed. The continuation inspection completed contact sheets 12 and 13, covering pages 45–52.
+- Desktop (1280px) and mobile (375px) playback checks passed for all eleven total cards, in preview and live: duration, playback, seeking, speed, saved listening position, resume after navigation, matching Word/PDF links, source links and home navigation.
+- Fixed a real saved-position bug: unloading an audio element after leaving the page could overwrite the saved position with zero. Released elements can no longer overwrite saved state.
+- Live hashes verified for all authorized assets. All nine new recordings returned valid 206 byte-range responses for seeking.
+- All 44,202 existing files accounted for. 44,198 remained byte-identical; the 33 added/changed paths were restricted to the authorized Audio publication and its Reader/cache integration. Both previous Audio entries and existing collections were retained.
+- Removed the obsolete proof-build workflow. Full-rebuild skip markers and mirror triggers include this publisher; mirror discovery also detects it automatically.
 
-The user has authorized uploading and publication. Keep transcript wording unchanged, explain genuine remaining limitations, and finish autonomously without asking for the same permission again.
+## Finished files saved
 
+Verified saving receipts confirm ten final Word files, ten final PDFs, and the updated ten-document Word ZIP. The supplied unified Word and ZIP were replaced as new versions, retaining their histories. The original MP3 Library items were reused without re-uploading.
+
+The existing personal Mafteach JSON and source/footnote review were updated after successful publication. Mafteach now links every recording to the saved Word/PDF files, records revised compendium page ranges, indexes headings and all 85 individual footnotes, and marks publication complete. The detailed publication verification JSON is saved alongside them.
+
+## Qualifications
+
+These are Letter reader transcripts, not newly typeset 7×10 KDP interiors. No full 6:08:56 audio-word audit is claimed. Matching printed-edition page numbers and some secondary oral attributions retain the qualifications recorded in the source review and footnotes.
+
+## Repository source records
+
+The authoritative manifest, audio assembly order and hashes remain in incoming/vayeishev-chanukah-20261129/. The reviewed final documents remain in dist/library/audio/transcripts/vayeishev-chanukah/. PDF proof qualifications remain in review/vayeishev-shiurim/render-summary.json.
+
+The successful publication run retains the exact playback, hash, range and preservation reports in its vayeishev-audio-evidence artifact. No further publication work is pending.
