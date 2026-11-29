@@ -40,8 +40,8 @@
         try {const saved=JSON.parse(localStorage.getItem(key)||'{}');position=Number.isFinite(saved.position)?saved.position:0;speed.value=speeds.includes(saved.speed)?String(saved.speed):'1';} catch {}
         const showResume=()=>{resume.hidden=position<1;resume.textContent='Resume from '+clock(position);};showResume();
         audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);
-        let lastSave=0, started=false;
-        const save=()=>{if(!started)return;try {localStorage.setItem(key,JSON.stringify({position:audio.ended?0:audio.currentTime,speed:Number(speed.value)}));}catch{status.textContent='Your browser could not save the listening position.';}};
+        let lastSave=0, started=false, released=false;
+        const save=()=>{if(!started||released)return;try {localStorage.setItem(key,JSON.stringify({position:audio.ended?0:audio.currentTime,speed:Number(speed.value)}));}catch{status.textContent='Your browser could not save the listening position.';}};
         speed.addEventListener('change',()=>{audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);save();});
         audio.addEventListener('play',()=>{started=true;for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();});
         audio.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>5000){save();lastSave=Date.now();}});
@@ -49,7 +49,7 @@
         resume.addEventListener('click',async()=>{const seek=()=>{audio.currentTime=Math.min(position,Math.max(0,audio.duration-1));};if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});try {await audio.play();resume.hidden=true;}catch{status.textContent='Press play to resume listening.';}});
         details.addEventListener('toggle',()=>{const box=details.querySelector('[data-pdf]');if(details.open&&!box.querySelector('iframe')){const frame=document.createElement('iframe');frame.src=box.dataset.pdf+'#view=FitH';frame.title='Transcript PDF';frame.loading='lazy';box.prepend(frame);}});
         const pagehide=()=>save();window.addEventListener('pagehide',pagehide);
-        disposers.push(()=>{save();audio.pause();audio.removeAttribute('src');audio.load();window.removeEventListener('pagehide',pagehide);});
+        disposers.push(()=>{save();released=true;audio.pause();audio.removeAttribute('src');audio.load();window.removeEventListener('pagehide',pagehide);});
       }
     } catch {
       if(!disposed)app.innerHTML='<section class="audio-library"><h1>Audio Shiurim</h1><p>The recordings could not load. Please check your connection.</p><button class="btn" id="audioLibraryRetry" type="button">Try again</button></section>';
