@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import shutil
 import sys
@@ -36,9 +37,10 @@ def patch_reader(root):
         assert text.count('</head>') == 1
         text = text.replace('</head>', f'<link rel="stylesheet" href="audio-library.css?v={MARK}">\n</head>', 1)
     if 'audio-library.js' not in text:
-        anchor = '<script src="shiur-player.js?v=20261022-divrei16-media"></script>'
-        assert text.count(anchor) == 1, 'Unknown reader script anchor'
-        text = text.replace(anchor, anchor + f'\n<script src="audio-library.js?v={MARK}"></script>', 1)
+        anchors = list(re.finditer(r'<script src="shiur-player\.js(?:\?[^"<>]*)?"></script>', text))
+        assert len(anchors) == 1, 'Unknown reader script anchor'
+        end = anchors[0].end()
+        text = text[:end] + f'\n<script src="audio-library.js?v={MARK}"></script>' + text[end:]
     route = "if(kind==='audio' && window.AkivaAudioLibrary) return window.AkivaAudioLibrary.render(app,cleanupFns);"
     if route not in text:
         anchor = "if (kind === 'book')"
