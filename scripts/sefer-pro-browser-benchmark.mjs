@@ -22,6 +22,14 @@ const diagnostics = [];
 const serviceTiming=new Map();
 const isPdfService=url=>url.startsWith('https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/studio-api/');
 const servicePath=url=>new URL(url).pathname.replace(/session\/[^/]+\//,'session/[id]/');
+let injectedTransientFailures=0;
+await page.route('https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/studio-api/session/*/pdf',async route=>{
+  if(injectedTransientFailures===0){
+    injectedTransientFailures++;
+    return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'Temporary test connection failure'})});
+  }
+  return route.continue();
+});
 page.on('request',request=>{if(isPdfService(request.url()))serviceTiming.set(request,performance.now());});
 page.on('response',response=>{if(isPdfService(response.url()))console.log('PDF_SERVICE_RESPONSE '+JSON.stringify({path:servicePath(response.url()),status:response.status(),seconds:+((performance.now()-(serviceTiming.get(response.request())||performance.now()))/1000).toFixed(2)}));});
 page.on('requestfailed',request=>{if(isPdfService(request.url()))console.log('PDF_SERVICE_REQUEST_FAILED '+JSON.stringify({path:servicePath(request.url()),error:request.failure()?.errorText}));});
@@ -69,7 +77,7 @@ try {
   let automaticDownloads=0;
   page.on('download',()=>automaticDownloads++);
   await page.getByRole('button',{name:'Prepare PDF',exact:true}).click();
-  await page.locator('#status-pdf-export').filter({hasText:/^(PDF ready:|PDF:)/}).waitFor({state:'visible',timeout:130000});
+  await page.locator('#status-pdf-export').filter({hasText:/^(PDF ready:|PDF:)/}).waitFor({state:'visible',timeout:220000});
   const preparedStatus=await page.locator('#status-pdf-export').innerText();
   if(!preparedStatus.startsWith('PDF ready:'))throw Error(preparedStatus);
   if(automaticDownloads!==0)throw new Error('Prepare PDF unexpectedly triggered a browser download');
@@ -91,8 +99,9 @@ try {
     environment:'Isolated GitHub Actions ubuntu-24.04 browser plus the actual Cloudflare PDF service',
     importWallSeconds:Number(importWallSeconds.toFixed(3)),importStatus,importStages,footerBeforeExport,
     exportWallSeconds:Number(exportWallSeconds.toFixed(3)),pdfStatus,requestMetadata,completedMetadata,
-    modal,diagnostics,layoutEditorChecks,prepareTriggeredAutomaticDownloads:false,
+    modal,diagnostics,layoutEditorChecks,prepareTriggeredAutomaticDownloads:false,injectedTransientFailures,
     timingLimit:'One integration observation; source transfer and UI automation included in wall times, dependencies excluded. Cloudflare rendering is remote, unlike local LibreOffice.'};
+  if(injectedTransientFailures!==1||completedMetadata?.attempts!==2)throw Error('PDF export did not recover from the injected temporary failure');
   await writeFile(join(output,'comparison.json'),JSON.stringify(report,null,2));
   await page.screenshot({path:join(output,'export-result.png')});
   console.log('SEFER_PRO_BENCHMARK_REPORT '+JSON.stringify(report));

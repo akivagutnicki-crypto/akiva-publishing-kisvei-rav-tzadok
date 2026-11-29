@@ -55,7 +55,15 @@ function candidate(variant){
 }
 
  const html=candidate({custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true});
- return patchDocumentTypography(patchPageBreakRules(patchFixedPagePositions(patchMeasuredRendering(html)),options));
+ return patchPdfRetryProgress(patchDocumentTypography(patchPageBreakRules(patchFixedPagePositions(patchMeasuredRendering(html)),options)));
+}
+function patchPdfRetryProgress(html) {
+ return html.replace('downloadImmediately:!prepareOnly});',`downloadImmediately:!prepareOnly,onRetry:()=>{
+            if (exportStatus) exportStatus.textContent='Creating PDF… retrying once';
+            setLoading(true,'Retrying PDF export…','The connection took too long. Retrying automatically.',60);
+          }});`)
+ .replace('pages:result.pageCount,seconds:+seconds,bytes:result.size','pages:result.pageCount,seconds:+seconds,bytes:result.size,attempts:result.attempts')
+ .replace('studio-pdf-download.js?v=4','studio-pdf-download.js?v=5');
 }
 function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
  const pad=((st.indentLeftPt||0)+(st.indentRightPt||0))*DPI/72;

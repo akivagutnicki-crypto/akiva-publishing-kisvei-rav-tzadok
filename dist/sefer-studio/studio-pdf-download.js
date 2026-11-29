@@ -31,7 +31,7 @@
     const response = await fetch(service + path, {...options, cache:'no-store', credentials:'omit'});
     if (!response.ok) {
       let error; try { error = await response.json(); } catch (_) { /* safe generic error below */ }
-      throw new Error(error?.message || 'The PDF download could not finish. Try again shortly.');
+      throw Object.assign(new Error(error?.message || 'The PDF download could not finish. Try again shortly.'), {status:response.status});
     }
     return response;
   }
@@ -63,19 +63,34 @@
     })().catch(error=>{fontCache.delete(query);throw error;}));
     return embeddedCss+'\n'+await fontCache.get(query);
   }
-  async function download({html, fileName, pageCount, pageSizes, downloadImmediately = true}) {
+  async function download({html, fileName, pageCount, pageSizes, downloadImmediately = true, onRetry}) {
     clearPreparedPdf();
     const originalHtmlBytes = new Blob([html]).size;
     html = compactHtml(html);
     const body = JSON.stringify({html,fileName,pageCount});
     console.info('Sefer Pro PDF export ' + JSON.stringify({pages:pageCount,originalHtmlBytes,optimizedHtmlBytes:new Blob([html]).size,requestBytes:new Blob([body]).size}));
     let session;
-    const signal = AbortSignal.timeout(90000);
     try {
-      session = await (await request('/studio-api/session/create',{method:'POST',headers:{'content-type':'application/json'},body:'{"allowEditing":false}',signal})).json();
+      session = await (await request('/studio-api/session/create',{method:'POST',headers:{'content-type':'application/json'},body:'{"allowEditing":false}',signal:AbortSignal.timeout(15000)})).json();
       const path = '/studio-api/session/'+encodeURIComponent(session.sessionId);
-      const response = await request(path+'/pdf',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.ownerToken},body,signal});
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      let bytes, attempts=0;
+      while (attempts<2) {
+        attempts++;
+        try {
+          const response = await request(path+'/pdf',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.ownerToken},body,signal:AbortSignal.timeout(90000)});
+          bytes = new Uint8Array(await response.arrayBuffer());
+          break;
+        } catch (error) {
+          const temporary = [408,502,503,504].includes(error.status) || ['TimeoutError','AbortError','TypeError'].includes(error.name);
+          if (attempts===2 || !temporary) {
+            if (['TimeoutError','AbortError'].includes(error.name)) throw new Error('PDF export took too long. Try again shortly or choose a shorter page range.');
+            throw error;
+          }
+          console.info('Sefer Pro PDF retry '+JSON.stringify({attempt:attempts+1,reason:error.status||error.name}));
+          if (onRetry) onRetry();
+          await new Promise(resolve=>setTimeout(resolve,1500));
+        }
+      }
       if (bytes.length<20 || String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-') throw new Error('The download did not contain a finished PDF.');
       if (!window.PDFLib) throw new Error('PDF validation is still loading. Try again shortly.');
       const proof = await window.PDFLib.PDFDocument.load(bytes);
@@ -85,12 +100,12 @@
       const url = URL.createObjectURL(blob);
       if (!downloadImmediately) {
         preparedPdfUrl = url;
-        return {pageCount:proof.getPageCount(),size:bytes.length,assetUrl:url};
+        return {pageCount:proof.getPageCount(),size:bytes.length,assetUrl:url,attempts};
       }
       const link=document.createElement('a');
       link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
-      return {pageCount:proof.getPageCount(),size:bytes.length};
+      return {pageCount:proof.getPageCount(),size:bytes.length,attempts};
     } finally {
       if (session) {
         try { await request('/studio-api/session/'+encodeURIComponent(session.sessionId)+'/disconnect',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.ownerToken},body:'{}',signal:AbortSignal.timeout(10000)}); } catch (_) { /* session expiry is the fallback; no manuscript was stored */ }
