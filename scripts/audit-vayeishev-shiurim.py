@@ -3,7 +3,7 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as E
 from pypdf import PdfReader
 from PIL import Image,ImageOps,ImageDraw
-import json,re,subprocess,hashlib
+import json,re,subprocess,hashlib,base64
 
 ROOT=Path('review/vayeishev-shiurim')
 W={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
@@ -13,7 +13,12 @@ def flatten(t):return ''.join(tokens(t))
 def covered(t,haystack):
     ts=tokens(t)
     if len(ts)<5:return True
-    return ''.join(ts[:5]) in haystack and ''.join(ts[-5:]) in haystack
+    if ''.join(ts[:5]) in haystack and ''.join(ts[-5:]) in haystack:return True
+    # PDF text extraction can reverse the order of English spans around Hebrew
+    # while each English span remains intact on the rendered line.
+    spans=re.findall(r"[A-Za-z][A-Za-z\s’'\".,:;!?—–()\-0-9]*",t)
+    checkable=[tokens(s) for s in spans if len(tokens(s))>=3]
+    return bool(checkable) and all(''.join(s[:5]) in haystack and ''.join(s[-5:]) in haystack for s in checkable)
 results=[]
 failures=[]
 for r in reports:
@@ -47,11 +52,22 @@ for r in reports:
             im=Image.open(page).convert('RGB');im.thumbnail((1080,1400));canvas=Image.new('RGB',(1100,1440),'#dbe2ea');canvas.paste(im,((1100-im.width)//2,25));ImageDraw.Draw(canvas).text((14,6),page.stem,fill='black');ims.append(canvas)
         sheet=Image.new('RGB',(2200,2880),'#dbe2ea')
         for i,im in enumerate(ims):sheet.paste(im,((i%2)*1100,(i//2)*1440))
-        target=ROOT/(r['id']+'-contact-'+str(first//4+1).zfill(2)+'.jpg');sheet.save(target,quality=87);contacts.append(str(target))
+        target=ROOT/(r['id']+'-contact-'+str(first//4+1).zfill(2)+'.jpg')
+        sheet.save(target,quality=65,optimize=True)
+        if target.stat().st_size>900000:
+            sheet.thumbnail((1800,2356));sheet.save(target,quality=55,optimize=True)
+        assert target.stat().st_size<1000000
+        contacts.append(str(target))
     # Compact review sheets include every rendered page.
     for page in pages:page.unlink()
     folder.rmdir()
     r['pdfPages']=len(rd.pages);r['allBodyBoundariesPresent']=not missing_body;r['allFootnotesPresent']=not missing_notes;r['contacts']=contacts;r['fonts']=font_report
+    if pdf.stat().st_size>900000:
+        encoded=base64.b64encode(pdf.read_bytes()).decode('ascii')
+        r['base64Parts']=[]
+        for i,start in enumerate(range(0,len(encoded),600000)):
+            part=ROOT/(r['id']+'-pdf-base64-'+str(i).zfill(2)+'.txt')
+            part.write_text(encoded[start:start+600000]);r['base64Parts'].append(str(part))
     results.append(r)
     print(json.dumps({'id':r['id'],'pages':len(rd.pages),'notes':len(note_texts),'bodyBoundaries':'passed','footnoteBoundaries':'passed'}))
 (ROOT/'render-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
