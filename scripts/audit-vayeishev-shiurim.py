@@ -15,6 +15,7 @@ def covered(t,haystack):
     if len(ts)<5:return True
     return ''.join(ts[:5]) in haystack and ''.join(ts[-5:]) in haystack
 results=[]
+failures=[]
 for r in reports:
     pdf=Path('dist/library')/r['pdf'];rd=PdfReader(pdf)
     assert rd.pages and not rd.is_encrypted
@@ -31,7 +32,9 @@ for r in reports:
     missing_body=[i for i,t in enumerate(paras) if not covered(t,haystack)]
     missing_notes=[i+1 for i,t in enumerate(note_texts) if not covered(t,haystack)]
     if missing_body or missing_notes:
-        raise AssertionError(json.dumps({'file':str(pdf),'missing_body_boundaries':missing_body,'missing_footnote_boundaries':missing_notes}))
+        failures.append({'file':str(pdf),'missing_body_boundaries':missing_body,'missing_footnote_boundaries':missing_notes})
+        (ROOT/(r['id']+'-extracted.txt')).write_text(text)
+        (ROOT/(r['id']+'-diagnostic.json')).write_text(json.dumps({'missingBody':[{'index':i,'text':paras[i]} for i in missing_body],'missingNotes':[{'index':i,'text':note_texts[i-1]} for i in missing_notes]},ensure_ascii=False,indent=2)+'\n')
     font_report=subprocess.check_output(['pdffonts',str(pdf)],text=True)
     assert 'Noto' in font_report or 'DejaVu' in font_report or 'Times' in font_report,'Expected multilingual fonts absent'
     folder=ROOT/r['id'];folder.mkdir(parents=True,exist_ok=True)
@@ -45,10 +48,12 @@ for r in reports:
         sheet=Image.new('RGB',(2200,2880),'#dbe2ea')
         for i,im in enumerate(ims):sheet.paste(im,((i%2)*1100,(i//2)*1440))
         target=ROOT/(r['id']+'-contact-'+str(first//4+1).zfill(2)+'.jpg');sheet.save(target,quality=87);contacts.append(str(target))
-    # Keep full-page raster images in the workflow artifact, and compact review sheets on the branch.
+    # Compact review sheets include every rendered page.
     for page in pages:page.unlink()
     folder.rmdir()
-    r['pdfPages']=len(rd.pages);r['allBodyBoundariesPresent']=True;r['allFootnotesPresent']=True;r['contacts']=contacts;r['fonts']=font_report
+    r['pdfPages']=len(rd.pages);r['allBodyBoundariesPresent']=not missing_body;r['allFootnotesPresent']=not missing_notes;r['contacts']=contacts;r['fonts']=font_report
     results.append(r)
     print(json.dumps({'id':r['id'],'pages':len(rd.pages),'notes':len(note_texts),'bodyBoundaries':'passed','footnoteBoundaries':'passed'}))
 (ROOT/'render-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
+if failures:
+    raise AssertionError(json.dumps(failures))
