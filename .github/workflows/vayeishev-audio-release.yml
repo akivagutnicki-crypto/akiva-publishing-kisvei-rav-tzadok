@@ -1,0 +1,119 @@
+name: Publish paired Vayeishev and Chanukah shiurim
+on:
+  push:
+    branches: [main, shiurim-vayeishev-chanukah-20261129]
+    paths:
+      - dist/library/audio-library.js
+      - dist/library/audio/transcripts/vayeishev-chanukah/**
+      - incoming/vayeishev-chanukah-20261129/**
+      - review/vayeishev-shiurim/render-summary.json
+      - scripts/vayeishev-audio-release.py
+      - scripts/test-audio-library.cjs
+      - .github/workflows/vayeishev-audio-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('vayeishev-preview-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: contains(github.event.head_commit.message, '[vayeishev-audio-release]') || contains(github.event.head_commit.message, '[vayeishev-audio-preview]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'github-pages' || 'shiurim-playback-preview' }}
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/vayeishev-chanukah-20261129/
+            /dist/library/audio-library.js
+            /dist/library/audio/transcripts/vayeishev-chanukah/
+            /review/vayeishev-shiurim/render-summary.json
+      - name: Identify the current complete reader publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            export GITHUB_SHA="$(gh api repos/$GITHUB_REPOSITORY/git/ref/heads/main --jq .object.sha)"
+          fi
+          python3 scripts/vayeishev-audio-release.py metadata
+      - name: Download the complete reader baseline
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shiur-baseline
+          merge-multiple: true
+      - name: Assemble the verified recordings and matching transcripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/vayeishev-audio-release.py restore "$RUNNER_TEMP/shiur-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/shiur-baseline"
+          python3 scripts/vayeishev-audio-release.py apply
+          python3 scripts/vayeishev-audio-release.py verify
+          node --check .vayeishev-audio-site/library/audio-library.js
+          node --check .vayeishev-audio-site/library/sw.js
+      - name: Install isolated playback verification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audio-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/audio-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check every audio and transcript on desktop and mobile
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-audio-library.cjs .vayeishev-audio-site
+      - name: Recheck the complete reader baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/vayeishev-audio-release.py guard
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - name: Upload the complete preserved reader
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .vayeishev-audio-site
+          retention-days: 14
+      - name: Check immediately before publication
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/vayeishev-audio-release.py guard
+      - name: Publish the paired Audio section
+        if: github.ref == 'refs/heads/main'
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live recordings, documents and preserved reader
+        if: github.ref == 'refs/heads/main'
+        run: python3 scripts/vayeishev-audio-release.py published
+      - name: Check live desktop and mobile playback
+        if: github.ref == 'refs/heads/main'
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-audio-library.cjs .vayeishev-audio-site --url https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok
+      - name: Retain playback and publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vayeishev-audio-evidence
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            vayeishev-audio-*.json
+            audio-library-live-verification.json
+            audio-library-playback-*.json
+            artifacts/audio-library/
