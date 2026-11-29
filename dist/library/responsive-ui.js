@@ -15,7 +15,7 @@
   const syncNav = () => {
     const support = location.hash.startsWith('#/support');
     header.querySelectorAll('.topnav a').forEach(link => {
-      const active = support ? link.getAttribute('href') === '#/support' : link.getAttribute('href') === '#/';
+      const active = support ? link.getAttribute('href') === '#/support' : location.hash.startsWith('#/audio') ? link.getAttribute('href') === '#/audio' : link.getAttribute('href') === '#/';
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
   };

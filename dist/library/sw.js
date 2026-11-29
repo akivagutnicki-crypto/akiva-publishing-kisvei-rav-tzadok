@@ -21,7 +21,7 @@ const SHELL_FILES = [
 // akiva-share-cache-start
   './share.css?v=20261022-share-v1', './share.js?v=20261022-share-v1', './open/',
 // akiva-share-cache-end
-  './responsive-ui.css?v=20261022-responsive-v1', './responsive-ui.js?v=20261022-responsive-v1',
+  './responsive-ui.css?v=20261022-responsive-v1', './responsive-ui.js?v=audio-library-20261129',
   './', './index.html', './manifest.webmanifest', './shiur-player.js?v=20261022-divrei16-media', './divrei16-preview.js?v=20261022-divrei16-transcript-v2',
   './sefaria-packs.js?v=20261019-preferred-edition-cache-v4', './data/packs/collections.json',
   './source-connections.js?v=20261021-pri-seasonal-pdf-quotations-v1-92abce2ff13b', './source-connections/catalog.json?v=20261020-reviewed-connections-v4',

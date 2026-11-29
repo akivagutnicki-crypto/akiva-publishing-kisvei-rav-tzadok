@@ -26,6 +26,16 @@ MARK = 'audio-library-20261129'
 def tracks():
     return json.loads(MANIFEST.read_text())['tracks']
 
+def branch_guard(expected):
+    current = base.api('/git/ref/heads/main')['object']['sha']
+    if current == expected:
+        return
+    # The automatic mirror records its deployment on main without changing any site source.
+    comparison = base.api(f'/compare/{expected}...{current}')
+    assert comparison['merge_base_commit']['sha'] == expected, 'Main history changed'
+    files = comparison.get('files', [])
+    assert files and all(f['filename'] == 'cloudflare/site-version.txt' for f in files), 'Main source advanced; review before publication'
+
 def patch_reader(root):
     html = root / 'library/index.html'
     text = html.read_text()
@@ -46,6 +56,8 @@ def patch_reader(root):
         anchor = "if (kind === 'book')"
         assert text.count(anchor) == 1, 'Unknown reader route anchor'
         text = text.replace(anchor, route + '\n  ' + anchor, 1)
+    text, count = re.subn(r'(src="responsive-ui\.js)\?[^"<>]*(")', rf'\1?v={MARK}\2', text)
+    assert count == 1, 'Unknown responsive navigation script'
     html.write_text(text)
     sw = root / 'library/sw.js'
     text = sw.read_text()
@@ -54,24 +66,34 @@ def patch_reader(root):
         text = text.replace('const SHELL = `', 'const SHELL = `' + MARK + '-', 1)
         assert text.count('const SHELL_FILES = [') == 1
         text = text.replace('const SHELL_FILES = [', f"const SHELL_FILES = [\n  './audio-library.js?v={MARK}', './audio-library.css?v={MARK}',", 1)
+    text, count = re.subn(r"('\./responsive-ui\.js)\?[^'<>]*(')", rf'\1?v={MARK}\2', text)
+    assert count == 1, 'Unknown responsive navigation cache entry'
     sw.write_text(text)
+    ui = root / 'library/responsive-ui.js'
+    text = ui.read_text()
+    old = "const active = support ? link.getAttribute('href') === '#/support' : link.getAttribute('href') === '#/';"
+    new = "const active = support ? link.getAttribute('href') === '#/support' : location.hash.startsWith('#/audio') ? link.getAttribute('href') === '#/audio' : link.getAttribute('href') === '#/';"
+    if new not in text:
+        assert text.count(old) == 1, 'Unknown responsive navigation state'
+        text = text.replace(old, new, 1)
+    ui.write_text(text)
 
 def assets():
     return ASSETS + [t['pdf'] for t in tracks()]
 
 def allowed():
-    return {'library/index.html', 'library/sw.js'} | {'library/' + x for x in assets()} | {'library/' + t['audio'] for t in tracks()}
+    return {'library/index.html', 'library/sw.js', 'library/responsive-ui.js'} | {'library/' + x for x in assets()} | {'library/' + t['audio'] for t in tracks()}
 
 def guard():
     state = json.loads(STATE.read_text())
-    base.branch_guard(state['expectedHead'])
+    branch_guard(state['expectedHead'])
     assert base.latest_publication()['artifactId'] == state['publication']['artifactId'], 'A newer publication needs to be preserved'
     for name in GUARDS:
         assert base.live_digest(name) == state['files'][name], 'Live baseline changed: ' + name
     print('Current source revision and complete live baseline are unchanged.')
 
 def metadata():
-    base.branch_guard(os.environ['GITHUB_SHA'])
+    branch_guard(os.environ['GITHUB_SHA'])
     state = {'expectedHead': os.environ['GITHUB_SHA'], 'publication': base.latest_publication()}
     base.write_json(META, state)
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
