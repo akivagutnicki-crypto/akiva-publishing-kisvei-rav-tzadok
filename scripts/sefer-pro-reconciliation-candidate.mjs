@@ -38,7 +38,10 @@ function candidate(variant){
   html=replaceOnce(html,"      const measureCtx = measureCanvas.getContext('2d');","      const measureCtx = measureCanvas.getContext('2d'); measureCtx.textRendering = 'geometricPrecision';");
   html=replaceOnce(html,'    .ws-page-sheet { font-kerning:none;\n','    .ws-page-sheet { font-kerning:none; text-rendering:geometricPrecision;\n');
  }
- if(variant.sup58)html=html.replaceAll('* 0.72','* 0.58').replaceAll('/ 0.72','/ 0.58').replaceAll('font-size:0.72em','font-size:0.58em');
+ if(variant.sup58) {
+  for(const expr of ['(run.pt || basePt)','rPt','(refRun.pt || basePt)','(r.pt || basePt)','fnSizePt'])html=html.replaceAll(expr+' * 0.72',expr+' * 0.58');
+  html=html.replaceAll('run.pt / 0.72','run.pt / 0.58').replaceAll('font-size:0.72em','font-size:0.58em');
+ }
  if(variant.smartJustify){
   html=replaceOnce(html,"          if (!attachToPrev && !a.isSpace && curW + attachedWidth > availableWidth && curAtoms.some((atom) => !atom.isSpace)) {",`          const contentAtoms=curAtoms.slice();while(contentAtoms.length && contentAtoms[contentAtoms.length-1].isSpace)contentAtoms.pop();
           const contentWidth=contentAtoms.reduce((s,x)=>s+x.width,0),spaces=curAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0),originalSpaces=contentAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0);

@@ -91,7 +91,9 @@ try {
 } catch (error) {
   const status=await page.locator('#status-pdf-export').innerText().catch(()=>null);
   const loading=await page.locator('#loading-title').innerText().catch(()=>null);
-  await writeFile(join(output,'failure.json'),JSON.stringify({message:error.message,status,loading,requestMetadata,completedMetadata,diagnostics},null,2));
+  const failure={message:error.message,status,loading,requestMetadata,completedMetadata,diagnostics};
+  await writeFile(join(output,'failure.json'),JSON.stringify(failure,null,2));
+  console.log('SEFER_PRO_FAILURE '+JSON.stringify(failure));
   await page.screenshot({path:join(output,'failure.png')}).catch(()=>{});
   throw error;
 } finally {

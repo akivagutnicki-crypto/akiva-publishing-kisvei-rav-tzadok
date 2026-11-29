@@ -82,11 +82,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46241202950
+          run-id: 46241825430
           name: tzidkas-sefer-pro-comparison
           path: sefer-pro-benchmark-output
       - name: Check note boundaries with consistent compound-word normalization
         run: |
+          if [ -f sefer-pro-benchmark-output/failure.json ]; then
+            cat sefer-pro-benchmark-output/failure.json
+            exit 1
+          fi
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf python3-pil
           python3 scripts/sefer-pro-pdf-audit.py
