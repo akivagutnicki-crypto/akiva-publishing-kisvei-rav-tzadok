@@ -38,7 +38,7 @@ function candidate(variant){
   html=replaceOnce(html,"      const measureCtx = measureCanvas.getContext('2d');","      const measureCtx = measureCanvas.getContext('2d'); measureCtx.textRendering = 'geometricPrecision';");
   html=replaceOnce(html,'    .ws-page-sheet { font-kerning:none;\n','    .ws-page-sheet { font-kerning:none; text-rendering:geometricPrecision;\n');
  }
- if(variant.sup58)html=html.replaceAll('* 0.72','* 0.58').replaceAll('font-size:0.72em','font-size:0.58em');
+ if(variant.sup58)html=html.replaceAll('* 0.72','* 0.58').replaceAll('/ 0.72','/ 0.58').replaceAll('font-size:0.72em','font-size:0.58em');
  if(variant.smartJustify){
   html=replaceOnce(html,"          if (!attachToPrev && !a.isSpace && curW + attachedWidth > availableWidth && curAtoms.some((atom) => !atom.isSpace)) {",`          const contentAtoms=curAtoms.slice();while(contentAtoms.length && contentAtoms[contentAtoms.length-1].isSpace)contentAtoms.pop();
           const contentWidth=contentAtoms.reduce((s,x)=>s+x.width,0),spaces=curAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0),originalSpaces=contentAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0);
@@ -57,12 +57,13 @@ function candidate(variant){
 function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
  const pad=((st.indentLeftPt||0)+(st.indentRightPt||0))*DPI/72;
  return lines.map(line=>{
-  const atoms=line.atoms.slice();while(atoms.length&&atoms[atoms.length-1].isSpace)atoms.pop();while(atoms.length&&atoms[0].isSpace)atoms.shift();
+  const sourceAtoms=line.atoms;
+  const atoms=sourceAtoms.slice();while(atoms.length&&atoms[atoms.length-1].isSpace)atoms.pop();while(atoms.length&&atoms[0].isSpace)atoms.shift();
   const indent=line.isFirst ? (st.firstLinePt||0)*DPI/72 : 0;
   const natural=atoms.reduce((sum,a)=>sum+a.width,0),spaces=atoms.filter(a=>a.isSpace).length;
   const spacing=spaces ? Math.min(0,(contentWidth-pad-indent-natural)/spaces) : 0;
   const hasLead=atoms.some(a=>a.run?.footnoteLead);
-  const body=renderAtomsHtml(atoms.filter(a=>!a.run?.footnoteLead),basePt,st);
+  const body=renderAtomsHtml(sourceAtoms.filter(a=>!a.run?.footnoteLead),basePt,st);
   const justified=st.jc==='both'&&!line.isLast;
   return `<div class="ws-layout-line" style="height:${line.heightPx}px;text-indent:${indent}px;word-spacing:${spacing}px;text-align-last:${justified?'justify':'auto'}">${hasLead?lead:''}${body||'<br/>'}</div>`;
  }).join('');
@@ -75,6 +76,7 @@ function patchMeasuredRendering(html){
  replace('const inner = renderAtomsHtml(tocReference ? tocReference.atoms : sl.atoms, basePt, st) +','const inner = (isToc || !sl.visualLines ? renderAtomsHtml(tocReference ? tocReference.atoms : sl.atoms, basePt, st) : measuredLinesHtml(sl.visualLines,basePt,st,pg.contentWidthPx)) +');
  replace('const body = renderAtomsHtml(atoms.filter((atom) => !(atom.run && atom.run.footnoteLead)), basePt, st);','const body = measuredLinesHtml(group.lines,basePt,st,pg.contentWidthPx,lead);');
  replace("${lead}${body || '<br/>'}","${body || '<br/>'}");
+ replace("if (node !== container && ['DIV','P'].includes(node.tagName) && node.nextSibling)","if (node !== container && !node.classList.contains('ws-layout-line') && ['DIV','P'].includes(node.tagName) && node.nextSibling)");
  return html;
 }
 
@@ -130,6 +132,7 @@ function headingCarryHelpers() {
 }
 function patchPageBreakRules(html,options) {
  const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Ambiguous pagination correction '+from.slice(0,70));html=html.replace(from,to);};
+ if(options.packPending)replace('            if (pendingNotes.length) curPage = makeNewPage();','            if (item.startLine < item.layout.lines.length) curPage = makeNewPage();');
  if(options.supBaseline)replace('    .ws-para-slice {','    .ws-page-sheet sup,.ws-page-sheet sub { vertical-align:baseline;position:relative;line-height:0; }\n    .ws-para-slice {');
  if(options.inkInsetPx)replace('const PAGE_BODY_INK_INSET_PX = 0;','const PAGE_BODY_INK_INSET_PX = '+Number(options.inkInsetPx)+';');
  if(options.widows) {
