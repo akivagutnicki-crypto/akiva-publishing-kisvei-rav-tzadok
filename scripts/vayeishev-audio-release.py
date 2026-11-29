@@ -27,7 +27,7 @@ def tracks():
     for source in manifest['tracks']:
         t={k:v for k,v in source.items() if not k.endswith('Local')}
         proof=rendered[t['id']]
-        assert proof['allBodyBoundariesPresent'] and proof['allFootnotesPresent'],'Incomplete transcript: '+t['id']
+        assert proof['allBodyContentReviewed'] and proof['allFootnotesPresent'],'Incomplete transcript: '+t['id']
         t.update(pdfPages=proof['pdfPages'],pdfSha256=proof['pdfSha256'],chunks=parts[str(t['shiur'])])
         result.append(t)
     return result
@@ -67,7 +67,7 @@ def apply():
         dest=root/'library'/name;dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(Path('dist/library')/name,dest)
     comp=manifest['compendium'];proof=rendered['compendium']
-    assert proof['allBodyBoundariesPresent'] and proof['allFootnotesPresent']
+    assert proof['allBodyContentReviewed'] and proof['allFootnotesPresent']
     assert release.base.digest(root/'library'/comp['pdf'])==proof['pdfSha256']
     assert release.base.digest(root/'library'/comp['docx'])==comp['docxSha256']
     original['tracks'] += [{k:v for k,v in t.items() if k not in ('chunks','sourceDocx')} for t in added]

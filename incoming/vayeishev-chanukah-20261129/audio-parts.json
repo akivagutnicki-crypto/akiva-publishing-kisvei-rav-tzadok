@@ -3,108 +3,432 @@
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-01.part00",
       "bytes": 8593459,
-      "sha256": "f80452eea7109540ede7eb82110ded3b751e5c841be78cfde31663dcd829f57b"
+      "sha256": "f80452eea7109540ede7eb82110ded3b751e5c841be78cfde31663dcd829f57b",
+      "gitSha": "b3cad7668b8b89ac5ba83d9f59d0a343ba488736"
     }
   ],
   "2": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-02.part00",
       "bytes": 9684167,
-      "sha256": "8c14f70f65a8ee9ab4692cb4998c8d8b7c1c6e05d6908f7d837077d55f2cc916"
+      "sha256": "8c14f70f65a8ee9ab4692cb4998c8d8b7c1c6e05d6908f7d837077d55f2cc916",
+      "gitSha": "7f9c2022bf76b4d2300756a00e08f23381fa4b7b"
     }
   ],
   "3": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-03.part00",
       "bytes": 11645431,
-      "sha256": "ace6748609bd19bf159c3cb5105dffc7f4c3bb1130eec4e01d2ddce990a17f70"
+      "sha256": "ace6748609bd19bf159c3cb5105dffc7f4c3bb1130eec4e01d2ddce990a17f70",
+      "gitSha": "a18cb3f0fa25e4bee93c0a11b733f355bd8c72d2"
     }
   ],
   "4": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part00",
-      "bytes": 20971520,
-      "sha256": "c778cb5621ec3ea3727a3438e0046e3def8ac15e8794b9bbe1b6919c77636690"
+      "bytes": 1572864,
+      "sha256": "47a7e0956b8d72e826adc48dd133a5e960ebef6165236fa0f323577075cea599",
+      "gitSha": "87dacf618ef9b7aa165f4ed8b3784ecd039b72da"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part01",
-      "bytes": 20971520,
-      "sha256": "b0aa92cc87e09918a4dd360542e81847a523af40cb44af4d5b0c0cf51b557da1"
+      "bytes": 1572864,
+      "sha256": "08035c0a3df6cb34777f91cdc6e06426931d6a31fae697e69bbfe0a2dca636c5",
+      "gitSha": "151d4dfd594bdffdae9f096e484304b86b744a5f"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part02",
-      "bytes": 2896787,
-      "sha256": "497ca7fc4e34caf5eb7a700b59a9a15f1ac3ffb495b8737a6478342d00333d55"
+      "bytes": 1572864,
+      "sha256": "e5d31c50851c2591b699438fc34e4d21b82200a0e433e5ff433953c77658ab49",
+      "gitSha": "d4c645e61edf54150b2f5e8eba7a20e0dcaa4464"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part03",
+      "bytes": 1572864,
+      "sha256": "c0f704023e45ae3e4b363e40b6517137e0acd422d0d018795deed855e33d30a6",
+      "gitSha": "87819fefe3879758128b1728c7513a5aab532d8b"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part04",
+      "bytes": 1572864,
+      "sha256": "878ffdf56fb92326d42b91c4e97f1862aca6babd2011386bc2e720efb19d23de",
+      "gitSha": "f46f021ce9300cf0d64bb03086a10ec4ba3ff21f"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part05",
+      "bytes": 1572864,
+      "sha256": "9bbfea85d598b153a4d9afa560e44c952ff8b074c725933097848a26a5a77884",
+      "gitSha": "ccf7acc0f124874a9de14007ce712e896d2a815a"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part06",
+      "bytes": 1572864,
+      "sha256": "fcea7c9a9d2e95cb477872714220390efa7706155ce1b9fba17531177c2c6d32",
+      "gitSha": "17135903b5c27e1e4ba111cbd47ea1f2190df813"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part07",
+      "bytes": 1572864,
+      "sha256": "977c0aa7779a3ead4c7104568fe21d0a7935d17d40683bbb8571330f649cf32d",
+      "gitSha": "f25b127c5ada0bf9832e2b2806e43a8b601f3ea2"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part08",
+      "bytes": 1572864,
+      "sha256": "c4c31bb2b5ea411023b69b638fbec95324527bc829672b65225ea95ad7cb4cb8",
+      "gitSha": "d40ef1eddede5df9c116732a3bc75f6af840464d"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part09",
+      "bytes": 1572864,
+      "sha256": "c383d6431ab1dede1537b8c044131309ff5f3fe56a4fd509f11c84fd1a4ac2e7",
+      "gitSha": "fd4c39cec7bfe95e887db9ea11cebf17f140c749"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part10",
+      "bytes": 1572864,
+      "sha256": "c76a71db4055bed1630efe6092ea1040dcc33934f8391a7984ed4b3971713cba",
+      "gitSha": "ebe4a63be35a13a3115de18de15c676ea6a7bb41"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part11",
+      "bytes": 1572864,
+      "sha256": "9bc16b82d74e69209c3e3af29b147c11b3881a60da68bf1deb943f840e2aaa3e",
+      "gitSha": "8ef5cbd3c09a88c5f1542e5f404622729270ba3c"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part12",
+      "bytes": 1572864,
+      "sha256": "6b684ba6ee9b48ce234faadaeefa2ef374b6f2ac4228f2e47aa0525303381d55",
+      "gitSha": "7fd1f7b8ceb2ec89c6a2c35c7df3788eba32e477"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part13",
+      "bytes": 1572864,
+      "sha256": "cd638f3bd7726e23126e32227586778dbc9d5556fb9c7daff5cfeae67b52d1a8",
+      "gitSha": "2465baeffadf987148e7b0cab36d8a429a544e5c"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part14",
+      "bytes": 1572864,
+      "sha256": "8b921f667cfbe6f25b036dafbf864819111bdc558d8ea85848d34841775c3e22",
+      "gitSha": "7492ca28f7afd3e84b2ed8ee3cb5fd2dbfe0d327"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part15",
+      "bytes": 1572864,
+      "sha256": "57db068b4e4f2c942efa00073321630f2febdad0e7f7350e4c58f3a62dd49196",
+      "gitSha": "48654d532e7f6e7ee15590f11ae045532c678215"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part16",
+      "bytes": 1572864,
+      "sha256": "9a64aaeb1cd32fd5ad4f0b9ee866bf26a789b5effeabbd658578a2e06900b688",
+      "gitSha": "05c329599b53da04cfb71d23e5c502f3772d8af7"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part17",
+      "bytes": 1572864,
+      "sha256": "3240d8e85dabec48664feaa7ec1d7e7c3a7a502c70bf869fa44eda13c645412c",
+      "gitSha": "da657e337a325f8cdacdc8b8c6f097a906b5e02a"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part18",
+      "bytes": 1572864,
+      "sha256": "e96c3e0c95fee163ad102f5c89d2666aa7d03be55be9c11dd8965df21e245060",
+      "gitSha": "b1b392c1ca2d14705fa3f8c09f2282c7fde30d61"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part19",
+      "bytes": 1572864,
+      "sha256": "b492374eeb840f3960dd117236f0897b934bee5e16c83983d29ef413fcb49084",
+      "gitSha": "4902c52bb5f5c8ae6375d2ffb2bd4fa3cb1b7704"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part20",
+      "bytes": 1572864,
+      "sha256": "75815ee8c582f7b3a9bad9226556be0f2372dd5a1b70832cd3a0763b67cd4755",
+      "gitSha": "3eca3f65ee13a67a2ab17b93a93b76c555d49897"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part21",
+      "bytes": 1572864,
+      "sha256": "2f3c46012b3ee00d6d1aaaa5e7a3bf2714017f362bbbbc2bfc8730d66dae5e64",
+      "gitSha": "a8301ba412720d031dfe2907e872c55d65fe8ad7"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part22",
+      "bytes": 1572864,
+      "sha256": "9297ae7f67f99c92800dc5e247e023040aa23fdc05fa84240a6c77ff1995d8db",
+      "gitSha": "30f76bea595378fcd413257043d90b6cb9c5b924"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part23",
+      "bytes": 4718592,
+      "sha256": "2172b05e130d89078c05c1746703c59f981d4bfae0a47fdb31dcdba1495cae16",
+      "gitSha": "d468d3adcea473dc706be189a9811940c17eca32"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-04.part24",
+      "bytes": 3945363,
+      "sha256": "c4b0e0c611356e527b5b7b7012ae3182c72f0637cdac78cbed443bd02dcba892",
+      "gitSha": "dfc992742cf02c5a2c8a742d1ec0677a4cf08670"
     }
   ],
   "5": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part00",
-      "bytes": 20971520,
-      "sha256": "3cc7503a3fa7d1b642daa1e3ff897afce9705da4e80ffb92586810b1332685a5"
+      "bytes": 4718592,
+      "sha256": "a95d185dd3f4cfbabd4d69e2411c26d4c152157589b767506fb0b6e27ee64911",
+      "gitSha": "65080eb684cee9cf882c502d5ad1798f7c8e2713"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part01",
-      "bytes": 20971520,
-      "sha256": "9fed6d3f0f2d9bc83b35ee50b1185d6cb42d40d9a3a16976742399dbe5079071"
+      "bytes": 4718592,
+      "sha256": "7bd2143ef94c8358074e88ab9084fc0479617cea9874e24b6ff6f36956408dd6",
+      "gitSha": "076eed45f390bf0a9ddf0a3fde0a67e318fd9803"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part02",
-      "bytes": 5139347,
-      "sha256": "45f5d36d534139acdd9294e6b389e62e993364d8fd5c2f31796b197a98c93b8c"
+      "bytes": 4718592,
+      "sha256": "449287c7ade17176d01fd698f7c20c7f293061d5613f252588dec4bf8ccfcfbd",
+      "gitSha": "a007ae954d87c8ddfaeb05081f44a746f5cb42fd"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part03",
+      "bytes": 4718592,
+      "sha256": "06ca343ed7d409600d2cdb6d98f8e63924656d519e20efe35dd0c9cc72c5495a",
+      "gitSha": "cbe30390598ea226c245a2cd3c102ae2faef95d2"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part04",
+      "bytes": 4718592,
+      "sha256": "e2a36023138f42dd6b931df8fd34bce628b593789e7d33fbd07bda6921767b7d",
+      "gitSha": "9bb8a183d3111f866153c70dc1f405ca4d40993a"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part05",
+      "bytes": 4718592,
+      "sha256": "38e4dab0f030c979904b29fd0e7c4000020ba27db8f8733ae74034cbba5fff56",
+      "gitSha": "3315a377b0e1779047363702922ddbc7a0c96ace"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part06",
+      "bytes": 4718592,
+      "sha256": "2ea33d3fc5be0c261572b5be63b2dad48d929492cf26e2e9532278ca587faebd",
+      "gitSha": "787ccca51f7e4df4369c1cf34ee58ce3dabc8a57"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part07",
+      "bytes": 4718592,
+      "sha256": "4834380496959ba95eb58feae95d367719f9da27d378bcf33775b7314360309d",
+      "gitSha": "74f8336ac216414d211359379a559701f2ef6505"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part08",
+      "bytes": 4718592,
+      "sha256": "e7033ec07b443586b45e4ee08aa62fb33a053fd6af990d0b0d91560d4998ba94",
+      "gitSha": "f5ad9f8cae348b040440b6aaa653f89293947cd8"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-05.part09",
+      "bytes": 4615059,
+      "sha256": "1468225f34317693a4abbea470d6f865691c182dfd5f8463944b161953b21be8",
+      "gitSha": "569888416229849ee65a63b1e94080491cdad299"
     }
   ],
   "6": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part00",
-      "bytes": 20971520,
-      "sha256": "f302e3d1a94803d1db995fe5c655279fd8622522c42da2d9afb82b5e10827d2c"
+      "bytes": 4718592,
+      "sha256": "344ba6b01abe609a8e46f65291390a6ebbb7f4b0a88ec9100990efdf3a9f4399",
+      "gitSha": "0df9123612d3c655106570a2cd7986c556da7ed3"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part01",
-      "bytes": 16927748,
-      "sha256": "4273d68f6fd26aa62d82f4438ef53b93ddc269d5fd449c238da7352fc5fe332c"
+      "bytes": 4718592,
+      "sha256": "ae16ecfc8435c424928981196222412a6540a21a4c2db4e784d191546b66dab3",
+      "gitSha": "5292755ef84fc4aa702461a1c6034df5667ac897"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part02",
+      "bytes": 4718592,
+      "sha256": "ba2d26256deafb376cdcff01ba12141a6a9f94ee32baaa10bd5d50cc1aff9881",
+      "gitSha": "5147ab0aea0bb5f8a66374db20c3bb4b690d8182"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part03",
+      "bytes": 4718592,
+      "sha256": "2e9e3883a43ec27dc3ef73c7d40bb5357578657d4fca435f532bd38907d725cf",
+      "gitSha": "83f1d3a1db57a3fa0416f5f6c135b05efa41c3a1"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part04",
+      "bytes": 4718592,
+      "sha256": "e8bcac1c5cef06e1fbcbd423bacb2e0716b970090079ad3dc8b154f234c2bcc6",
+      "gitSha": "6266531973a1c3e2b7269a5ee66b5ed10765d641"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part05",
+      "bytes": 4718592,
+      "sha256": "faf46eb00258594176fd16a42ab81e5da77541d629779fac2d24c6b41d24c241",
+      "gitSha": "8552aef5c7708cede84e1a486ca411de7ae39172"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part06",
+      "bytes": 4718592,
+      "sha256": "527d82393129a2dab48d2e18f19a079fa9b3b81fec27a51a5626fe305b3261a2",
+      "gitSha": "d19d5d853decc9703d1fc26d937d0cc7cc019a71"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part07",
+      "bytes": 4718592,
+      "sha256": "0eb24422cf76752a8081231672287f1ab3b07b4f34cee3cc9b0d17b17e6cad6c",
+      "gitSha": "052b1b9b3049f6d0277737b7f931564c929840d5"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-06.part08",
+      "bytes": 150532,
+      "sha256": "7e8b3a45e3188998765f5285284555a708ed7b1684b0f5df2a56dadd4d57b177",
+      "gitSha": "d917d683db4bcec0bd7d5be490cd8bb621fca52a"
     }
   ],
   "7": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part00",
-      "bytes": 20971520,
-      "sha256": "47eb656fd018170df68cd3c895f44cd18f8e852fff648fd6c4f2f18854c59ea0"
+      "bytes": 4718592,
+      "sha256": "dd4d3a61717b235e9add6de0fc218f3ba5cb953da5d51b3282ffeacbf4d6d6e5",
+      "gitSha": "95017ed107b24f22cf8992ff3bb62accc6f72f56"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part01",
-      "bytes": 3843342,
-      "sha256": "9676bddf702eff7bab1a0eed478a09e79ee9dffae14b030dae87bb0a5ae7949b"
+      "bytes": 4718592,
+      "sha256": "959c86ce621f498067f04e6fdea77818eb23b26d0ff7d01f955300605dbbe851",
+      "gitSha": "d8a6a0b2d51659375d0f84373ea50cbf9887dc66"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part02",
+      "bytes": 4718592,
+      "sha256": "e06fa3752b3c50ffd10939e1a7690dc47bd3ab7704d332095dd3bf20804a7dce",
+      "gitSha": "14976aab0f4a14b89b903444ac1e2d5b5a7d6708"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part03",
+      "bytes": 4718592,
+      "sha256": "12afb991616ef14e9fa218b858cd594c3e7a600696817d4ac0e26545f64775a5",
+      "gitSha": "a04aec4b3b654313cc13b796c9e79937a10aa356"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part04",
+      "bytes": 4718592,
+      "sha256": "0efe2e1a507d43183eb4050cf4846782a4085355a2e157a0c77701e87696a8ec",
+      "gitSha": "a4658d8318041415d4d8b8dd170e16c127e51cda"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-07.part05",
+      "bytes": 1221902,
+      "sha256": "3698dc0c432177f91892879a0e847f9de2255339240198aa18f88c544b618ad5",
+      "gitSha": "78cf64cdfd6f92560854eada190b15872b5cafbe"
     }
   ],
   "8": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part00",
-      "bytes": 20971520,
-      "sha256": "5c5786235eace34364662231857b1918830a8a0827bff720e32307a3e8f6e68d"
+      "bytes": 4718592,
+      "sha256": "f02f84ab697868c8a6f2b2b5a0e816066322e1c05a33a70e72c85ce7d8ef7448",
+      "gitSha": "f688d942dff7c0aa829e118fdb456888d1c70da4"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part01",
-      "bytes": 2784123,
-      "sha256": "b68b9d2bafe6e5b099d278551695f0ca2cd99c49e98d6531d8f8e58c99f2a6db"
+      "bytes": 4718592,
+      "sha256": "52c68b6d32ad32030f507cfa8f85771eb40b6b50f5de13b0eeac9282b1c3bf77",
+      "gitSha": "8172cabf9036fef3cefce8bd83964467baf92fec"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part02",
+      "bytes": 4718592,
+      "sha256": "2142fe8216cbff1c21a2b9415895675cfd807d28efcb1e876286eee6507c7b3e",
+      "gitSha": "7f936af05a477d53c8cae987960b8cf141369a65"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part03",
+      "bytes": 4718592,
+      "sha256": "6bd9a59bcae639500245b0c28c229bbb79ffae56195b83f93abf89b8bdff1bb9",
+      "gitSha": "2e1f4ab2f2cc7e263af9623c030d01a76ea7684f"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part04",
+      "bytes": 4718592,
+      "sha256": "c9808b699e2316bd9895a7981a965f49cd98e8d378c41196656443de1de18ade",
+      "gitSha": "4dd6cf321c315ae4c0807febdf137947e0bbddb6"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-08.part05",
+      "bytes": 162683,
+      "sha256": "47915135b20ade192723b7b913998d71b5bd01ff03b12830a6e0c689cb6c2c58",
+      "gitSha": "17fc38fabbe6e7c35364b023087d57fe61fc8234"
     }
   ],
   "9": [
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part00",
-      "bytes": 20971520,
-      "sha256": "7213881a2b7138d7076bbed05c21fd6f92363968696d33e45e904cadf0260f07"
+      "bytes": 4718592,
+      "sha256": "4db78cba38ce51edd0399c899b9f63ed8f50100556e128a750fb05cea615fc78",
+      "gitSha": "5e0fed5d2755b77f28fc1ef2afc585a4d837179d"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part01",
-      "bytes": 20971520,
-      "sha256": "d83880833a96d1e2aa5ea0bbfac2e458e692494d33483a574632d9ad536d4bf3"
+      "bytes": 4718592,
+      "sha256": "3ee3f0c39fae2bca2536e6aa2872e2ac258865a73e89a4c1fdc9a225708fa1a1",
+      "gitSha": "55de00a4d17c74895998dbc87ea0631a7b6ea1bc"
     },
     {
       "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part02",
-      "bytes": 2510378,
-      "sha256": "2da5ec141c38ecc9bff15b0b63afd63e1fc647e79f32ff7ae27567db553e2994"
+      "bytes": 4718592,
+      "sha256": "5be44567b44a2a12442e1ee5bfc71abbcce3202f1d1630ddb48d1d0a58f13f92",
+      "gitSha": "a26e539ad03946bc5e6f4e00ba70ff659b289000"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part03",
+      "bytes": 4718592,
+      "sha256": "f203faa23aa977b4c28c885a784454eefc6bc165d64edef08ee3a7d7a9c9b53a",
+      "gitSha": "d8bcd9b4f0990470db88e6c87d3cb02d7b3e5e18"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part04",
+      "bytes": 4718592,
+      "sha256": "b2f59ac96a2bf45ea1ddadd4181ca70c2857eec1b0c1c1f97b62fb03403e3dd9",
+      "gitSha": "453f6b65f64f84b69f695005a291f74c06185dcf"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part05",
+      "bytes": 4718592,
+      "sha256": "dea72b6d3de71c9515a944a0cc0cbd56cded5b7682df64f872ec7f5680582a8b",
+      "gitSha": "c3d926b3a2f05a61ee3006beac4e70bb69ea533c"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part06",
+      "bytes": 4718592,
+      "sha256": "6bfae84846296323eb9e19810a3bda481e17f5ac5f5d6672729bf49e1f1a2ff5",
+      "gitSha": "828f4ca15f2091e9749a01eafe3bef07b46247da"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part07",
+      "bytes": 4718592,
+      "sha256": "f455774197371f7dfb3ea1d46cb0b966ccde4fbdfee939d00dfb40851b5a7d34",
+      "gitSha": "7d52ed72c77dd9c358120ecdcba829c5a1036ff4"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part08",
+      "bytes": 4718592,
+      "sha256": "321d535926d50a6393d5f47281f76d040c6abf9d05e731211b388bb71e364655",
+      "gitSha": "3c6987e9a8cdbf3e8bc51c935b1421d91ce3a521"
+    },
+    {
+      "path": "incoming/vayeishev-chanukah-20261129/parts/shiur-09.part09",
+      "bytes": 1986090,
+      "sha256": "8fab79d585d431be30b414924026e3ba989cf526e7cc1ccf169ba8c1d9baaa2c",
+      "gitSha": "220752f7b5bb35efc1ef0ea3f095a804290cfb14"
     }
   ]
 }
