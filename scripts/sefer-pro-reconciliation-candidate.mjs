@@ -1,5 +1,5 @@
 // Review candidate only; this module is used by the isolated full-book test.
-export function applyReconciliation(original, options={widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,noteCohorts:true,packPending:true,noteWidows:true}) {
+export function applyReconciliation(original, options={widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,noteCohorts:true,packPending:true,noteWidows:true,inkInsetPx:0.5}) {
 const minimumNoteFunction=`
       function minimumFootnoteStartHeight(note) {
         let end=0, height=0;
