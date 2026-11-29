@@ -4,9 +4,15 @@ This release adds a separate `/studio-mcp` endpoint to the existing Akiva Publis
 
 ## What is authorized
 
-The identity being authorized is one explicitly paired SeferStudio browser tab, not a GitHub account. A tab starts read-only unless its user enables editing before creating the connection. Its browser credential stays in memory and is never included in a public URL, plugin manifest, or model tool argument. The one-use pairing code expires after ten minutes; the entire session expires after two hours. Disconnect immediately removes the mailbox, payloads, and all access credentials.
+The identity being authorized is one explicitly paired SeferStudio browser tab, not a GitHub account. A tab starts read-only unless its user enables editing before creating the connection. Its browser credential is retained only in Sefer Pro’s saved connection on that computer and is never included in a public URL, plugin manifest, or model tool argument. The one-use setup code expires after ten minutes. The saved workspace connection expires after thirty days without opening Sefer Pro; regular use extends that expiry. Disconnect immediately removes the mailbox, payloads, and all access credentials.
 
-Claude and ChatGPT authenticate with OAuth authorization code + PKCE S256. The service publishes protected-resource and authorization-server metadata and supports dynamic registration of exact Claude (`https://claude.ai/api/mcp/auth_callback`, `https://claude.com/api/mcp/auth_callback`) and ChatGPT callback URLs. The RFC 8707 `resource` parameter defaults to this server when a client omits it. OAuth consent names the client, callback origin, requested scopes, expiry, and document access. The scopes are `studio:read` and `studio:write`; read is required and is the default. Opaque access tokens are hashed in storage and last at most fifteen minutes. Rotating refresh tokens cannot outlive their two-hour browser session; replay of a spent refresh token revokes that grant and cancels its queued commands.
+Claude and ChatGPT authenticate with OAuth authorization code + PKCE S256. The service publishes protected-resource and authorization-server metadata and supports dynamic registration of exact Claude (`https://claude.ai/api/mcp/auth_callback`, `https://claude.com/api/mcp/auth_callback`) and ChatGPT callback URLs. The RFC 8707 `resource` parameter defaults to this server when a client omits it. OAuth consent names the client, callback origin, requested scopes, expiry, and document access. The scopes are `studio:read` and `studio:write`; read is required and is the default. Opaque access tokens are hashed in storage and last at most fifteen minutes. Rotating refresh tokens cannot outlive their workspace connection; replay of a spent refresh token revokes that grant and cancels its queued commands.
+
+## One-time setup
+
+ChatGPT offers a **Connect Sefer Pro** prompt when authorization is needed. In Sefer Pro, start one-time setup and choose **Copy setup code**. Paste that code into the connection window, review the access, and approve once. The app then shows **Connection saved** and restores the saved connection when reopened. Token refreshes do not require another pairing.
+
+An already paired workspace offers **Connect another app** so ChatGPT can be approved without disconnecting an existing Claude grant. Code expiry allows a replacement code to be created without discarding the workspace. A new approval is needed after revocation, workspace expiry, or a request for broader permissions.
 
 ## Browser contract
 
@@ -20,13 +26,15 @@ All browser routes require an allowed SeferStudio `Origin`. After creation, they
 | `POST /studio-api/session/:id/pairing` | `{}` | A new one-use connection code |
 | `POST /studio-api/session/:id/disconnect` | `{}` | Revocation and private-data purge |
 
-`session.authorized` means a live OAuth grant exists. `session.browserOnline` describes the separate browser heartbeat. `connected` is true only when both are true. A command carries `{jobId, name, arguments, createdAt, expiresAt, canWrite}`. The browser executes commands sequentially, validates them against its own typed API, and must check the expiry and local editing permission before each edit.
+`session.authorized` means at least one live OAuth grant exists. Each AI app receives its own approval; an existing Claude grant does not authorize ChatGPT. `session.pairingAvailable` reports whether a fresh setup code can still be used, without returning the code or its hash. `session.browserOnline` describes the separate browser heartbeat. `connected` is true only when both are true. A command carries `{jobId, name, arguments, createdAt, expiresAt, canWrite}`. The browser executes commands sequentially, validates them against its own typed API, and must check the expiry and local editing permission before each edit.
 
 ## Tools and receipts
 
 The fifteen tools cover manuscript state, bounded paragraph reads/search, existing footnotes, exact text-run edits, targeted undo, navigation, export preparation, PDF state/page images, OCR text review/edit/undo, and job receipts. Each browser operation first returns a job ID. `studio_get_job` returns the actual acknowledged result. A queued or running job must never be reported as a completed edit.
 
 Text edits require a current document identity, revision, exact complete text preimage, and a unique request UUID. They do not add/remove paragraphs or footnote anchors. Identical retries share a job; reusing a request UUID with different content is rejected. Jobs are delivered once and expire after thirty seconds. The service does not automatically replay commands after a disconnect, lost acknowledgment, expired deadline, or credential revocation.
+
+For ChatGPT, a rejected protected tool call returns an MCP tool error with `mcp/www_authenticate` metadata, the resource metadata URL, an error description, and the scopes required by that tool. This opens the linking prompt while returning no manuscript data and queueing no command. Browser and OAuth endpoint authentication failures retain their existing HTTP status handling.
 
 The browser must remain open and actively able to poll. A missed heartbeat is reported as offline; a suspended/background browser may need to be brought back into view. No claim is made that a closed browser can be remotely edited.
 
@@ -36,7 +44,7 @@ PDF page responses are bounded JPEGs of at most 1 MiB. A completed page-image re
 
 ## Storage and limits
 
-One SQLite-backed Durable Object holds each session. Document snippets and images are transient command payloads, not public library content. Payloads use separate 48 KiB chunks; the session record contains only bounded metadata. Receipts expire after fifteen minutes; alarms purge expired payloads and remove the whole session after two hours. Disconnect uses `deleteAll` and clears its alarm. No third-party content URL is fetched by this bridge.
+One SQLite-backed Durable Object holds each session. Document snippets and images are transient command payloads, not public library content. Payloads use separate 48 KiB chunks; the session record contains only bounded metadata. Receipts expire after fifteen minutes; alarms purge expired payloads and remove the whole session after thirty days without use. Disconnect uses `deleteAll` and clears its alarm. No third-party content URL is fetched by this bridge.
 
 Ordinary requests/results are limited to 256 KiB. The PDF image acknowledgment route accepts at most 1.5 MiB JSON, while enforcing a decoded JPEG limit of 1 MiB. Each session permits at most twelve pending jobs and one hundred total jobs. Connection creation, client registration and OAuth start requests use Cloudflare's configured rate limiter.
 

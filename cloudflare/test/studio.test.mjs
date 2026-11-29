@@ -101,6 +101,7 @@ function assertAuthChallenge(response,scope='studio:read',code='invalid_token') 
   assert.equal(response.status,200,'OAuth linking must arrive as an MCP tool result');
   assert.equal(response.data.jsonrpc,'2.0');assert.equal(response.data.id,1);
   assert.equal(response.data.result.isError,true);
+  assert.ok(response.data.result.content[0].text.startsWith('Connect Sefer Pro'));
   assert.equal(output(response).error,code);assert.equal(output(response).jobId,undefined);
   const challenges=response.data.result._meta?.['mcp/www_authenticate'];
   assert.equal(challenges?.length,1);
@@ -214,6 +215,26 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
   await t.test('one-time pairing code cannot be reused',async()=>{
     const env=environment(),f=await flow(env);const second=await begin(env,f.client);
     assert.equal((await approve(env,f.session,second)).status,400);
+  });
+  await t.test('another app can be approved once without disconnecting an existing grant',async()=>{
+    const env=environment(),first=await flow(env);
+    const before=await browser(env,first.session,'poll');assert.equal(before.data.session.authorized,true);assert.equal(before.data.session.pairingAvailable,false);
+    const pairing=await browser(env,first.session,'pairing');assert.equal(pairing.status,200);
+    const waiting=await browser(env,first.session,'poll');assert.equal(waiting.data.session.authorized,true);assert.equal(waiting.data.session.pairingAvailable,true);
+    const client=await register(env),start=await begin(env,client);
+    const consent=await approve(env,{...first.session,pairingCode:pairing.data.pairingCode},start);assert.equal(consent.status,303);
+    const code=new URL(consent.headers.get('location')).searchParams.get('code');
+    const second=await exchange(env,client,start,code);assert.equal(second.status,200);
+    const connected=await browser(env,first.session,'poll');assert.equal(connected.data.session.grantCount,2);assert.equal(connected.data.session.pairingAvailable,false);
+    assert.equal(output(await rpc(env,first.tokens,'studio_get_state')).status,'queued');
+    assert.equal(output(await rpc(env,second.data,'studio_get_state')).status,'queued');
+    assert.equal((await approve(env,{...first.session,pairingCode:pairing.data.pairingCode},await begin(env,client))).status,400);
+  });
+  await t.test('the setup code availability expires without discarding the workspace',async()=>{
+    const env=environment(),session=await createSession(env);
+    assert.equal((await browser(env,session,'poll')).data.session.pairingAvailable,true);
+    clock+=TEST_LIMITS.PAIR_MS+1;
+    const expired=await browser(env,session,'poll');assert.equal(expired.status,200);assert.equal(expired.data.session.pairingAvailable,false);assert.equal(expired.data.session.authorized,false);
   });
   await t.test('read-only browser session downgrades a write request to read-only',async()=>{
     const env=environment(),session=await createSession(env),client=await register(env),start=await begin(env,client,'studio:read studio:write');
