@@ -37,7 +37,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: vayeishev-chanukah-transcripts
-          run-id: 46273551867
+          run-id: 46274099767
           github-token: ${{ github.token }}
       - name: Inspect the PDF text and render every page
         run: python3 scripts/audit-vayeishev-shiurim.py
