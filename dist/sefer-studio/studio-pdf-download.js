@@ -4,6 +4,24 @@
   const service = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev';
   const fontCache = new Map();
   const knownFonts = new Set(['Frank Ruhl Libre','David Libre','Noto Serif Hebrew','Noto Rashi Hebrew','Miriam Libre','Heebo','Rubik','Assistant','Secular One','Crimson Pro','EB Garamond','Playfair Display','Inter']);
+  function compactHtml(html) {
+    const boundary = html.indexOf('</head>');
+    if (boundary < 0) throw new Error('The PDF proof is missing its page styles.');
+    const styles = new Map();
+    const decode = text => text.replace(/&(?:quot|amp|lt|gt|#39);/g, token => ({'&quot;':'"','&amp;':'&','&lt;':'<','&gt;':'>','&#39;':"'"}[token]));
+    const body = html.slice(boundary + 7).replace(/<span\b[^>]*>/gi, tag => {
+      tag = tag.replace(/\sdata-source-[a-z-]+="[^"]*"/gi, '');
+      const style = /\sstyle="([^"]*)"/i.exec(tag);
+      if (!style) return tag;
+      if (!styles.has(style[1])) styles.set(style[1], 'spdf-run-' + styles.size);
+      const name = styles.get(style[1]);
+      tag = tag.replace(style[0], '');
+      const classes = /\sclass="([^"]*)"/i.exec(tag);
+      return classes ? tag.replace(classes[0], ' class="' + classes[1] + ' ' + name + '"') : tag.replace(/^<span\b/i, '<span class="' + name + '"');
+    });
+    const css = Array.from(styles, ([style, name]) => '#print-export-mount span.' + name + '{' + decode(style) + '}').join('\n').replace(/<\/style/gi, '<\\/style');
+    return html.slice(0, boundary) + '<style id="spdf-run-styles">' + css + '</style></head>' + body;
+  }
   async function request(path, options = {}) {
     const response = await fetch(service + path, {...options, cache:'no-store', credentials:'omit'});
     if (!response.ok) {
@@ -41,12 +59,16 @@
     return embeddedCss+'\n'+await fontCache.get(query);
   }
   async function download({html, fileName, pageCount, pageSizes}) {
+    const originalHtmlBytes = new Blob([html]).size;
+    html = compactHtml(html);
+    const body = JSON.stringify({html,fileName,pageCount});
+    console.info('Sefer Pro PDF export', {pages:pageCount,originalHtmlBytes,optimizedHtmlBytes:new Blob([html]).size,requestBytes:new Blob([body]).size});
     let session;
     const signal = AbortSignal.timeout(90000);
     try {
       session = await (await request('/studio-api/session/create',{method:'POST',headers:{'content-type':'application/json'},body:'{"allowEditing":false}',signal})).json();
       const path = '/studio-api/session/'+encodeURIComponent(session.sessionId);
-      const response = await request(path+'/pdf',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.ownerToken},body:JSON.stringify({html,fileName,pageCount}),signal});
+      const response = await request(path+'/pdf',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+session.ownerToken},body,signal});
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.length<20 || String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-') throw new Error('The download did not contain a finished PDF.');
       if (!window.PDFLib) throw new Error('PDF validation is still loading. Try again shortly.');
@@ -64,5 +86,5 @@
       }
     }
   }
-  window.SeferPdfDownload = Object.freeze({printFonts,download});
+  window.SeferPdfDownload = Object.freeze({printFonts,download,compactHtml});
 })();
