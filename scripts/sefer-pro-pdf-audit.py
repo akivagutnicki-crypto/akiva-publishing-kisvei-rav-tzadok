@@ -17,12 +17,15 @@ fonts = subprocess.check_output(['pdffonts',str(pdf)],text=True)
 rows = [line.split() for line in fonts.splitlines()[2:] if line.strip()]
 boxes = ET.fromstring(subprocess.check_output(['pdftotext','-bbox',str(pdf),'-']))
 outside_trim, tight_inside, top_ink, margin_overflow = [], [], [], []
+top_words=[]
 for index, page in enumerate(node for node in boxes.iter() if node.tag.rsplit('}',1)[-1]=='page'):
     for word in (node for node in page.iter() if node.tag.rsplit('}',1)[-1]=='word'):
         x1,y1,x2,y2 = (float(word.get(key)) for key in ('xMin','yMin','xMax','yMax'))
         if x1<0 or x2>504.1 or y1<0 or y2>720.1: outside_trim.append(index+1)
         if ((index%2==0 and x1<45) or (index%2==1 and x2>459)) and word.text and word.text.strip(): tight_inside.append(index+1)
-        if index>=7 and 49<y1<54: top_ink.append(index+1)
+        if index>=7 and 49<y1<54:
+            top_ink.append(index+1)
+            top_words.append({'page':index+1,'box':[x1,y1,x2,y2],'text':word.text})
         if index>=6 and (x1<(59.47 if index%2==0 else 36)-1 or x2>(468 if index%2==0 else 444.53)+1): margin_overflow.append(index+1)
 
 def tokens(value):
@@ -52,11 +55,25 @@ report={'pages':len(reader.pages),'page_sizes_points':sizes,'all_pages_exact_7x1
     'qualification':'Text boundaries and word boxes are automated heuristics; visual proof review remains necessary.'}
 (root/'pdf-audit.json').write_text(json.dumps(report,indent=2))
 print('SEFER_PRO_PDF_AUDIT '+json.dumps(report))
+print('TOP_WORD_BOXES '+json.dumps(top_words[:20]))
 assert report['all_pages_exact_7x10'] and report['annotations']==0 and report['all_fonts_embedded']
 assert not report['pages_with_text_outside_trim']
 
 # These page images are internal QA evidence, not reader-app screenshots.
 import base64
+from PIL import Image
+for number in sorted(set(top_ink))[:3]:
+ target=root/('top-margin-'+str(number))
+ subprocess.check_call(['pdftoppm','-f',str(number),'-l',str(number),'-singlefile','-r','288','-png',str(pdf),str(target)])
+ with Image.open(target.with_suffix('.png')) as full:
+  gray=full.convert('L')
+  pixels=gray.load()
+  hits=[(x,y) for y in range(196,216) for x in range(144,1872) if pixels[x,y]<100]
+  below=[y for y in range(196,244) if any(pixels[x,y]<100 for x in range(144,1872))]
+  print('TOP_MARGIN_PIXELS '+json.dumps({'page':number,'dark_pixels_above_54pt':len(hits),'first_ink_y_pt':min(below)/4 if below else None}))
+  crop=full.crop((120,180,1900,260));crop.save(target.with_suffix('.crop.png'))
+  print('TOP_MARGIN_IMAGE '+json.dumps({'page':number,'base64':base64.b64encode(target.with_suffix('.crop.png').read_bytes()).decode()}))
+ target.with_suffix('.png').unlink()
 for number in [7,9,50,200,len(reader.pages)]:
  target=root/('review-page-'+str(number))
  subprocess.check_call(['pdftoppm','-f',str(number),'-l',str(number),'-singlefile','-r','72','-png',str(pdf),str(target)])

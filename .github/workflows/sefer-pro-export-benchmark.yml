@@ -82,13 +82,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46238005598
+          run-id: 46241202950
           name: tzidkas-sefer-pro-comparison
           path: sefer-pro-benchmark-output
       - name: Check note boundaries with consistent compound-word normalization
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf python3-pil
           python3 scripts/sefer-pro-pdf-audit.py
       - uses: actions/upload-artifact@v4
         with:
@@ -125,7 +125,7 @@ jobs:
       - name: Inspect every PDF page and check all footnote text boundaries
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf python3-pil
           python3 scripts/sefer-pro-pdf-audit.py
       - name: Retain Sefer Pro comparison proof
         if: always()
