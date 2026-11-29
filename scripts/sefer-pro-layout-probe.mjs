@@ -22,12 +22,13 @@ const minimumNoteFunction=`
 `;
 const variants=[
  {name:'baseline'},
- {name:'preserve-custom-marks',custom:true},
- {name:'split-notes',split:true},
- {name:'split-notes-protect-body',split:true,protect:true},
  {name:'custom-split-protect',custom:true,split:true,protect:true},
  {name:'custom-split-kerning-none',custom:true,split:true,protect:true,kerning:'none'},
  {name:'custom-split-kerning-normal',custom:true,split:true,protect:true,kerning:'normal'},
+ {name:'custom-split-single-raise',custom:true,split:true,protect:true,singleRaise:true},
+ {name:'custom-split-single-raise-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
+ {name:'custom-split-single-raise-normal',custom:true,split:true,protect:true,singleRaise:true,kerning:'normal'},
+ {name:'ordered-continuations-single-raise-normal',custom:true,split:true,firstOnly:true,protect:true,singleRaise:true,kerning:'normal'},
 ];
 function replaceOnce(html,from,to){if(html.split(from).length!==2)throw new Error('Ambiguous test patch '+from.slice(0,80));return html.replace(from,to);}
 function candidate(variant){
@@ -36,12 +37,17 @@ function candidate(variant){
  if(variant.split){
   html=replaceOnce(html,'      function rebuildDocumentLayout() {',minimumNoteFunction+'\n      function rebuildDocumentLayout() {');
   html=replaceOnce(html,'const newNoteHeight = newNotes.reduce((sum, fid) => sum + noteLayout(fid, curPage.contentWidthPx).heightPx, 0);',
-   'const newNoteHeight = newNotes.reduce((sum, fid, index) => { const note = noteLayout(fid, curPage.contentWidthPx); return sum + (index === newNotes.length - 1 ? minimumFootnoteStartHeight(note) : note.heightPx); }, 0);');
+   variant.firstOnly ? 'const newNoteHeight = newNotes.length ? minimumFootnoteStartHeight(noteLayout(newNotes[0], curPage.contentWidthPx)) : 0;' : 'const newNoteHeight = newNotes.reduce((sum, fid, index) => { const note = noteLayout(fid, curPage.contentWidthPx); return sum + (index === newNotes.length - 1 ? minimumFootnoteStartHeight(note) : note.heightPx); }, 0);');
  }
  if(variant.protect)html=replaceOnce(html,'if (!pendingNotes.length) appendNotePart(item, 0);','if (!pendingNotes.length) appendNotePart(item, Math.max(0, protectedHeight - line.heightPx - afterCost));');
  if(variant.kerning){
   html=replaceOnce(html,"      const measureCtx = measureCanvas.getContext('2d');","      const measureCtx = measureCanvas.getContext('2d');\n      measureCtx.fontKerning = '"+variant.kerning+"';");
-  html=replaceOnce(html,'.ws-page-sheet {','.ws-page-sheet { font-kerning:'+variant.kerning+';');
+  html=replaceOnce(html,'    .ws-page-sheet {\n','    .ws-page-sheet { font-kerning:'+variant.kerning+';\n');
+ }
+ if(variant.singleRaise){
+  html=replaceOnce(html,'      const PAGE_BODY_INK_INSET_PX = 6;','      const PAGE_BODY_INK_INSET_PX = 0;');
+  html=replaceOnce(html,'font-size: 0.74em; vertical-align: super;','font-size: 0.74em; vertical-align: baseline; position: relative; top: -0.5em;');
+  html=replaceOnce(html,'font-size:0.72em;line-height:0;vertical-align:super;font-weight:400;margin:0','font-size:0.72em;line-height:0;vertical-align:baseline;position:relative;top:-0.5em;font-weight:400;margin:0');
  }
  return html;
 }
@@ -66,7 +72,7 @@ try{for(const variant of variants){
     body:paragraphs.map(p=>({paragraph:p.getAttribute('data-para-idx'),lineHeight:getComputedStyle(p).lineHeight,fontSize:getComputedStyle(p).fontSize})),
     notes:Array.from(sheet.querySelectorAll('[data-fn-body]')).map(note=>({id:note.getAttribute('data-fn-body'),label:note.querySelector('sup')?.textContent,height:note.getBoundingClientRect().height}))};
  }));
- const result={variant,footer,chapters,geometry};results.push(result);
+ const result={variant,footer,chapters,geometry};results.push(result);await writeFile(join(output,'variants.json'),JSON.stringify(results,null,2));
  console.log('PAGINATION_VARIANT '+JSON.stringify({name:variant.name,footer,chapters:chapters.filter(c=>Number(c.label.match(/\d+/)[0])<=15),geometry:geometry.filter(p=>p.page>=7&&p.page<=10)}));
  await context.close();
 } } finally{await browser.close();}

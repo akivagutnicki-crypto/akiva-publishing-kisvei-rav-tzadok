@@ -1,4 +1,4 @@
-import collections,hashlib,json,math,re,subprocess,unicodedata
+import base64,collections,hashlib,json,math,re,subprocess,unicodedata
 from pathlib import Path
 from pypdf import PdfReader
 
@@ -38,3 +38,7 @@ report={'pages':len(reader.pages),'chapter_pages':chapter_pages,'page_profiles':
  'named_destinations_count':len(reader.named_destinations),'named_destination_examples':list(reader.named_destinations)[:8]}
 Path('layout-probe-output/libreoffice-layout.json').write_text(json.dumps(report,indent=2))
 print('LIBREOFFICE_LAYOUT '+json.dumps(report))
+for number in (7,8,9):
+ target=Path('layout-probe-output')/('libreoffice-page-'+str(number))
+ subprocess.check_call(['pdftoppm','-f',str(number),'-l',str(number),'-singlefile','-r','90','-png',str(pdf),str(target)])
+ print('LAYOUT_QA_IMAGE '+json.dumps({'page':number,'base64':base64.b64encode(target.with_suffix('.png').read_bytes()).decode()}))
