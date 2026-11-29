@@ -1,0 +1,101 @@
+name: Publish audio shiurim while preserving the existing reader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/library/**'
+      - 'incoming/zakutinsky-audio-20261129/**'
+      - 'scripts/audio-library-release.py'
+      - 'scripts/test-audio-library.cjs'
+      - '.github/workflows/audio-library-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[audio-library-release]'))) && 'pages' || format('audio-library-skipped-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[audio-library-release]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the exact audio revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/audio-library-release.py metadata
+      - name: Download the current complete publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audio-baseline
+          merge-multiple: true
+      - name: Restore all published content and add the two original recordings
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/audio-library-release.py restore "$RUNNER_TEMP/audio-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/audio-baseline"
+          python3 scripts/audio-library-release.py apply
+          python3 scripts/audio-library-release.py verify
+          node --check .audio-library-site/library/audio-library.js
+          node --check .audio-library-site/library/sw.js
+      - name: Install browser verification dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audio-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/audio-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check desktop and mobile playback and transcript reading
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-audio-library.cjs .audio-library-site
+      - name: Recheck the current publication before upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/audio-library-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the complete preserved site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .audio-library-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/audio-library-release.py guard
+      - name: Publish the Audio section
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live audio, transcripts and preserved content
+        run: python3 scripts/audio-library-release.py published
+      - name: Save publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-library-publication-evidence
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            audio-library-publication.json
+            audio-library-baseline.json
+            audio-library-verification.json
+            audio-library-live-verification.json
+            artifacts/audio-library/
