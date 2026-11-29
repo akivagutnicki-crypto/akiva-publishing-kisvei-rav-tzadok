@@ -22,10 +22,10 @@ const minimumNoteFunction=`
       }
 `;
 const variants=[
- {name:'split-single-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
- {name:'split-geometric',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true},
- {name:'split-sup58',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',sup58:true},
- {name:'split-compressed-spaces-diagnostic',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',compressed:true},
+ {name:'geometric-baseline',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true},
+ {name:'geometric-smart-justified',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true},
+ {name:'geometric-smart-justified-sup58',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true},
+ {name:'dynamic-geometric-smart-chains',custom:true,dynamic:true,chains:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true},
 ];
 function replaceOnce(html,from,to){if(html.split(from).length!==2)throw new Error('Ambiguous test patch '+from.slice(0,80));return html.replace(from,to);}
 function candidate(variant){
@@ -73,6 +73,15 @@ function candidate(variant){
   html=replaceOnce(html,'atoms.push({ kind: \'word\', text: part, isSpace: isSpace, width: w, run: run });',"atoms.push({ kind: 'word', text: part, isSpace: isSpace, width: isSpace && basePt===8.5 ? w*0.8 : w, run: run });");
   html=replaceOnce(html,'data-fn-paragraph="${group.paraIndex}" dir=', 'data-fn-paragraph="${group.paraIndex}" data-diagnostic="compressed-space" dir=');
   html=replaceOnce(html,'font-size:${basePt}pt;line-height:${first.heightPx}px','font-size:${basePt}pt;word-spacing:-0.425pt;line-height:${first.heightPx}px');
+ }
+ if(variant.smartJustify){
+  html=replaceOnce(html,"          if (!attachToPrev && !a.isSpace && curW + attachedWidth > availableWidth && curAtoms.some((atom) => !atom.isSpace)) {",`          const contentAtoms=curAtoms.slice();while(contentAtoms.length && contentAtoms[contentAtoms.length-1].isSpace)contentAtoms.pop();
+          const contentWidth=contentAtoms.reduce((s,x)=>s+x.width,0),spaces=curAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0),originalSpaces=contentAtoms.filter(x=>x.isSpace).reduce((s,x)=>s+x.width,0);
+          const overflow=curW+attachedWidth-availableWidth;
+          const expandedRatio=originalSpaces ? (availableWidth-contentWidth+originalSpaces)/originalSpaces : 1;
+          const shrunkRatio=spaces>overflow ? spaces/(spaces-overflow) : Infinity;
+          const canShrink=st.jc==='both' && !curAtoms.some(x=>x.kind==='tab') && curW<=availableWidth && overflow>0 && overflow<=spaces*0.25 && shrunkRatio < 1+(expandedRatio-1)/1.7;
+          if (!attachToPrev && !a.isSpace && curW + attachedWidth > availableWidth && !canShrink && curAtoms.some((atom) => !atom.isSpace)) {`);
  }
  return html;
 }
