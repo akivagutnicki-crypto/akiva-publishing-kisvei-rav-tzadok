@@ -294,6 +294,18 @@ async function browserApi(request,env,path) {
 }
 
 const rpcError = (id,code,message) => ({jsonrpc:'2.0',id:id ?? null,error:{code,message}});
+function toolAuthChallenge(request,id,name,error) {
+  const scopes = mutationNames.has(name) ? SCOPES : [SCOPES[0]];
+  const code = error.status === 403 ? 'insufficient_scope' : 'invalid_token';
+  const description = code === 'insufficient_scope'
+    ? 'Reconnect SeferStudio and approve the access required by this tool.'
+    : 'Connect SeferStudio to authorize access to your open document.';
+  const challenge = 'Bearer resource_metadata="'+new URL('/.well-known/oauth-protected-resource/studio-mcp',request.url).href+'", scope="'+scopes.join(' ')+'", error="'+code+'", error_description="'+description+'"';
+  const data = {error:error.code,message:error.message};
+  // ChatGPT opens its linking UI from a tool error's mcp/www_authenticate
+  // metadata. The handler exits here without returning or queueing document data.
+  return json({jsonrpc:'2.0',id,result:{content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,_meta:{'mcp/www_authenticate':[challenge]},isError:true}},200,{'www-authenticate':challenge});
+}
 async function mcp(request,env) {
   assert(request.method === 'POST','SeferStudio MCP uses JSON-RPC POST requests.',405);
   const msg = await readBody(request);
@@ -308,13 +320,13 @@ async function mcp(request,env) {
   if (msg.method === 'tools/list') return response({tools:STUDIO_TOOLS});
   if (['resources/list','resources/templates/list','prompts/list'].includes(msg.method)) return response(msg.method === 'resources/list'?{resources:[]}:msg.method === 'prompts/list'?{prompts:[]}:{resourceTemplates:[]});
   if (msg.method !== 'tools/call') return json(rpcError(msg.id,-32601,'Method not found.'));
-  const parsed = tokenParts(bearer(request));
-  const tokenHash = await digest(parsed.secret);
   const name = msg.params?.name;
-  let args;
-  try { args = validateStudioArguments(name,msg.params?.arguments); }
-  catch (error) { return json(rpcError(msg.id,-32602,error.message)); }
   try {
+    const parsed = tokenParts(bearer(request));
+    const tokenHash = await digest(parsed.secret);
+    let args;
+    try { args = validateStudioArguments(name,msg.params?.arguments); }
+    catch (error) { return json(rpcError(msg.id,-32602,error.message)); }
     const data = await internal(env,'session',parsed.id,name === 'studio_get_job' ? 'session/job' : 'session/enqueue',{tokenHash,resource:resourceUrl(request),name,args});
     const image = data.name === 'studio_get_pdf_page' && data.status === 'completed' ? data.result?.image : null;
     if (image) {
@@ -323,7 +335,9 @@ async function mcp(request,env) {
     }
     return response({content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,isError:false});
   } catch (error) {
-    if (!(error instanceof StudioError) || [401,403].includes(error.status)) throw error;
+    if (!(error instanceof StudioError)) throw error;
+    if (error.status === 401 || error.status === 403 && error.code === 'insufficient_scope') return toolAuthChallenge(request,msg.id,name,error);
+    if (error.status === 403) throw error;
     const data = {error:error.code,message:error.message};
     return response({content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data,isError:true});
   }
