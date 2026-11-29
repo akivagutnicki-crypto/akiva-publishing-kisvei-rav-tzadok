@@ -23,10 +23,7 @@ const minimumNoteFunction=`
 `;
 const variants=[
  {name:'split-single-none',custom:true,split:true,protect:true,singleRaise:true,kerning:'none'},
- {name:'dynamic-note-flow',custom:true,dynamic:true,singleRaise:true,kerning:'none'},
- {name:'dynamic-note-flow-keep-chains',custom:true,dynamic:true,chains:true,singleRaise:true,kerning:'none'},
- {name:'dynamic-note-flow-tabs',custom:true,dynamic:true,tabs:true,singleRaise:true,kerning:'none'},
- {name:'dynamic-note-flow-tabs-chains',custom:true,dynamic:true,tabs:true,chains:true,singleRaise:true,kerning:'none'},
+ {name:'split-single-none-word-sup',custom:true,split:true,protect:true,singleRaise:true,kerning:'none',wordSup:true},
 ];
 function replaceOnce(html,from,to){if(html.split(from).length!==2)throw new Error('Ambiguous test patch '+from.slice(0,80));return html.replace(from,to);}
 function candidate(variant){
@@ -61,6 +58,9 @@ function candidate(variant){
  }
  html=replaceOnce(html,'        docState.pages = pages;',`        globalThis.__layoutStats = {pageCount:pages.length, pages:pages.map(p=>({page:p.pageIndex+1,body:p.usedBodyH,notes:p.usedFnH,available:p.availHeightPx,gap:p.availHeightPx-p.usedBodyH-p.usedFnH,paragraphs:p.slices.map(s=>s.paraIdx),start:p.slices.map(s=>s.atoms.filter(a=>a.text).map(a=>a.text).join('')).join(' ').slice(0,140),end:p.slices.map(s=>s.atoms.filter(a=>a.text).map(a=>a.text).join('')).join(' ').slice(-140),noteIds:p.footnotes.map(n=>n.fnId),continuations:p.footnotes.filter(n=>n.isContinuation).length}))};
         docState.pages = pages;`);
+ if(variant.wordSup)html=html.replaceAll('* 0.72','* 0.65').replaceAll('font-size:0.72em','font-size:0.65em');
+ html=replaceOnce(html,'        docState.pages = pages;',`        globalThis.__noteMeasure = Array.from(footnoteLayouts.entries()).map(([id,n])=>({id,lines:n.lines.length,height:n.heightPx,textLines:['1','4','8','15','21','22','23','24'].includes(id.split(':')[0])?n.lines.map(l=>l.atoms.map(a=>a.text || '').join('')):undefined}));
+        docState.pages = pages;`);
  return html;
 }
 const browser=await chromium.launch({headless:true});const results=[];
@@ -87,10 +87,15 @@ try{for(const variant of variants){
  const stats=await page.evaluate(()=>globalThis.__layoutStats);
  const result={variant,footer,chapters,geometry,stats};results.push(result);await writeFile(join(output,'variants.json'),JSON.stringify(results,null,2));
  console.log('PAGINATION_VARIANT '+JSON.stringify({name:variant.name,footer,chapters,geometry:geometry.filter(p=>p.page>=7&&p.page<=10),stats:{firstPages:stats.pages.filter(p=>p.page>=7&&p.page<=12),totalGap:stats.pages.slice(6).reduce((s,p)=>s+p.gap,0),continuations:stats.pages.reduce((s,p)=>s+p.continuations,0),largestGaps:stats.pages.slice(6).sort((a,b)=>b.gap-a.gap).slice(0,8)}}));
- if(variant.name==='dynamic-note-flow-tabs-chains')for(const p of [7,8,9]){
+ console.log('NOTE_MEASURE '+JSON.stringify({name:variant.name,totalLines:(await page.evaluate(()=>globalThis.__noteMeasure)).reduce((s,n)=>s+n.lines,0),examples:(await page.evaluate(()=>globalThis.__noteMeasure)).filter(n=>n.textLines)}));
+ for(const p of [7,8,9,10]){
   await page.locator('#status-page-indicator').click();await page.locator('#goto-p-inp').fill(String(p));await page.getByRole('button',{name:'Jump',exact:true}).click();
   const sheet=page.locator('.ws-page-sheet[data-page-sheet="'+(p-1)+'"]');await sheet.waitFor({state:'visible',timeout:15000});
-  const png=await sheet.screenshot({type:'png',scale:'css'});console.log('APP_LAYOUT_QA_IMAGE '+JSON.stringify({page:p,base64:png.toString('base64')}));
+  const actual=await sheet.locator('[data-fn-body]').evaluateAll(notes=>notes.filter(n=>['4','8','15','21','22','23','24'].includes(n.getAttribute('data-fn-body'))).map(n=>{
+    const lines=new Map();const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);
+    for(let node;node=walker.nextNode();) {if(node.parentElement.closest('sup'))continue;for(const m of node.textContent.matchAll(/\S+/gu)) {const range=document.createRange();range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);for(const r of range.getClientRects()){if(r.height<10)continue;const y=Math.round(r.top*2)/2;const row=lines.get(y)||[];row.push({x:r.left,text:m[0]});lines.set(y,row);}}}
+    return {id:n.getAttribute('data-fn-body'),allocatedHeight:n.getBoundingClientRect().height,lines:Array.from(lines).sort((a,b)=>a[0]-b[0]).map(([y,row])=>row.sort((a,b)=>a.x-b.x).map(w=>w.text).join(' '))};
+  }));console.log('ACTUAL_NOTE_LINES '+JSON.stringify({name:variant.name,page:p,notes:actual}));
  }
  await context.close();
 } } finally{await browser.close();}

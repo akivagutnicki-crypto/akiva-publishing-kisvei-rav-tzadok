@@ -38,7 +38,10 @@ report={'pages':len(reader.pages),'chapter_pages':chapter_pages,'page_profiles':
  'named_destinations_count':len(reader.named_destinations),'named_destination_examples':list(reader.named_destinations)[:8]}
 Path('layout-probe-output/libreoffice-layout.json').write_text(json.dumps(report,indent=2))
 print('LIBREOFFICE_LAYOUT '+json.dumps(report))
-for number in (7,8,9):
- target=Path('layout-probe-output')/('libreoffice-page-'+str(number))
- subprocess.check_call(['pdftoppm','-f',str(number),'-l',str(number),'-singlefile','-r','90','-png',str(pdf),str(target)])
- print('LAYOUT_QA_IMAGE '+json.dumps({'page':number,'base64':base64.b64encode(target.with_suffix('.png').read_bytes()).decode()}))
+for index in (6,7,8,9):
+ fragments=[]
+ def visit_debug(t,cm,tm,font,size):
+  if not t.strip():return
+  fragments.append({'text':t,'size':size,'x':tm[4]*cm[0]+tm[5]*cm[2]+cm[4],'y':tm[4]*cm[1]+tm[5]*cm[3]+cm[5],'sx':tm[0],'sy':tm[3]})
+ reader.pages[index].extract_text(visitor_text=visit_debug)
+ print('REFERENCE_LINE_DEBUG '+json.dumps({'page':index+1,'fragments':fragments}))
