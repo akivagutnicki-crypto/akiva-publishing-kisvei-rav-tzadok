@@ -4160,8 +4160,9 @@
 
           bodyEl.querySelector('#btn-download-pdf').addEventListener('click', async () => {
             const [start, end] = getRange();
+            const allPages = bodyEl.querySelector('input[name="pdf-range"]:checked').value === 'all';
             closeModal();
-            await executeDirectPdfDownload(start, end);
+            await executeDirectPdfDownload(start, end, allPages);
           });
 
           bodyEl.querySelector('#btn-export-print-html').addEventListener('click', async () => {
@@ -4172,7 +4173,7 @@
         });
       }
 
-      async function executeDirectPdfDownload(start, end) {
+      async function executeDirectPdfDownload(start, end, allPages = false) {
         if (wordPrintExportBusy) return;
         if (!window.SeferPdfDownload) { showToast('PDF download is still loading. Try again shortly.', 'error'); return; }
         if (document.activeElement?.isContentEditable) document.activeElement.blur();
@@ -4180,10 +4181,20 @@
         try {
           setLoading(true, 'Preparing PDF Download…', 'Including the manuscript fonts and page-bottom footnotes', 15);
           await nextFrame();
-          const pages = docState.pages.slice(start - 1, end);
+          const fontRequests = collectPrintFontRequests(docState.pages);
+          const fonts = await window.SeferPdfDownload.printFonts(fontRequests, await buildEmbeddedDocxPrintCss());
+          let fontStyle = document.getElementById('studio-direct-pdf-fonts');
+          if (!fontStyle) { fontStyle = document.createElement('style'); fontStyle.id = 'studio-direct-pdf-fonts'; document.head.appendChild(fontStyle); }
+          fontStyle.textContent = fonts;
+          if (document.fonts) { await Promise.all(fontRequests.map(font => document.fonts.load(font, 'Aaאבגָ'))); await document.fonts.ready; }
+          // Paginate with the same embedded print fonts used by the PDF service.
+          // Otherwise platform font substitution can clip the last body lines.
+          widthCache.clear();
+          rebuildDocumentLayout();
+          await nextFrame();
+          const pages = docState.pages.slice(start - 1, allPages ? docState.pages.length : end);
           if (!pages.length) throw new Error('There are no pages in this export range.');
-          const fonts = await window.SeferPdfDownload.printFonts(collectPrintFontRequests(pages), await buildEmbeddedDocxPrintCss());
-          const styles = Array.from(document.querySelectorAll('style')).map(style => {
+          const styles = Array.from(document.querySelectorAll('style')).filter(style => style.id !== 'studio-direct-pdf-fonts').map(style => {
             try { return style.sheet ? Array.from(style.sheet.cssRules).map(rule => rule.cssText).join('\n') : style.textContent; }
             catch (_) { return style.textContent; }
           }).join('\n');
