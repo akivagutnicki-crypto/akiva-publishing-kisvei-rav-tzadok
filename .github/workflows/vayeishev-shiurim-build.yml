@@ -31,15 +31,13 @@ jobs:
           node-version: '24'
       - name: Install isolated browser and PDF inspection tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/shiur-browser" --no-save --package-lock=false playwright@1.62.1
-          "$RUNNER_TEMP/shiur-browser/node_modules/.bin/playwright" install --with-deps chromium
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils python3-pypdf python3-pil
       - name: Restore the completed Sefer Pro conversion for inspection
         uses: actions/download-artifact@v4
         with:
           name: vayeishev-chanukah-transcripts
-          run-id: 46272170269
+          run-id: 46273551867
           github-token: ${{ github.token }}
       - name: Inspect the PDF text and render every page
         run: python3 scripts/audit-vayeishev-shiurim.py
@@ -48,7 +46,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dist/library/audio/transcripts/vayeishev-chanukah review/vayeishev-shiurim
+          git add -f dist/library/audio/transcripts/vayeishev-chanukah review/vayeishev-shiurim
           git commit -m 'Prepare source-verified shiur PDFs for review [skip ci]'
           git pull --rebase origin shiurim-vayeishev-chanukah-20261129
           git push origin HEAD:shiurim-vayeishev-chanukah-20261129
