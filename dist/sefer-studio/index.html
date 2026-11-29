@@ -9557,7 +9557,7 @@
       state.session = { ...state.session, ...data.session };
       const expiry = expiryTime(state.session.expiresAt);
       if (Math.abs(expiry - state.savedExpiry) > 3600000) { state.savedExpiry = expiry; store.save({ sessionId: state.session.sessionId || state.session.id, ownerToken: state.ownerToken, expiresAt: state.session.expiresAt, allowEditing: state.session.allowEditing === true }); }
-      state.status = data.session.authorized === true ? 'Connected to Claude / ChatGPT' : 'Waiting for Claude / ChatGPT to connect';
+      state.status = data.session.authorized === true ? 'Connection saved' : 'Waiting for approval in ChatGPT or Claude';
       const command = data.command;
       if (command) {
         if (typeof command.jobId !== 'string' || !command.jobId || !Object.prototype.hasOwnProperty.call(labels, command.name)) throw new Error('The service returned an invalid command.');
@@ -9630,11 +9630,11 @@
     try {
       const data = await requestStudio('/studio-api/session/create', { allowEditing: state.allowEditing });
       if (typeof data.sessionId !== 'string' || !data.sessionId || typeof data.ownerToken !== 'string' || data.ownerToken.length < 24 || typeof data.pairingCode !== 'string' || !data.pairingCode || !(expiryTime(data.expiresAt) > Date.now())) throw new Error('The service returned an invalid connection.');
-      state.session = { sessionId: data.sessionId, expiresAt: data.expiresAt, connected: false, allowEditing: state.allowEditing };
+      state.session = { sessionId: data.sessionId, expiresAt: data.expiresAt, connected: false, pairingAvailable: true, allowEditing: state.allowEditing };
       state.ownerToken = data.ownerToken;
       state.pairingCode = data.pairingCode;
       state.pairingExpiresAt = data.pairingExpiresAt;
-      state.status = 'Waiting for Claude / ChatGPT to connect';
+      state.status = 'Waiting for approval in ChatGPT or Claude';
       state.pending = false;
       state.savedExpiry = expiryTime(data.expiresAt);
       store.save({ sessionId: data.sessionId, ownerToken: data.ownerToken, expiresAt: data.expiresAt, allowEditing: state.allowEditing });
@@ -9660,28 +9660,32 @@
       if (generation !== state.generation) return;
       if (typeof data.pairingCode !== 'string' || !data.pairingCode) throw new Error('A new pairing code was not returned.');
       state.pairingCode = data.pairingCode; state.pairingExpiresAt = data.pairingExpiresAt;
+      state.session = { ...state.session, pairingAvailable: true };
     } catch (error) { if (generation === state.generation) state.status = publicError(error); }
     finally { if (generation === state.generation) { state.pending = false; renderConnection(); } }
   }
   function renderConnection() {
     const host = document.getElementById('studio-bridge-panel');
     const toolbar = document.getElementById('btn-open-studio-bridge');
-    if (toolbar) toolbar.dataset.connected = state.session ? 'true' : 'false';
+    const active = !!state.session;
+    const authorized = active && state.session.authorized === true;
+    const needsPairing = active && (!authorized || state.session.pairingAvailable === true);
+    const codeCurrent = needsPairing && state.session.pairingAvailable !== false && !!state.pairingCode && expiryTime(state.pairingExpiresAt) > Date.now();
+    if (toolbar) toolbar.dataset.connected = authorized ? 'true' : 'false';
     if (!host) return;
-    const signature = JSON.stringify({ authorized: !!(state.session && state.session.authorized), session: state.session && (state.session.sessionId || state.session.id), status: state.status, allowEditing: state.allowEditing, pending: state.pending, pairingCode: state.pairingCode, activity: state.activity, webAvailable: state.webAvailable, showPairing: state.showPairing });
+    const signature = JSON.stringify({ authorized, needsPairing, codeCurrent, session: state.session && (state.session.sessionId || state.session.id), status: state.status, allowEditing: state.allowEditing, pending: state.pending, pairingCode: state.pairingCode, activity: state.activity, webAvailable: state.webAvailable, showPairing: state.showPairing });
     if (renderedPanels.get(host) === signature) return;
     renderedPanels.set(host, signature);
     const focused = host.contains(document.activeElement) ? document.activeElement.id : '';
     const selection = focused && document.activeElement.selectionStart !== undefined ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-    const active = !!state.session;
     host.innerHTML = `<div class="space-y-4 text-sm">
-      <div class="rounded-lg border ${active ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div id="studio-bridge-status" role="status" class="font-semibold">${escape(state.status)}</div><p class="text-xs text-slate-600 mt-1">${active ? (state.allowEditing ? 'Reading and targeted text edits are enabled on this computer.' : 'Read-only connection. Manuscript edits are disabled.') : 'Let Claude (or ChatGPT) work with the manuscript open in Sefer Pro on this computer.'}</p></div>
+      <div class="rounded-lg border ${authorized ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'} p-3"><div id="studio-bridge-status" role="status" class="font-semibold">${escape(state.status)}</div><p class="text-xs text-slate-600 mt-1">${authorized ? 'Your approval is saved. The approved AI app can work with this open document.' : 'Approve once to connect ChatGPT or Claude to the document open on this computer.'}</p></div>
       <p class="text-slate-600 leading-relaxed">Claude or ChatGPT can inspect paragraphs and footnotes, search and navigate your manuscript, review PDF page images and OCR text, and prepare an export. Optional edits replace specific text while retaining formatting. This connection sends requested manuscript text and PDF page images to the connected AI app through your connection service; it does not publish your manuscript.</p>
-      <label class="flex items-start gap-2 p-3 border border-slate-200 rounded"><input id="studio-bridge-allow-edits" type="checkbox" ${state.allowEditing ? 'checked' : ''} ${active || state.pending ? 'disabled' : ''} class="mt-0.5"><span><strong>Allow targeted text edits</strong><span class="block text-xs text-slate-600 mt-1">Changes require a matching document revision and exact original text. Use Undo last manuscript edit if needed. Disconnect before changing this permission.</span></span></label>
-      ${active && !(state.session && state.session.authorized === true) ? `<div class="space-y-2"><label class="block font-medium" for="studio-bridge-pairing-code">One-time pairing code</label><div class="flex gap-2"><input id="studio-bridge-pairing-code" type="${state.showPairing ? 'text' : 'password'}" autocomplete="off" spellcheck="false" readonly value="${escape(state.pairingCode)}" class="min-w-0 flex-1 border rounded px-2 py-1.5 font-mono"><button id="studio-bridge-show-code" type="button" class="px-3 py-1.5 rounded border">${state.showPairing ? 'Hide code' : 'Show code'}</button></div><p class="text-xs text-slate-600">Enter this code on the Sefer Pro connection page that Claude (or ChatGPT) opens. It can be used once and expires after ten minutes. Keep it private.</p><button id="studio-bridge-renew" type="button" ${state.pending ? 'disabled' : ''} class="text-xs underline">Create a new pairing code</button></div>` : ''}
-      <div class="space-y-1"><label for="studio-bridge-mcp-url" class="block font-medium">MCP server URL</label><input id="studio-bridge-mcp-url" type="url" readonly value="${STUDIO_MCP_URL}" class="w-full border rounded px-2 py-1.5 text-xs font-mono"><p class="text-xs text-slate-600"><strong>Claude:</strong> Settings → Connectors → Add custom connector, paste this URL, then Connect. <strong>ChatGPT:</strong> add it as a connector with OAuth. You only need to do this once per computer.</p></div>
-      <p class="text-xs text-slate-500">Once paired, Sefer Pro reconnects by itself whenever it is open on this computer, even after a reload or restart, until you click Disconnect or 30 days pass without opening Sefer Pro. If several Sefer Pro windows are open, one of them serves Claude. ${state.webAvailable ? 'Browser-native tools are also active for this tab.' : ''}</p>
-      <div class="flex flex-wrap gap-2">${active ? '<button id="studio-bridge-disconnect" type="button" class="rounded bg-slate-900 text-white px-4 py-2 font-semibold">Disconnect</button><button id="studio-bridge-undo" type="button" class="rounded border px-3 py-2">Undo last manuscript edit</button><button id="studio-bridge-undo-ocr" type="button" class="rounded border px-3 py-2">Undo OCR text edit</button>' : `<button id="studio-bridge-create" type="button" ${state.pending ? 'disabled' : ''} class="rounded bg-emerald-700 text-white px-4 py-2 font-semibold disabled:opacity-50">${state.pending ? 'Connecting…' : 'Connect this tab'}</button>`}</div>
+      <label class="flex items-start gap-2 p-3 border border-slate-200 rounded"><input id="studio-bridge-allow-edits" type="checkbox" ${state.allowEditing ? 'checked' : ''} ${active || state.pending ? 'disabled' : ''} class="mt-0.5"><span><strong>Allow targeted text edits</strong><span class="block text-xs text-slate-600 mt-1">Allow changes when you ask for them, with an Undo option. Choose before connecting; use Disconnect to change this permission.</span></span></label>
+      ${needsPairing ? `<div class="space-y-3 border rounded-lg p-3"><strong>Finish one-time setup</strong><ol class="list-decimal pl-5 space-y-1"><li>Start the SeferStudio connection in ChatGPT or Claude.</li><li>Copy the setup code below into the connection window.</li><li>Review the access and choose <strong>Connect Sefer Pro</strong>.</li></ol><label class="block font-medium" for="studio-bridge-pairing-code">Your setup code</label><div class="flex flex-wrap gap-2"><input id="studio-bridge-pairing-code" type="${state.showPairing ? 'text' : 'password'}" autocomplete="off" spellcheck="false" readonly value="${codeCurrent ? escape(state.pairingCode) : ''}" placeholder="Create a setup code to continue" class="min-w-0 flex-1 border rounded px-2 py-1.5 font-mono"><button id="studio-bridge-copy-code" type="button" ${state.pending || !codeCurrent ? 'disabled' : ''} class="px-3 py-1.5 rounded bg-emerald-700 text-white font-semibold disabled:opacity-50">Copy setup code</button><button id="studio-bridge-show-code" type="button" class="px-3 py-1.5 rounded border">${state.showPairing ? 'Hide code' : 'Show code'}</button></div><p class="text-xs text-slate-600">Used once for each AI app. The code expires after ten minutes; your approved connection is remembered.</p><button id="studio-bridge-renew" type="button" ${state.pending ? 'disabled' : ''} class="text-xs underline">${codeCurrent ? 'Create a replacement code' : 'Create setup code'}</button></div>` : ''}
+      <p class="text-xs text-slate-500">Sefer Pro reconnects automatically whenever you open it on this computer. Approve again after Disconnect or 30 days without opening Sefer Pro. Connecting another AI app or changing its access needs its own approval.</p>
+      <div class="flex flex-wrap gap-2">${active ? '<button id="studio-bridge-connect-another" type="button" class="rounded bg-emerald-700 text-white px-4 py-2 font-semibold">Connect another app</button><button id="studio-bridge-disconnect" type="button" class="rounded border px-4 py-2">Disconnect</button><button id="studio-bridge-undo" type="button" class="rounded border px-3 py-2">Undo last manuscript edit</button><button id="studio-bridge-undo-ocr" type="button" class="rounded border px-3 py-2">Undo OCR text edit</button>' : `<button id="studio-bridge-create" type="button" ${state.pending ? 'disabled' : ''} class="rounded bg-emerald-700 text-white px-4 py-2 font-semibold disabled:opacity-50">${state.pending ? 'Connecting…' : 'Start one-time setup'}</button>`}</div>
+      <details class="border-t pt-3"><summary class="cursor-pointer font-medium">Manual connection details</summary><div class="space-y-1 mt-2"><label for="studio-bridge-mcp-url" class="block font-medium">MCP server URL</label><input id="studio-bridge-mcp-url" type="url" readonly value="${STUDIO_MCP_URL}" class="w-full border rounded px-2 py-1.5 text-xs font-mono"><p class="text-xs text-slate-600"><strong>ChatGPT:</strong> use the SeferStudio plugin and choose Connect when prompted. <strong>Claude:</strong> Settings → Connectors → Add custom connector, paste this URL, then Connect.</p></div></details>
       ${state.activity.length ? `<div class="border-t pt-3"><div class="font-medium mb-2">Recent activity</div><ul class="space-y-1 text-xs text-slate-600">${state.activity.map(item => `<li>${escape(item.time)} · ${escape(item.name)} · ${escape(item.status)}</li>`).join('')}</ul></div>` : ''}
     </div>`;
     const replacementFocus = focused && document.getElementById(focused);
@@ -9690,7 +9694,14 @@
     if (!active) host.querySelector('#studio-bridge-create').addEventListener('click', createConnection);
     else {
       host.querySelector('#studio-bridge-disconnect').addEventListener('click', disconnectConnection);
+      host.querySelector('#studio-bridge-connect-another').addEventListener('click', renewPairing);
       host.querySelector('#studio-bridge-renew')?.addEventListener('click', renewPairing);
+      host.querySelector('#studio-bridge-copy-code')?.addEventListener('click', async event => {
+        const input = host.querySelector('#studio-bridge-pairing-code');
+        if (!state.pairingCode || expiryTime(state.pairingExpiresAt) <= Date.now()) return;
+        try { await navigator.clipboard.writeText(state.pairingCode); event.target.textContent = 'Copied'; }
+        catch (_error) { state.showPairing = true; input.type = 'text'; input.focus(); input.select(); if (window.SuiteUI) window.SuiteUI.toast('Select the setup code and copy it into the connection window.', 'info'); }
+      });
       host.querySelector('#studio-bridge-show-code')?.addEventListener('click', event => {
         const input = host.querySelector('#studio-bridge-pairing-code');
         state.showPairing = !state.showPairing;
@@ -9715,7 +9726,7 @@
       });
     }
   }
-  function openConnection() { window.SuiteUI.openModal('Connect Claude / ChatGPT', '<div id="studio-bridge-panel"></div>', renderConnection); }
+  function openConnection() { window.SuiteUI.openModal('Connect Sefer Pro', '<div id="studio-bridge-panel"></div>', renderConnection); }
   window.addEventListener('DOMContentLoaded', () => { document.getElementById('btn-open-studio-bridge').addEventListener('click', openConnection); resumeConnection(); });
   // Closing or reloading keeps the pairing; another open Sefer Pro window takes over serving it.
   window.addEventListener('storage', event => {
@@ -9724,7 +9735,7 @@
   });
 })();
 // END STUDIO AUTHENTICATED CONNECTION
-  </script>
+</script>
 
   <script>
 // Original Extensions Marketplace, "Make It Nicer" Beautifier & Claude / ChatGPT / Gemini Cross-Platform Bridge

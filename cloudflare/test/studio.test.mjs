@@ -97,6 +97,20 @@ async function browser(env,session,method,body={}) {
 }
 const edit = () => ({documentId:'document-test',expectedRevision:'revision-1',paragraphIndex:0,runIndex:0,expectedText:'old',replacementText:'new',requestId:crypto.randomUUID()});
 const output = response => response.data.result.structuredContent;
+function assertAuthChallenge(response,scope='studio:read',code='invalid_token') {
+  assert.equal(response.status,200,'OAuth linking must arrive as an MCP tool result');
+  assert.equal(response.data.jsonrpc,'2.0');assert.equal(response.data.id,1);
+  assert.equal(response.data.result.isError,true);
+  assert.ok(response.data.result.content[0].text.startsWith('Connect Sefer Pro'));
+  assert.equal(output(response).error,code);assert.equal(output(response).jobId,undefined);
+  const challenges=response.data.result._meta?.['mcp/www_authenticate'];
+  assert.equal(challenges?.length,1);
+  assert.equal(challenges[0],response.headers.get('www-authenticate'));
+  assert.ok(challenges[0].includes('resource_metadata="'+ORIGIN+'/.well-known/oauth-protected-resource/studio-mcp"'));
+  assert.ok(challenges[0].includes('scope="'+scope+'"'));
+  assert.ok(challenges[0].includes('error="'+code+'"'));
+  assert.match(challenges[0],/error_description="[^"]+"/);
+}
 
 await test('SeferStudio private MCP security and mailbox contract',async t=>{
   await t.test('publishes 15 typed tools and OAuth metadata without document data',async()=>{
@@ -111,9 +125,28 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
     assert.deepEqual(auth.data.code_challenge_methods_supported,['S256']);assert.equal(auth.data.authorization_response_iss_parameter_supported,true);
     const health=await request(env,'/studio-api/health',{method:'GET'});assert.equal(health.status,200);assert.equal(health.data.ok,true);
   });
-  await t.test('requires OAuth on tools/call and challenges with exact resource metadata',async()=>{
+  await t.test('missing OAuth returns the tool challenge that opens ChatGPT linking',async()=>{
     const env=environment();const r=await rpc(env,null,'studio_get_state');
-    assert.equal(r.status,401);assert.ok(r.headers.get('www-authenticate').includes('/.well-known/oauth-protected-resource/studio-mcp'));
+    assertAuthChallenge(r);assert.equal(env.objects.size,0,'Unauthenticated calls must not access a session');
+  });
+  await t.test('unauthenticated mutation challenge requests edit scope without creating work',async()=>{
+    const env=environment();assertAuthChallenge(await rpc(env,null,'studio_replace_text',edit()),'studio:read studio:write');
+    assert.equal(env.objects.size,0);
+  });
+  await t.test('malformed and expired access tokens return a challenge without leaking credentials',async()=>{
+    const env=environment(),f=await flow(env),invalid='not-a-valid-access-token';
+    const malformed=await rpc(env,{access_token:invalid},'studio_get_state');assertAuthChallenge(malformed);
+    assert.ok(!malformed.text.includes(invalid));
+    clock+=TEST_LIMITS.ACCESS_MS+1;
+    const expired=await rpc(env,f.tokens,'studio_get_state');assertAuthChallenge(expired);
+    assert.ok(!expired.text.includes(f.tokens.access_token));
+    assert.equal(Object.keys(env.objects.get('session:'+f.session.sessionId).instance.data.jobs).length,0);
+  });
+  await t.test('ordinary tool errors and valid requests do not trigger OAuth linking',async()=>{
+    const env=environment(),f=await flow(env);
+    const valid=await rpc(env,f.tokens,'studio_get_state');assert.equal(output(valid).status,'queued');assert.equal(valid.data.result._meta,undefined);
+    const missing=await rpc(env,f.tokens,'studio_get_job',{jobId:crypto.randomUUID()});assert.equal(output(missing).error,'job_not_found');assert.equal(missing.data.result._meta,undefined);
+    assert.equal(missing.headers.get('www-authenticate'),null);
   });
   await t.test('browser session requires allowed Origin and creation rate limiter',async()=>{
     const env=environment();
@@ -183,6 +216,26 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
     const env=environment(),f=await flow(env);const second=await begin(env,f.client);
     assert.equal((await approve(env,f.session,second)).status,400);
   });
+  await t.test('another app can be approved once without disconnecting an existing grant',async()=>{
+    const env=environment(),first=await flow(env);
+    const before=await browser(env,first.session,'poll');assert.equal(before.data.session.authorized,true);assert.equal(before.data.session.pairingAvailable,false);
+    const pairing=await browser(env,first.session,'pairing');assert.equal(pairing.status,200);
+    const waiting=await browser(env,first.session,'poll');assert.equal(waiting.data.session.authorized,true);assert.equal(waiting.data.session.pairingAvailable,true);
+    const client=await register(env),start=await begin(env,client);
+    const consent=await approve(env,{...first.session,pairingCode:pairing.data.pairingCode},start);assert.equal(consent.status,303);
+    const code=new URL(consent.headers.get('location')).searchParams.get('code');
+    const second=await exchange(env,client,start,code);assert.equal(second.status,200);
+    const connected=await browser(env,first.session,'poll');assert.equal(connected.data.session.grantCount,2);assert.equal(connected.data.session.pairingAvailable,false);
+    assert.equal(output(await rpc(env,first.tokens,'studio_get_state')).status,'queued');
+    assert.equal(output(await rpc(env,second.data,'studio_get_state')).status,'queued');
+    assert.equal((await approve(env,{...first.session,pairingCode:pairing.data.pairingCode},await begin(env,client))).status,400);
+  });
+  await t.test('the setup code availability expires without discarding the workspace',async()=>{
+    const env=environment(),session=await createSession(env);
+    assert.equal((await browser(env,session,'poll')).data.session.pairingAvailable,true);
+    clock+=TEST_LIMITS.PAIR_MS+1;
+    const expired=await browser(env,session,'poll');assert.equal(expired.status,200);assert.equal(expired.data.session.pairingAvailable,false);assert.equal(expired.data.session.authorized,false);
+  });
   await t.test('read-only browser session downgrades a write request to read-only',async()=>{
     const env=environment(),session=await createSession(env),client=await register(env),start=await begin(env,client,'studio:read studio:write');
     const r=await approve(env,session,start);assert.equal(r.status,303);
@@ -217,13 +270,14 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
   await t.test('access tokens cannot cross sessions or access another grant job',async()=>{
     const env=environment(),a=await flow(env),b=await flow(env);
     const forged={access_token:b.session.sessionId+'.'+a.tokens.access_token.split('.')[1]};
-    assert.equal((await rpc(env,forged,'studio_get_state')).status,401);
+    assertAuthChallenge(await rpc(env,forged,'studio_get_state'));
     const r=await rpc(env,a.tokens,'studio_get_state');const id=output(r).jobId;
     const missing=await rpc(env,b.tokens,'studio_get_job',{jobId:id});assert.equal(missing.data.result.isError,true);assert.equal(output(missing).error,'job_not_found');
   });
   await t.test('read-only token cannot mutate and cannot gain scope by refreshing',async()=>{
     const env=environment(),f=await flow(env);
-    assert.equal((await rpc(env,f.tokens,'studio_replace_text',edit())).status,403);
+    assertAuthChallenge(await rpc(env,f.tokens,'studio_replace_text',edit()),'studio:read studio:write','insufficient_scope');
+    assert.equal(Object.keys(env.objects.get('session:'+f.session.sessionId).instance.data.jobs).length,0);
     const refreshed=await request(env,'/studio-oauth/token',{raw:new URLSearchParams({grant_type:'refresh_token',refresh_token:f.tokens.refresh_token,client_id:f.client.client_id,resource:RESOURCE,scope:'studio:read studio:write'}).toString()});
     assert.equal(refreshed.status,400);assert.equal(refreshed.data.error,'invalid_scope');
   });
@@ -276,22 +330,22 @@ await test('SeferStudio private MCP security and mailbox contract',async t=>{
     const env=environment(),f=await flow(env,true);
     const params={grant_type:'refresh_token',refresh_token:f.tokens.refresh_token,client_id:f.client.client_id,resource:RESOURCE};
     const fresh=await request(env,'/studio-oauth/token',{raw:new URLSearchParams(params).toString()});assert.equal(fresh.status,200);
-    assert.equal((await rpc(env,f.tokens,'studio_get_state')).status,401);
+    assertAuthChallenge(await rpc(env,f.tokens,'studio_get_state'));
     assert.equal((await rpc(env,fresh.data,'studio_get_state')).status,200);
     const replay=await request(env,'/studio-oauth/token',{raw:new URLSearchParams(params).toString()});assert.equal(replay.status,400);
-    assert.equal((await rpc(env,fresh.data,'studio_get_state')).status,401);
+    assertAuthChallenge(await rpc(env,fresh.data,'studio_get_state'));
     assert.equal((await browser(env,f.session,'poll')).data.command,null);
   });
   await t.test('disconnect revokes tokens and removes every payload and stored credential',async()=>{
     const env=environment(),f=await flow(env,true);await rpc(env,f.tokens,'studio_replace_text',edit());
     const disconnected=await browser(env,f.session,'disconnect');assert.equal(disconnected.status,200);
     const object=env.objects.get('session:'+f.session.sessionId);assert.equal(object.storage.values.size,0);assert.equal(object.instance.data,null);
-    assert.equal((await rpc(env,f.tokens,'studio_get_state')).status,401);assert.equal((await browser(env,f.session,'poll')).status,401);
+    assertAuthChallenge(await rpc(env,f.tokens,'studio_get_state'));assert.equal((await browser(env,f.session,'poll')).status,401);
   });
   await t.test('session expiry alarm purges private content even without a new request',async()=>{
     const env=environment(),f=await flow(env);const q=await rpc(env,f.tokens,'studio_get_state');await browser(env,f.session,'poll');await browser(env,f.session,'result',{jobId:output(q).jobId,result:{privateText:'synthetic manuscript'}});
     clock+=TEST_LIMITS.SESSION_MS+1;const object=env.objects.get('session:'+f.session.sessionId);await object.instance.alarm();assert.equal(object.storage.values.size,0);assert.equal(object.storage.alarm,null);
-    assert.equal((await rpc(env,f.tokens,'studio_get_state')).status,401);
+    assertAuthChallenge(await rpc(env,f.tokens,'studio_get_state'));
   });
   await t.test('large multilingual receipts are chunked and survive Durable Object restart',async()=>{
     const env=environment(),f=await flow(env);const q=await rpc(env,f.tokens,'studio_get_ocr_text'),jobId=output(q).jobId;await browser(env,f.session,'poll');
