@@ -1,5 +1,5 @@
 // Review candidate only; this module is used by the isolated full-book test.
-export function applyReconciliation(original, options={}) {
+export function applyReconciliation(original, options={widows:true,headingChains:true,suppressTopBefore:true,supBaseline:true,noteCohorts:true,packPending:true,noteWidows:true}) {
 const minimumNoteFunction=`
       function minimumFootnoteStartHeight(note) {
         let end=0, height=0;
@@ -52,7 +52,7 @@ function candidate(variant){
 }
 
  const html=candidate({custom:true,split:true,protect:true,singleRaise:true,kerning:'none',geometric:true,smartJustify:true,sup58:true});
- return patchPageBreakRules(patchFixedPagePositions(patchMeasuredRendering(html)),options);
+ return patchDocumentTypography(patchPageBreakRules(patchFixedPagePositions(patchMeasuredRendering(html)),options));
 }
 function measuredLinesHtml(lines,basePt,st,contentWidth,lead='') {
  const pad=((st.indentLeftPt||0)+(st.indentRightPt||0))*DPI/72;
@@ -206,5 +206,27 @@ function patchFootnoteWidows(html) {
           }`,`          end=fitFootnoteFragmentEnd(note,start,end,curPage.availHeightPx-separatorHeightPx);
           if (end === start) return false;
           height=note.lines.slice(start,end).reduce((sum,line)=>sum+line.beforePx+line.heightPx+line.afterPx,0);`);
+ return html;
+}
+function runKerning(run,style,pt) {
+ const threshold=run?.kerningPt??style?.kerningPt;
+ return Number.isFinite(threshold)&&pt>=threshold?'normal':'none';
+}
+function patchDocumentTypography(html) {
+ const replace=(from,to)=>{if(html.split(from).length!==2)throw Error('Ambiguous typography correction '+from.slice(0,65));html=html.replace(from,to);};
+ replace("else if (name === 'spacing' && Number.isFinite(+val)) fmt.letterSpacingPt = +val / 20;","else if (name === 'spacing' && Number.isFinite(+val)) fmt.letterSpacingPt = +val / 20;\n          else if (name === 'kern' && Number.isFinite(+val)) fmt.kerningPt = +val / 2;");
+ replace('                  i: fmt.italic\n                });','                  i: fmt.italic,\n                  kerningPt: fmt.kerningPt\n                });');
+ replace('if (fmt.letterSpacingPt !== undefined) runObj.letterSpacingPt = fmt.letterSpacingPt;','if (fmt.letterSpacingPt !== undefined) runObj.letterSpacingPt = fmt.letterSpacingPt;\n                if (fmt.kerningPt !== undefined) runObj.kerningPt = fmt.kerningPt;');
+ replace('      function measureWordPx(word, pt, bold, italic, fontFamily) {',runKerning.toString()+'\n      function measureWordPx(word, pt, bold, italic, fontFamily, kerning="none") {');
+ replace("const key = font + ':' + word;","const key = font + ':' + kerning + ':' + word;");
+ replace('const w = measureCtx.measureText(word).width;','if (measureCtx.fontKerning!==kerning) measureCtx.fontKerning=kerning;\n        const w = measureCtx.measureText(word).width;');
+ replace('resolveFontFamily(run.fontFamily || st.fontFamily));\n            atoms.push({ kind: \'fnRef\'', 'resolveFontFamily(run.fontFamily || st.fontFamily),runKerning(run,st,run.pt||basePt));\n            atoms.push({ kind: \'fnRef\'');
+ replace('run.b ?? st.bold, run.i ?? st.italic, family);','run.b ?? st.bold, run.i ?? st.italic, family,runKerning(run,st,rPt));');
+ replace("const styles = [`font-size:${r.pt || basePt}pt`, 'line-height:0'];","const styles = [`font-size:${r.pt || basePt}pt`, 'line-height:0',`font-kerning:${runKerning(r,st,r.pt||basePt)}`];");
+ replace('font-family:${resolveFontFamily(refRun.fontFamily || st.fontFamily)};padding:0','font-family:${resolveFontFamily(refRun.fontFamily || st.fontFamily)};font-kerning:${runKerning(refRun,st,refRun.pt||basePt)};padding:0');
+ replace("if (changed('letterSpacingPt')) value(rPr, 'spacing', format.letterSpacingPt == null ? null : Math.round(format.letterSpacingPt * 20));","if (changed('letterSpacingPt')) value(rPr, 'spacing', format.letterSpacingPt == null ? null : Math.round(format.letterSpacingPt * 20));\n          if (changed('kerningPt')) value(rPr, 'kern', format.kerningPt == null ? null : Math.round(format.kerningPt * 2));");
+ replace("          docState.footnoteConfig.numberingMode = 'sequential';\n          const settingsEntry", "          docState.footnoteConfig.numberingMode = 'sequential';\n          docState.compatibilityMode = 14;\n          const settingsEntry");
+ replace("const mirror = settings.getElementsByTagNameNS('*', 'mirrorMargins')[0];","const mode=Array.from(settings.getElementsByTagNameNS('*','compatSetting')).find(el=>getAttr(el,'name')==='compatibilityMode');\n            if (mode && Number.isInteger(+getAttr(mode,'val'))) docState.compatibilityMode=+getAttr(mode,'val');\n            const mirror = settings.getElementsByTagNameNS('*', 'mirrorMargins')[0];");
+ replace("const canShrink=st.jc==='both'", "const canShrink=(docState.compatibilityMode??15)>=15 && st.jc==='both'");
  return html;
 }

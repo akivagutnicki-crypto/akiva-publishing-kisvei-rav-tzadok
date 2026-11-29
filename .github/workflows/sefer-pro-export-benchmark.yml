@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/sefer-pro-export-benchmark.yml
       - scripts/sefer-pro-export-benchmark.py
+      - scripts/sefer-pro-layout-integrity.mjs
+      - scripts/sefer-pro-layout-browser-checks.mjs
       - scripts/sefer-pro-reconciliation-candidate.mjs
       - scripts/sefer-pro-browser-benchmark.mjs
       - scripts/sefer-pro-pdf-audit.py
@@ -103,6 +105,8 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/sefer-pro-layout-integrity.mjs
+            /scripts/sefer-pro-layout-browser-checks.mjs
             /scripts/sefer-pro-reconciliation-candidate.mjs
             /scripts/sefer-pro-browser-benchmark.mjs
             /scripts/sefer-pro-pdf-audit.py

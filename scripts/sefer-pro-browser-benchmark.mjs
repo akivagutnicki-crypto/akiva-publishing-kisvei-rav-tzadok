@@ -1,3 +1,5 @@
+import {installLayoutIntegrity} from './sefer-pro-layout-integrity.mjs';
+import {installLayoutBrowserChecks} from './sefer-pro-layout-browser-checks.mjs';
 import {applyReconciliation} from './sefer-pro-reconciliation-candidate.mjs';
 // Integration test in an isolated CI browser. No files touch the user's Chrome.
 import {createRequire} from 'node:module';
@@ -32,7 +34,7 @@ page.on('pageerror', error => diagnostics.push(error.message.slice(0,300)));
 // Other app assets/CDNs remain the live published versions; no auth is bypassed.
 await page.route(base+'**', async route => {
   const url = new URL(route.request().url());
-  if (url.pathname === new URL(base).pathname) return route.fulfill({contentType:'text/html',body:applyReconciliation(await readFile('dist/sefer-studio/index.html','utf8'))});
+  if (url.pathname === new URL(base).pathname) return route.fulfill({contentType:'text/html',body:installLayoutIntegrity(installLayoutBrowserChecks(applyReconciliation(await readFile('dist/sefer-studio/index.html','utf8'))))});
   if (url.pathname.endsWith('/studio-pdf-download.js')) return route.fulfill({contentType:'application/javascript',body:await readFile('dist/sefer-studio/studio-pdf-download.js')});
   return route.continue();
 });
@@ -47,8 +49,12 @@ try {
   await page.getByRole('contentinfo').getByText('2,084 bottom-of-page footnotes',{exact:true}).waitFor({state:'visible',timeout:60000});
   await page.locator('#loading-overlay').waitFor({state:'hidden',timeout:60000});
   const importWallSeconds=(performance.now()-importStart)/1000;
+  const initialLayout=await page.evaluate(()=>globalThis.__layoutIntegrity);
+  if(initialLayout.noteErrors.length||initialLayout.widowErrors.length||initialLayout.noteWidowErrors.length||initialLayout.headingErrors.length||initialLayout.overflow.length)throw Error('Layout constraints failed after import');
   const importStatus=await page.locator('#status-import-time').innerText();
   const importStages=await page.locator('#status-import-time').getAttribute('title');
+  const layoutEditorChecks=await page.evaluate(()=>globalThis.__checkLayoutEditor());
+  console.log('LAYOUT_EDITOR_CHECKS '+JSON.stringify(layoutEditorChecks));
   const footerBeforeExport=await page.getByRole('contentinfo').innerText();
   await banner.getByRole('textbox',{name:'Document Title',exact:true}).fill('Tzidkas Volume I Sefer Pro Comparison Proof');
   await banner.getByRole('button',{name:'Convert to PDF',exact:true}).click();
@@ -70,11 +76,14 @@ try {
   const exportWallSeconds=(performance.now()-exportStart)/1000;
   const pdfStatus=await page.locator('#status-pdf-export').innerText();
   if (!pdfStatus.startsWith('PDF ready:')) throw new Error('Missing persistent PDF success status: '+pdfStatus);
-  const report={source_sha256:sha256,playwrightVersion,browserVersion:browser.version(),
+  const finalLayout=await page.evaluate(()=>globalThis.__layoutIntegrity);
+  if(finalLayout.noteErrors.length||finalLayout.widowErrors.length||finalLayout.noteWidowErrors.length||finalLayout.headingErrors.length||finalLayout.overflow.length)throw Error('Layout constraints failed after loading print fonts');
+  delete finalLayout.selected;
+  const report={layoutIntegrity:finalLayout,source_sha256:sha256,playwrightVersion,browserVersion:browser.version(),
     environment:'Isolated GitHub Actions ubuntu-24.04 browser plus the actual Cloudflare PDF service',
     importWallSeconds:Number(importWallSeconds.toFixed(3)),importStatus,importStages,footerBeforeExport,
     exportWallSeconds:Number(exportWallSeconds.toFixed(3)),pdfStatus,requestMetadata,completedMetadata,
-    modal,diagnostics,prepareTriggeredAutomaticDownloads:false,
+    modal,diagnostics,layoutEditorChecks,prepareTriggeredAutomaticDownloads:false,
     timingLimit:'One integration observation; source transfer and UI automation included in wall times, dependencies excluded. Cloudflare rendering is remote, unlike local LibreOffice.'};
   await writeFile(join(output,'comparison.json'),JSON.stringify(report,null,2));
   await page.screenshot({path:join(output,'export-result.png')});
