@@ -38,10 +38,10 @@
         let position=0;
         try {const saved=JSON.parse(localStorage.getItem(key)||'{}');position=Number.isFinite(saved.position)?saved.position:0;speed.value=speeds.includes(saved.speed)?String(saved.speed):'1';} catch {}
         const showResume=()=>{resume.hidden=position<1;resume.textContent='Resume from '+clock(position);};showResume();
-        audio.playbackRate=Number(speed.value);
+        audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);
         let lastSave=0, started=false;
         const save=()=>{if(!started)return;try {localStorage.setItem(key,JSON.stringify({position:audio.ended?0:audio.currentTime,speed:Number(speed.value)}));}catch{status.textContent='Your browser could not save the listening position.';}};
-        speed.addEventListener('change',()=>{audio.playbackRate=Number(speed.value);save();});
+        speed.addEventListener('change',()=>{audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);save();});
         audio.addEventListener('play',()=>{started=true;for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();});
         audio.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>5000){save();lastSave=Date.now();}});
         audio.addEventListener('pause',save);audio.addEventListener('ended',save);audio.addEventListener('error',()=>{status.textContent='Audio could not load. Please retry or use Download audio.';});

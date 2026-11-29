@@ -44,10 +44,10 @@ const server = http.createServer((req,res) => {
         await card.locator('summary').click();
         assert.equal(await card.locator('iframe').getAttribute('src'),pdf+'#view=FitH');
         await card.locator('summary').click();
+        await card.locator('select').selectOption('1.5');
         await audio.evaluate(a=>{a.muted=true;a.load();});
         await page.waitForFunction(index=>document.querySelectorAll('.audio-library-card audio')[index].readyState>=1,i);
         assert(Math.abs(await audio.evaluate(a=>a.duration)-(i===0 ? 3227.32 : 2738.3))<2);
-        await card.locator('select').selectOption('1.5');
         assert.equal(await audio.evaluate(a=>a.playbackRate),1.5);
         await audio.evaluate(async a=>{a.currentTime=120;await a.play();});
         await page.waitForFunction(index=>document.querySelectorAll('.audio-library-card audio')[index].currentTime>120.1,i);
@@ -62,6 +62,10 @@ const server = http.createServer((req,res) => {
       await page.locator('.audio-library-resume').first().waitFor({state:'visible'});
       assert.match(await page.locator('.audio-library-resume').first().textContent(),/Resume from 2:/);
       assert.equal(await cards.first().locator('select').inputValue(),'1.5');
+      await cards.first().locator('audio').evaluate(a=>{a.muted=true;});
+      await page.locator('.audio-library-resume').first().click();
+      await page.waitForFunction(()=>document.querySelector('.audio-library-card audio').currentTime>=120);
+      assert.equal(await cards.first().locator('audio').evaluate(a=>a.playbackRate),1.5);
       assert.deepEqual(errors,[]);
       await context.close();
     }
