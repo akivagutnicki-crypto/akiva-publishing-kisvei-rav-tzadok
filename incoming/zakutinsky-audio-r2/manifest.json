@@ -1,1861 +1,1881 @@
 {
-  "release": "zakutinsky-audio",
-  "bucket": "akiva-audio",
-  "files": [
-    {
-      "key": "zakutinsky-2015-02-25-part-1-the-love-between-hashem-and-the-jewish-people.mp3",
-      "bytes": 32089153,
-      "sha256": "836c03061a513ae0894a26562c6b7d0e1a870f9c4793fe744a6a7c534a27afbf"
-    },
-    {
-      "key": "zakutinsky-2015-02-25-part-2-who-is-amalek.mp3",
-      "bytes": 27154225,
-      "sha256": "4619a9e4dc2dca2d176d24eb88a3404db59e611c772cfcabfa2f6f5cc267d98e"
-    },
-    {
-      "key": "zakutinsky-2015-03-04-part-3-mashiach-ben-david-and-mashiach-ben-yosef.mp3",
-      "bytes": 35839945,
-      "sha256": "56b7ebaca68fc3bdf3d0b3940b9be7286a2d14f70ce1ac5b9286ec7f4af328a9"
-    },
-    {
-      "key": "zakutinsky-2015-03-11-part-4-free-will-and-its-limits.mp3",
-      "bytes": 34257265,
-      "sha256": "34b8db718aa5e69c1a057577f858309bc64b4b56892979f610e8ca4e7e9e92d1"
-    },
-    {
-      "key": "zakutinsky-2015-03-18-part-5-the-tribe-of-dan-and-mashiach.mp3",
-      "bytes": 30013777,
-      "sha256": "13bd61d84c13f88b8ad7bb503201f21df9ff8512bf3ac07d70efc4fc2bc3c386"
-    },
-    {
-      "key": "zakutinsky-2015-03-25-part-6-pesach-and-the-jewish-people.mp3",
-      "bytes": 34884481,
-      "sha256": "fb71d337509da504138cbee4987b73b3df542e6029436be5032d8658c7e07483"
-    },
-    {
-      "key": "zakutinsky-2015-04-21-part-7-torah-shel-ba-al-peh.mp3",
-      "bytes": 32327161,
-      "sha256": "091767d2d04e3512e2479d8957c87f625746e41e9cf0d97fdd8e9a6e9293ed22"
-    },
-    {
-      "key": "zakutinsky-2015-04-28-part-8-torah-the-portion-of-every-jew.mp3",
-      "bytes": 31841041,
-      "sha256": "fbabfaca64b56ceb124f513f18b63b169e3289332ac6c8164be00da4523b7641"
-    },
-    {
-      "key": "zakutinsky-2015-05-06-part-9-the-deeper-meaning-behind-lag-b-omer.mp3",
-      "bytes": 33929041,
-      "sha256": "46e27f2a67623b7d5f4cb327869714f019bece41fd53e9600611049de1c51c2b"
-    },
-    {
-      "key": "zakutinsky-2015-05-13-part-10-universal-torah.mp3",
-      "bytes": 26221081,
-      "sha256": "028817dd5059b4ce30c86d794a168f8f587a983dbe73a3977b02ef472a0d1a3d"
-    },
-    {
-      "key": "zakutinsky-2015-05-20-part-11-the-3-loves-of-shavuot.mp3",
-      "bytes": 26485633,
-      "sha256": "7af04d1e18f48345948f9142b51cce12b8ccfd71dec0d8c740b09520a1b5fc7d"
-    },
-    {
-      "key": "zakutinsky-2015-06-03-part-12-talmud-bavli-vs-talmud-yerushalmi.mp3",
-      "bytes": 33866185,
-      "sha256": "38f5e84a92f0ab4da67d6e979f18e2d3c059eb026a20691023b37d4b7f0e35e9"
-    },
-    {
-      "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-2.mp3",
-      "bytes": 12794881,
-      "sha256": "55015e5157b5a7fc53e99e9a880eaedb339d7befd61d17289a7a0ac9ee905421"
-    },
-    {
-      "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-3.mp3",
-      "bytes": 22669969,
-      "sha256": "8ef589992f609f256b63f21faf8010fe2147730e77ee9cb7fa615a7f9a033d94"
-    },
-    {
-      "key": "zakutinsky-2016-09-28-the-shofar-the-sound-of-confidence.mp3",
-      "bytes": 26852194,
-      "sha256": "474ad488d519ca6408ef1b39a30e9d672e68c0456526223d27cdd2eb9b129ce8"
-    },
-    {
-      "key": "zakutinsky-2016-11-02-the-heart-of-the-generation.mp3",
-      "bytes": 39949420,
-      "sha256": "4176a10baeae3c963caff644be79cd08c6cdcf5f3234b3907ac706b8586bf743"
-    },
-    {
-      "key": "zakutinsky-2016-11-09-avraham-and-david-connecting-the-2-ends.mp3",
-      "bytes": 40174634,
-      "sha256": "5507bbb810c46de3e0cedd147b332aff92f16a706b3580e497f353544efb8dbb"
-    },
-    {
-      "key": "zakutinsky-2016-11-16-perfecting-a-midda-through-its-opposite.mp3",
-      "bytes": 40406857,
-      "sha256": "861ce1d089762b5f14dfd4f794987ebfd8c695a27afdcdabb99a76025655c6d8"
-    },
-    {
-      "key": "zakutinsky-2016-11-23-parashat-chayei-sarah-and-yitzchaks-laughter.mp3",
-      "bytes": 38841295,
-      "sha256": "79ab5faaa167b8672df2b6e208024deab25b21d5d17a7eeb85881866a75c8bd5"
-    },
-    {
-      "key": "zakutinsky-2016-11-30-parashat-toldot-yaakov-and-mashiach.mp3",
-      "bytes": 37368617,
-      "sha256": "e2581857f901e98acb0cab07af543119307974ce1c3ec6a9e35155e5d4b45295"
-    },
-    {
-      "key": "zakutinsky-2016-12-07-how-to-live-forever.mp3",
-      "bytes": 42786332,
-      "sha256": "4bff804cd3660887abb7f3f432ec4b1e528489639285fbeea55a1315e4aa9b30"
-    },
-    {
-      "key": "zakutinsky-2016-12-15-parashat-vayishlach-binyamin-a-sign-of-weakness-and-strength.mp3",
-      "bytes": 42614100,
-      "sha256": "a8fe73a5e75c7cc166d1c73ac6a824be2e45a35b6c7a022f94233a59fe54d405"
-    },
-    {
-      "key": "zakutinsky-2016-12-21-the-mystery-of-chanukah.mp3",
-      "bytes": 38891892,
-      "sha256": "034d5493e6dd823bf49ccd79c7e35f837197fa43da2e2f25d917c3bde0fd0b61"
-    },
-    {
-      "key": "zakutinsky-2017-01-04-parashat-vayigash-the-two-sides-of-jewish-holiness.mp3",
-      "bytes": 34017473,
-      "sha256": "bacc718963133335821b22733483703878f0f49674e73077bb0afec1caf71e1e"
-    },
-    {
-      "key": "zakutinsky-2017-01-18-parashat-shemot.mp3",
-      "bytes": 28455074,
-      "sha256": "339cbda8fec27add3b38e0f43bb16c89cf58a472e989557fff1395dbcce3e6f2"
-    },
-    {
-      "key": "zakutinsky-2017-01-25-parashat-va-eira-the-2-systems-of-divine-providence.mp3",
-      "bytes": 33870679,
-      "sha256": "9406c233270d8734c0d2b386f03c1d33964f5421c115d7639671b0ded580c0b2"
-    },
-    {
-      "key": "zakutinsky-2017-02-09-parashat-beshalach-what-to-do-when-prayer-doesn-t-work.mp3",
-      "bytes": 38208747,
-      "sha256": "2fc8181030c309fb779d5a070211f453342b2228b404eb167678f8beb15265fa"
-    },
-    {
-      "key": "zakutinsky-2017-02-16-parashat-yitro-being-a-holy-fool.mp3",
-      "bytes": 21757741,
-      "sha256": "713b2b42478b0f1d62855156e050cd47cf5b3224022a57057a19c7c424f9f5da"
-    },
-    {
-      "key": "zakutinsky-2017-02-22-parashat-mishpatim-how-to-fix-old-neshamot.mp3",
-      "bytes": 36242792,
-      "sha256": "df11b64608f1cedffbf83bbae4bf7be8034dfd6a53bb3590bfa46b282a18c538"
-    },
-    {
-      "key": "zakutinsky-2017-03-02-purim-a-good-theme-for-meshloach-manot.mp3",
-      "bytes": 26159759,
-      "sha256": "f703d8a7ace8cb166cb6b9dbf628f07ce6376bbeb645b2a3a338e6d8b7147c60"
-    },
-    {
-      "key": "zakutinsky-2017-03-08-purim-purim-and-shushan-purim-why-2-days.mp3",
-      "bytes": 35811522,
-      "sha256": "6d14b8dbaaa6ced01abcf17a7b7d1374f48173441713d0093feb2e9eb31072d9"
-    },
-    {
-      "key": "zakutinsky-2017-03-22-parashat-hachodesh-know-yourself.mp3",
-      "bytes": 33566053,
-      "sha256": "3d9bc127bbdd8dcaed5cc26be91ce5e9da23905ab5650037ed74e8a324a10767"
-    },
-    {
-      "key": "zakutinsky-2017-03-29-pesach-being-remembered-by-hashem.mp3",
-      "bytes": 33827429,
-      "sha256": "997fd7f7b4dc8e7d36e75711f937bf74b0dc950672595eba351728c49e5f7899"
-    },
-    {
-      "key": "zakutinsky-2017-04-26-sefirat-haomer-the-secret-to-r-akiva-s-optimism.mp3",
-      "bytes": 37635321,
-      "sha256": "d30c7545b4e08ec8555e00ce330041dcbf31dc9b9da21effa1daf7ef70aeb3eb"
-    },
-    {
-      "key": "zakutinsky-2017-05-03-parashat-acharei-mot-kedoshim-vegetarianism-and-torah.mp3",
-      "bytes": 34844854,
-      "sha256": "445c45e483319ff7eab15e3738f48494b5540de4fec69f238659e7ef2ba337ce"
-    },
-    {
-      "key": "zakutinsky-2017-05-10-the-secret-of-lag-baomer.mp3",
-      "bytes": 32626236,
-      "sha256": "2ca532e3386437e565ebbaffe8aef54a16d9798c12b1209317b059e7b1ba1725"
-    },
-    {
-      "key": "zakutinsky-2017-05-17-parashat-behar-bechukotai-holding-on-to-details.mp3",
-      "bytes": 29117802,
-      "sha256": "64688c65198ec433ca5a70b2d1f8eb0f2c2d97d8ed058fb3d3bf5d65121cf09e"
-    },
-    {
-      "key": "zakutinsky-2017-05-24-shavuot-beauty-hidden-in-ugly-vessels.mp3",
-      "bytes": 27125459,
-      "sha256": "915a1a703c465addd00de23c31ec1d24f53cf331a553b328a7b390ed076c498e"
-    },
-    {
-      "key": "zakutinsky-2017-06-08-parashat-behalotcha-how-to-receive-a-beracha.mp3",
-      "bytes": 33225814,
-      "sha256": "f0ac0f920ce40d6ca6ab98b97b68e7f268802b93ffc8025d2f3fe70bf802da33"
-    },
-    {
-      "key": "zakutinsky-2017-06-15-parashat-shelach-balance-of-hishtadlut.mp3",
-      "bytes": 29171170,
-      "sha256": "6d22702cef7eef9d132c3f8b4858f8d6980063d97098cadf013c786e6ddc4550"
-    },
-    {
-      "key": "zakutinsky-2017-06-21-parashat-korach-we-will-need-teachers-when-mashiach-comes.mp3",
-      "bytes": 28611381,
-      "sha256": "4b20a46c08d981d2278bcb84fbac9ed1d8171f677bc88c60883f25270debb7d6"
-    },
-    {
-      "key": "zakutinsky-2017-06-28-parashat-chukat-the-well-of-miriam-and-the-secret-of-hishtad.mp3",
-      "bytes": 27467936,
-      "sha256": "1f38f79ec9ac036caff923b103bab01466948fe24729a5a04f45d3f3ad2a556c"
-    },
-    {
-      "key": "zakutinsky-2017-07-19-the-3-weeks-the-avodah-of-the-3-weeks.mp3",
-      "bytes": 26264508,
-      "sha256": "a2f83c06f915e8b9a4692789dc27300bece23d501438ba72f4f51f1bc9ed6956"
-    },
-    {
-      "key": "zakutinsky-2017-09-14-rosh-hashanah-dread-and-joy.mp3",
-      "bytes": 20620014,
-      "sha256": "7152bb23e32b4ce767ecca2becfd485516a8cb44132b74501000a8b26e478ca8"
-    },
-    {
-      "key": "zakutinsky-2017-10-18-parashat-noach-from-the-raven-to-the-dove-darkness-emerging.mp3",
-      "bytes": 30657396,
-      "sha256": "155f1ac56fdb07aa321432a745db01b2eaf422be7270c0ae1271142bcb6ae351"
-    },
-    {
-      "key": "zakutinsky-2017-10-25-parashat-lech-lecha-the-unity-within-war.mp3",
-      "bytes": 29136923,
-      "sha256": "54d1bc1e4e090a1a83509e71b3b2070b6e31e182efd95ce335fee651cdb45c12"
-    },
-    {
-      "key": "zakutinsky-2017-11-01-parashat-vayeira-believeing-in-hashem-is-believing-in-onesel.mp3",
-      "bytes": 30751916,
-      "sha256": "2fd9ffc0e077c47d7ed4b1ff7012183d18a1f5d7e11d0e909f153f63477fcc03"
-    },
-    {
-      "key": "zakutinsky-2017-11-08-parashat-chayei-sarah-think-good-and-it-will-be-good.mp3",
-      "bytes": 29380036,
-      "sha256": "d82af69ad696f18573833f05832164c18d24fd34f01ffe8193cdf092048d2301"
-    },
-    {
-      "key": "zakutinsky-2017-11-15-parashat-toldot-lentil-soup-and-the-fountain-of-youth.mp3",
-      "bytes": 30321954,
-      "sha256": "1cf3fc72c07363163baa6cfa8ba3b8d16ec1200fccb82ee39136f0986fb0d9a1"
-    },
-    {
-      "key": "zakutinsky-2017-11-22-parashat-vayetzei-rediscovering-jewish-intuition.mp3",
-      "bytes": 31663425,
-      "sha256": "037b6be42d0c1695d0a370a3f5e0a5582e71a437ce1d60db9c3bc5e58037c85d"
-    },
-    {
-      "key": "zakutinsky-2017-11-29-parashat-vayishlach-finding-perfection-in-shechem.mp3",
-      "bytes": 30488732,
-      "sha256": "71d7828221b56a0e16126556728b15913a1d6f011c6913b948a273c29c8cafc8"
-    },
-    {
-      "key": "zakutinsky-2017-12-06-parashat-vayeshev-uniting-yosef-and-yehuda-through-naftali.mp3",
-      "bytes": 31157289,
-      "sha256": "ae06bef8d15ace156f1cbdecf2667b23516cccf78ae307840f7d7206758afda3"
-    },
-    {
-      "key": "zakutinsky-2018-01-03-parashat-shemot-the-key-to-shemirat-halashon.mp3",
-      "bytes": 30956279,
-      "sha256": "478fecb2fe7301574a42ec244bdf50b4d2ba3ff40a100bc37620c1a0ecc787dd"
-    },
-    {
-      "key": "zakutinsky-2018-01-10-parashat-vaeira-why-would-mashiach-come-for-us.mp3",
-      "bytes": 28231072,
-      "sha256": "8388936a91a39623f63c70414dabcc4297677878ee8807f48596dcf0de128b83"
-    },
-    {
-      "key": "zakutinsky-2018-01-17-parashat-bo-dealing-with-doubt-the-lesson-of-the-locust.mp3",
-      "bytes": 34698333,
-      "sha256": "3b8a88f2d46674a4c4dba9c6ae99d988e3150192b0f140906a67d3fb655afc58"
-    },
-    {
-      "key": "zakutinsky-2018-01-24-parashat-beshalach-the-song-of-mashiach.mp3",
-      "bytes": 29151601,
-      "sha256": "01c95c3c3e115cfc4bfb9437ca117044102908735262ab834c6b310d364a8257"
-    },
-    {
-      "key": "zakutinsky-2018-02-07-parashat-mishpatim-from-shopping-to-shidduchim-everything-is.mp3",
-      "bytes": 29867923,
-      "sha256": "37af79f1a90f10e6c3a8b99c5ad89ff8a3867bf1bafbe1b54a695af5440ce67b"
-    },
-    {
-      "key": "zakutinsky-2018-02-14-parashat-terumah-mishkan-and-beit-hamikdash-2-paths-in-avoda.mp3",
-      "bytes": 23810453,
-      "sha256": "838cc8b429b39cf2ce0c072822ecc316155fd3fd3033aa0ba9ad4f90bb51728f"
-    },
-    {
-      "key": "zakutinsky-2018-02-21-parashat-zachor-defeating-amalek-with-the-power-of-shabbat.mp3",
-      "bytes": 29014133,
-      "sha256": "d5fef594da8431fb956e68f77af3ce2ab614e5119ddff11df15bc490fe9d591a"
-    },
-    {
-      "key": "zakutinsky-2018-03-14-parashat-hachodesh-receiving-the-gift-of-nissan.mp3",
-      "bytes": 28946812,
-      "sha256": "a79b5b19a4327a9e1bc28894ef2c645acf05a1a90e3fa6d76cdbeccaa25693fe"
-    },
-    {
-      "key": "zakutinsky-2018-03-20-parashat-tzav-the-mystery-of-the-korbanot.mp3",
-      "bytes": 24488809,
-      "sha256": "626684eb26bc2f110b6435a0bff7664761471e13407c8c7738833188c770b282"
-    },
-    {
-      "key": "zakutinsky-2018-04-11-parashat-shemini-learning-how-to-daven.mp3",
-      "bytes": 32501712,
-      "sha256": "cf6f28f690551f045bc73b0523186c3eae245e66a4d005feef8982f7fd6a18ae"
-    },
-    {
-      "key": "zakutinsky-2018-04-18-parashat-tazria-metzora-the-lesson-of-the-metzora-believe-in.mp3",
-      "bytes": 28909026,
-      "sha256": "3ff792465f220408c6c89fea49df0e258c92dd59b37ada2ae852773a60ed3dbe"
-    },
-    {
-      "key": "zakutinsky-2018-04-25-parashat-acharei-mot-kedoshim-health-and-fitness-in-avodat-h.mp3",
-      "bytes": 26983554,
-      "sha256": "74e3bb37740f5301e976979516acf3fe7223b0dc45f3a053fb72c4ec533f0341"
-    },
-    {
-      "key": "zakutinsky-2018-05-09-parashat-bahar-bechukoti-youre-never-alone.mp3",
-      "bytes": 30947322,
-      "sha256": "3a3a8327ac36921a389d8996c1d0e797255532d7b4599eae96edaa61ac1c4ce6"
-    },
-    {
-      "key": "zakutinsky-2018-05-16-shavuot-the-3-loaves-of-shavuot.mp3",
-      "bytes": 25888925,
-      "sha256": "58eb7867a217b57c218fd86a275a3e4da93bcb2b0d617812c44c7fbee25fe807"
-    },
-    {
-      "key": "zakutinsky-2018-06-13-parashat-korach-the-fight-between-tahara-and-chassidut.mp3",
-      "bytes": 33054017,
-      "sha256": "43e4baf2cd855f8582032bd15f4acac4316b8772baea4741f06e0c3dad6be1ab"
-    },
-    {
-      "key": "zakutinsky-2018-06-19-parashat-chukat-the-conquest-of-sichon-and-og-and-why-we-are.mp3",
-      "bytes": 30173429,
-      "sha256": "3dc91da7993c30ef474234e095a9a29bfafcfd43af70caf2deadc453c5165853"
-    },
-    {
-      "key": "zakutinsky-2018-07-18-parashat-devarim-chazon-finding-the-path-to-eretz-yisrael.mp3",
-      "bytes": 33037750,
-      "sha256": "4095d1d3a8d533cdbc4b96e7c69fe8760151e616727b93723e5859b38906c5c3"
-    },
-    {
-      "key": "zakutinsky-2019-11-12-parashat-vayeira-being-hashems-chariot.mp3",
-      "bytes": 24121893,
-      "sha256": "8aa6d61e177162da1df63966340a27814c5c0c255b487e09110c2df9be84983c"
-    },
-    {
-      "key": "zakutinsky-2024-09-12-ein-yaakov-uniting-moshiach-ben-yosef-and-moshiach-ben-david.mp3",
-      "bytes": 21105434,
-      "sha256": "b226617fb970dd70427fdbece527fcbd7c46a749c1121566a5852e029d828271"
-    },
-    {
-      "key": "zakutinsky-2025-09-02-farbregin-uniting-the-two-moshiachs.mp3",
-      "bytes": 47251628,
-      "sha256": "a63f60314b515ee30d352bead99c25f22460dcc54e01604ac58f47975958c703"
-    },
-    {
-      "key": "zakutinsky-2017-02-01-parashat-bo-entering-the-chamber-of-the-snake.mp3",
-      "bytes": 35456992,
-      "sha256": "be31bff751b6c8e0ebe16bad122915f2b4e6abce18a1a3256c72a4584fbe6c75"
-    },
-    {
-      "key": "oelbaum-chanukah-5782-the-exalted-place-of-higayon.mp3",
-      "bytes": 59283374,
-      "sha256": "bef9492d3127c09f92ee29dc4ccbb41396041b502c8ebbd5c612a82b491d97e1"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-01.mp3",
-      "bytes": 10955248,
-      "sha256": "f395d092beb2fc9fed96a566f2a08b09579d1032cee3f00ac7f60739cd0bd517"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-02.mp3",
-      "bytes": 15393656,
-      "sha256": "9f7050772c3ac9d42e8f1e0e59d3d18f6e0d95147a27889c142001ef0a976b5f"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-03.mp3",
-      "bytes": 14351992,
-      "sha256": "35eb910675c287b511a8aae84d4e95146b8b942e02eff05bb05b555bbb526a84"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-04.mp3",
-      "bytes": 17125464,
-      "sha256": "5d4b80a50e8c0e3d18d2024aae14bbed70bc0e3ce28279d9e613f7329fe0b7ee"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-05.mp3",
-      "bytes": 14830912,
-      "sha256": "3cd40e75b89717d4381c4c057f8f92d728e4981739f194a5c4265211d3301fcf"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-06.mp3",
-      "bytes": 16726624,
-      "sha256": "5f137ae0978bd5f48dee970f2151f35838450eac70250028ae2a0a88a3603886"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-07.mp3",
-      "bytes": 11922864,
-      "sha256": "39896141fc1ba20ec638866ef2e9d4ed2d9ff2077a36bf3cc41fee0beae5781b"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-08.mp3",
-      "bytes": 11865768,
-      "sha256": "c537bd12582176c3526538b8bf8f848875d276fe2b5b5ab266c8d9b18fd8ad05"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-09.mp3",
-      "bytes": 12717216,
-      "sha256": "2a9c8dd3b95901907752c66fb793927084149908e031a147b6022acfe7949f52"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-10.mp3",
-      "bytes": 15138648,
-      "sha256": "61eafad529f049f649c12c884e90b9264dd60bb789f1b96ad13b1e4302353fd8"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-11.mp3",
-      "bytes": 14345752,
-      "sha256": "c87829377ba911fee88610c2a46e9552b5cda0d156b1e8439586ad70b89c7a21"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-12.mp3",
-      "bytes": 15736232,
-      "sha256": "36b0788f447b76b7e9ed87270cb4c1b63652b792b140947d6e4c91acada09b35"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-13.mp3",
-      "bytes": 16836136,
-      "sha256": "7adc0983b4c2d618bc8ff3a02ae52f7e1b01b5e8ead4fd9d8e6d09f83d6fd8d9"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-14.mp3",
-      "bytes": 14053408,
-      "sha256": "7eec2d2f588029ac7db7996526cb52142512c32e52571a4b094ce32564cdd229"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-15.mp3",
-      "bytes": 15487152,
-      "sha256": "9a1e5fe7da0470995106e6b4e880efcc5389de5cc9a135325076397d342837d0"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-16.mp3",
-      "bytes": 11259240,
-      "sha256": "d9eef9e9cd9bf1e36f06377b4cbd335b12e81d1e1799cb6153bc08d957fd7edb"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-17.mp3",
-      "bytes": 14326512,
-      "sha256": "c454df66e34ef7f962420deaaf1ca97dc1993141d52faa121572de21b21aa856"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-18.mp3",
-      "bytes": 13538920,
-      "sha256": "d0637a41e9c884ca5c23f014591833641f15e1835952593c6dea598e8bc347de"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-19.mp3",
-      "bytes": 14222720,
-      "sha256": "cbe5a1992a401674fa4e370c8cbd034e71cbcbf5456825c0344e7f200e515189"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-20.mp3",
-      "bytes": 13948680,
-      "sha256": "e6d4f931429c8814ad908087a6c6f0094840bbe5ce2be63455ad708f74e27fa9"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-21.mp3",
-      "bytes": 13493888,
-      "sha256": "19c660fd5c622e933c9c705a7a939dba9e1648d51777216e595d6d20cceb9266"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-22.mp3",
-      "bytes": 11764576,
-      "sha256": "2a2b34c9da5439d3ce025b075e262c511d27795f97d65577567b28f9e46de3fd"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-23.mp3",
-      "bytes": 13439184,
-      "sha256": "839a98b30b8f0d668ebfd45b7f352db80f3947be2d38f191a80dd0cf8be79804"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-24.mp3",
-      "bytes": 14748960,
-      "sha256": "ec5073bd9d15c9562755ccf7717f8200c0917fa22126f9bd2515433d08f2f695"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-25.mp3",
-      "bytes": 14441328,
-      "sha256": "887156eb95042ad519689eb047947a397ee7a8a041a11fa30f29e812e0e4ad79"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-26.mp3",
-      "bytes": 16013704,
-      "sha256": "903d27c807cbc8e8c9d2ae7a03160b7ff2b6988775285ed919828f02a03de0c1"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-27.mp3",
-      "bytes": 12344272,
-      "sha256": "e8505991a8c87c17bc7c0ec9bffe2f2493e8c0c4dfaebb4387231d3d128e7376"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-28.mp3",
-      "bytes": 12403032,
-      "sha256": "c707d85c070c8b6bf96585108eae2186d65caf2d8cbdd896d648cb04967cf32e"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-29.mp3",
-      "bytes": 10908240,
-      "sha256": "8d2e00c204b851a63e3cfda5e32ae02d7a988e3f5f9d541418a2f783b5612f34"
-    },
-    {
-      "key": "oelbaum-reb-tzadok-hakohen-part-30.mp3",
-      "bytes": 16185408,
-      "sha256": "beae0309fd7d9d4407b1cbe06da1f7acc0d719aae6132934a730c08b392f6c35"
-    },
-    {
-      "key": "weinberger-rav-tzadok-26-speaking-hearing-and-seeing-in-the-three-weeks.mp3",
-      "bytes": 17527867,
-      "sha256": "8f150854865de48048a4e5faec15dbdf5920ebdf8a06ec036afa78e020b83493"
-    },
-    {
-      "key": "weinberger-rav-tzadok-27-sefer-devarim-is-the-beginning-of-the-oral-torah.mp3",
-      "bytes": 17913532,
-      "sha256": "a4a1b3e57c924eccc1546a0f13534d8874b22b7abc7c845adbcee5c06a00d118"
-    },
-    {
-      "key": "weinberger-rav-tzadok-23-spiritual-dimensions-of-shabbos-revealed.mp3",
-      "bytes": 19598814,
-      "sha256": "41c7a2b2539f6c5371737a034709a8ddb1d668c4cbd66b617cc11ddf0fa24cbf"
-    },
-    {
-      "key": "weinberger-rav-tzadok-24-the-power-of-the-shabbos-meals-and-melaveh-malkah.mp3",
-      "bytes": 19717575,
-      "sha256": "980d48002d936a9ec78224ff22a8ed7c872e3aa26824488eb10ab7cc3cb872a0"
-    },
-    {
-      "key": "weinberger-rav-tzadok-25-the-deeper-reasons-for-korachs-rebellion.mp3",
-      "bytes": 19496467,
-      "sha256": "b70f8abc8aded4c23ea11ea0eb97d97c969f4f64bec3377ceb77494517a063b3"
-    },
-    {
-      "key": "weinberger-rav-tzadok-28-the-difference-between-yaakov-and-yisroel.mp3",
-      "bytes": 18853069,
-      "sha256": "3065dc7db6a599d0a7bb159c322b6c4119e165dce1132584395c351542f3c5fd"
-    },
-    {
-      "key": "weinberger-rav-tzadok-02-a-glimpse-from-his-work-pri-tzaddik.mp3",
-      "bytes": 18774041,
-      "sha256": "c1e54c0f790b578b86968d8abdfc532ba48b15e319be3dbfb3985b9abf43453d"
-    },
-    {
-      "key": "weinberger-rav-tzadok-03-turning-our-weaknesses-into-strengths.mp3",
-      "bytes": 19563428,
-      "sha256": "77a264c91d9f8c5ec662bcae73bfa7c89adb8d362ada75d83aacd1f8bd012580"
-    },
-    {
-      "key": "weinberger-rav-tzadok-04-help-from-god-is-the-highest-level-of-defeating-the-evil-inclination.mp3",
-      "bytes": 19653196,
-      "sha256": "eb2903e2f6a799621ff23fef97e2e1561ad1894610db9375f554365013b651a0"
-    },
-    {
-      "key": "weinberger-rav-tzadok-05-whats-in-a-name.mp3",
-      "bytes": 21158898,
-      "sha256": "bd95744432c76977f98af1e94c838c5ad83328f9125c56244ef7e639b1920983"
-    },
-    {
-      "key": "weinberger-rav-tzadok-06-integrating-knowledge-of-the-mind-and-the-heart.mp3",
-      "bytes": 18230183,
-      "sha256": "e9bea1165aeeca25972fb7775099328d83850fd6361020a27b8abefae2044b7e"
-    },
-    {
-      "key": "weinberger-rav-tzadok-07-the-essential-way-of-relieving-ourselves-from-suffering-in-gehinnom.mp3",
-      "bytes": 20454337,
-      "sha256": "d919bf2351b522ea30225745c8dc7eef21e13d5ae8e2f0eb72856e898595e958"
-    },
-    {
-      "key": "weinberger-rav-tzadok-08-creation-and-maintenance-of-this-world-through-speech.mp3",
-      "bytes": 18708992,
-      "sha256": "c5181666e678b237ffa31aefe5b540d1ae72e429d75ee52a65d9d7f74f591454"
-    },
-    {
-      "key": "weinberger-rav-tzadok-09-what-really-lies-in-the-heart-of-the-wicked.mp3",
-      "bytes": 18400771,
-      "sha256": "08499b46d49221ec4b70941cca5aa5661dbcb117efc40c3f6ab8a78ffefd3049"
-    },
-    {
-      "key": "weinberger-rav-tzadok-10-the-holiness-of-shabbos.mp3",
-      "bytes": 18694947,
-      "sha256": "a6f54fe0b5bb95567a927bb91a68b1bcdfce16db5541604a8f307144ee46eb3b"
-    },
-    {
-      "key": "weinberger-rav-tzadok-11-shabbos-is-the-way-to-combat-the-three-cardinal-sins.mp3",
-      "bytes": 19613428,
-      "sha256": "f9e86dea9411e141475a5cea78ade43f8d1f1edc321ca91d4a9ad139cd8f70d3"
-    },
-    {
-      "key": "weinberger-rav-tzadok-01-insights-into-his-life-and-works.mp3",
-      "bytes": 20482733,
-      "sha256": "09be1ac2f68a3f46170d7a9adf347d53d18d7fa9e6fcc3d8eb07d233d00cd409"
-    },
-    {
-      "key": "weinberger-rav-tzadok-12-the-forefathers-enabled-us-to-stand-on-the-shoulders-of-giants.mp3",
-      "bytes": 18617625,
-      "sha256": "6f5c623e055b540bcdb34fb03561f77cbdce25b5a9c8b353d465123d29c047ed"
-    },
-    {
-      "key": "weinberger-rav-tzadok-13-the-role-of-shabbos-in-jewish-life.mp3",
-      "bytes": 19719435,
-      "sha256": "628dcda662a390b734e1a2432bb03b23b6eb4020885f66d65395e36e4ee5d9a9"
-    },
-    {
-      "key": "weinberger-rav-tzadok-14-yaakov-and-esav-good-and-bad.mp3",
-      "bytes": 15907816,
-      "sha256": "522301f742272cd348bcdf8af3ae3a3ef9029104255c03f0e3af322f73f38d18"
-    },
-    {
-      "key": "weinberger-rav-tzadok-15-the-jews-essential-connection-to-holiness.mp3",
-      "bytes": 17332006,
-      "sha256": "29fb18202c33e82258986858ecb5a9cd127929d986fcc6baca2376fc5ee1dbf2"
-    },
-    {
-      "key": "weinberger-rav-tzadok-16-forging-a-permanent-connection-to-holiness-through-fear-of-hashem.mp3",
-      "bytes": 18602182,
-      "sha256": "08e11b4ab8fa98a49f2fcb79f759bf78fdc793417dd46c9d26da131ba1d909c6"
-    },
-    {
-      "key": "weinberger-rav-tzadok-17-everything-is-in-the-hands-of-hashem-except-fear-of-hashem.mp3",
-      "bytes": 18303018,
-      "sha256": "739c2b3d3eef57ec1ae7c739d15b7b7bf7b42cc5760ccccfe46bf319d8f84f1f"
-    },
-    {
-      "key": "weinberger-rav-tzadok-18-the-power-of-just-being-born-a-jew.mp3",
-      "bytes": 18451424,
-      "sha256": "7a570d642c4f8c8edea50035ade3b3b2f7a192e7896daab80da592b48af74314"
-    },
-    {
-      "key": "weinberger-rav-tzadok-19-the-shabbos-meal-of-yitzchak-avinu.mp3",
-      "bytes": 21038251,
-      "sha256": "0becd20e621426baa41f28efb5d53bc4820acc5d61fd491773fa434af6bdb249"
-    },
-    {
-      "key": "weinberger-rav-tzadok-20-inspiring-teachings-on-teshuvah.mp3",
-      "bytes": 19745839,
-      "sha256": "fe1afdb8ff27caf6d17e4db29236564717c5e46b773a28b9be1083e695f1bb62"
-    },
-    {
-      "key": "weinberger-rav-tzadok-21-yitzchak-and-esav.mp3",
-      "bytes": 20210475,
-      "sha256": "d0d6ca868c289ba8a9b2a8909c9f446edf7d293b557186f80efd17d49b64707c"
-    },
-    {
-      "key": "weinberger-rav-tzadok-22-yaakov-was-the-man-of-truth.mp3",
-      "bytes": 19932743,
-      "sha256": "93070fda43d5f332dafeec3ffa363ef4e615fd4819ebe8cd780f4bfe5db857d6"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-beshalach-tu-bishvat-5775.mp3",
-      "bytes": 20611645,
-      "sha256": "22694e2c686093f047ac7a199d012b75ef5be94c159f6eed319a01148356ca75"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-bo-5775.mp3",
-      "bytes": 19697855,
-      "sha256": "b09d11cd15186650268dfaf30944cb26a76c38ab5deb5236244f897db45eda3c"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-ki-savo-5774.mp3",
-      "bytes": 20406649,
-      "sha256": "e82d4633d514a5b470db8da74abe2ae660371eab607aa8393c8278d622e4ec02"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-shoftim-5774.mp3",
-      "bytes": 20868223,
-      "sha256": "00ca87a8385e751032d910d3c87ad4e7414a5d464fd565a3ae760c23c2cb71d4"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-vayeira-5775.mp3",
-      "bytes": 18993917,
-      "sha256": "c2ef43c07a0181d2ff0ff0095cc30d9ae365d81dc3239ba5e1c062a828ca2435"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-mishpatim-shekalim-5775.mp3",
-      "bytes": 20725221,
-      "sha256": "ce9c96141537b42bf704c007d7a3d5d7f15097ec1f838ffe93a94c44e4246273"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-parah-5775.mp3",
-      "bytes": 19729029,
-      "sha256": "c6d760bc6ae1021f84c0f7da1ff10e160f2c1b507092d9734e1fa0c2c09318ff"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-terumah-5775.mp3",
-      "bytes": 19278815,
-      "sha256": "4b3bee4b6adda1dd8e15e7b73d0178a33e1fa45c0ed03fb5514bf100eac8a8bc"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-yisro-5775.mp3",
-      "bytes": 19682535,
-      "sha256": "7f78acee076cef40affa0119377e5e727c5adadd04784047a207ad21440d8ca6"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-zachor-purim-5775.mp3",
-      "bytes": 20007321,
-      "sha256": "4ff66937f8f544134b22a7ce34d35d37a08fcc0c9783808b809cd0c5d113345e"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-acharei-mos-kedoshim-5775.mp3",
-      "bytes": 22746737,
-      "sha256": "e37c6915efadf3baacb20cad35c3712731a55d3572bb1960d6f72313cca61596"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-shemini-5775.mp3",
-      "bytes": 22432251,
-      "sha256": "3114c03f18493e487ea3a1eb49b69dc77380a420a46937f8c154ca4e0647bdb9"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-tazria-metzora-5775.mp3",
-      "bytes": 21669473,
-      "sha256": "f2dad4f08b1aa67d571064a44929b5b3ffd934c8771e28d0d3368c6b6adcda3e"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-vayikra-5775.mp3",
-      "bytes": 20383213,
-      "sha256": "ae0e87e57576b5b68300fd3a16b58c83a5070f1efa76a396cc67a84c82e71da0"
-    },
-    {
-      "key": "weinberg-pri-tzaddik-tzav-shabbos-hagadol-5775.mp3",
-      "bytes": 18773187,
-      "sha256": "9e3b80a35ba51cbc682bfd4dd1bf44af59ad7dd6a0834cd78a0b40487766c98b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2012-797913.mp3",
-      "bytes": 10018733,
-      "sha256": "2356baf00312460c1430da43b7502b2f4833f4f93188535caf3974d98a76874f"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-797380.mp3",
-      "bytes": 9228833,
-      "sha256": "f0cda327cdd3cc85b84fba25b1c86fc941c868a88ad49faccec71b06a80ac0c9"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-797761.mp3",
-      "bytes": 11514717,
-      "sha256": "6e0b4f2b75d51f37782b1dc6f00c48861585ee7c8591e006c2299a0cc8701445"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-798222.mp3",
-      "bytes": 9676095,
-      "sha256": "5f4a269e06f10d0b14f4932f7c81b500fd971e2591ea1e228ecf3c7de6187388"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-798615.mp3",
-      "bytes": 9155617,
-      "sha256": "35963c0df61d5375846e5e72e2d7a810fc4391770ca8255c5f7b2e78a3fb53cf"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-799017.mp3",
-      "bytes": 9506791,
-      "sha256": "9613f47c7ea8616cdf7bc4854f738b06c5b98a0c89e9adfc6c8514ea84463e4e"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-799446.mp3",
-      "bytes": 9671535,
-      "sha256": "0c81aae76c61a89cc204ddbee7bc549a4a18643403b47703a6149aa0b0412d51"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-799742.mp3",
-      "bytes": 10491949,
-      "sha256": "fa14912ce79ae93ee2ce4e5599269716c9ea34051e5e64d594e508382708f1fc"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-800196.mp3",
-      "bytes": 14953507,
-      "sha256": "5c7319e0ab58bbcbd3f74173462bafc030f079e80fe9c46537268502a9ee431c"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-800577.mp3",
-      "bytes": 9333369,
-      "sha256": "58767f7cc3e25a0fed2675e8b672755ca2a84fc6c395ba28735fb3b10ae27a78"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-800960.mp3",
-      "bytes": 8593459,
-      "sha256": "f80452eea7109540ede7eb82110ded3b751e5c841be78cfde31663dcd829f57b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-801900.mp3",
-      "bytes": 15675485,
-      "sha256": "2ffe1c6a68fcc10556eb9f74ee84ef70601db59eb16630210e9457ab225ce5fa"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-802269.mp3",
-      "bytes": 14300821,
-      "sha256": "312aa732fdb85ebfca023364d7ea83d5097316cfec0daef290cb15a959d73e1b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-802735.mp3",
-      "bytes": 13040065,
-      "sha256": "f13585d9fe074ef69600d91d7f54749b7757f12168e23ff93bf74f136aa31354"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-813359.mp3",
-      "bytes": 9938421,
-      "sha256": "277316cfbde74aeb0a01658fa34a262629209d44d26fa97eb1f99a11a1dcbf45"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-803291.mp3",
-      "bytes": 9049903,
-      "sha256": "38e21626942244e8c5c293db571d7be7a47da9e02895841ca58496a63a27d338"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-804545.mp3",
-      "bytes": 13641841,
-      "sha256": "dfb2acd495f8798fe28de658b6da5e18b7cc26260769e2b8aab8da8c7c704801"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-813017.mp3",
-      "bytes": 11523023,
-      "sha256": "8449d68d1ab2b9ff12280a082b3d8e983f5d818ec9035fbc067b1718e49779bb"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-813722.mp3",
-      "bytes": 11397929,
-      "sha256": "46a6d82c571d31a1bbe2750cd9c99bf9c376820068e2a115cf640278f900ac24"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-813957.mp3",
-      "bytes": 11768001,
-      "sha256": "b691582e8f62f3e94e578f7d77e423dd0a17ff3bad7c0221cbf47f1469469d22"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-814623.mp3",
-      "bytes": 9208837,
-      "sha256": "c25dd7c56b3beb5d971b866693b9f13e2ef7b10dbdf3a050c721082c7c5cb6e9"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-814815.mp3",
-      "bytes": 9380737,
-      "sha256": "5355ebdfb605ee50641d26b27b9f0ab5c888dddb2ccd69334ee18fab317e97c4"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-815428.mp3",
-      "bytes": 8812583,
-      "sha256": "abafdc7915d5c7d7705e5bff0e050ac51af26266b6f65084b767eece27e742e2"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-815627.mp3",
-      "bytes": 10331279,
-      "sha256": "54de079d230c6d430575671f917a28e77282f54bc811c8a17b1f1fb575cbfe64"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-815824.mp3",
-      "bytes": 9455129,
-      "sha256": "5cee83ebf2e92b18fe9ce9c1ed8f496f7ec74e30df260434b7a6f2f0bf333c09"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-817139.mp3",
-      "bytes": 7964937,
-      "sha256": "93a3430a448f396d7ef5cffa26dbe4c14f2407257f6a81facfb6817717523848"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-817598.mp3",
-      "bytes": 7495347,
-      "sha256": "584c18aa873578c659be04b18bc6e94941907d70cb44058b40397d9fc35e4fe2"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-818027.mp3",
-      "bytes": 9353967,
-      "sha256": "38cf2111317d890a89b6ff8a60fe0518c0407e62a9e64b3b89014a702c1fab3d"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-819198.mp3",
-      "bytes": 12716711,
-      "sha256": "6f82cf9e74da64f6e0a91ebeac55596eb92c683e9e032342818ddd4586313184"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-819625.mp3",
-      "bytes": 9389601,
-      "sha256": "06241b4da1a714389be45bb36f31b01a480ea264ef4a586da37c7512a9abd135"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-820105.mp3",
-      "bytes": 9999687,
-      "sha256": "7f146b47bd28b1826fd4e8cd6d316d4c3989054b44f1944c0c265ec34e343b66"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-820478.mp3",
-      "bytes": 8248511,
-      "sha256": "cdd3971b14f8388b51824a7f43f7a0a3a3f50bbd3c96cbc273fc709f5141ee37"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-820987.mp3",
-      "bytes": 12131713,
-      "sha256": "957a97a150e12925fd6b5f57531fbba602fc5c148ea17dcc023376e39ee93242"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-821796.mp3",
-      "bytes": 13243653,
-      "sha256": "a0e68fd3719191dcfa125593f4178b7295acfb5b62afe54e89dd7aef590fdaf5"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-822182.mp3",
-      "bytes": 11645431,
-      "sha256": "ace6748609bd19bf159c3cb5105dffc7f4c3bb1130eec4e01d2ddce990a17f70"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-825746.mp3",
-      "bytes": 11297417,
-      "sha256": "1af87d511e4cdc33d02d4faa935c91aa1bd9a9c876b01be88736e8927e5c659b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-826870.mp3",
-      "bytes": 9835745,
-      "sha256": "9f922a5ac57c052f6c06f7a05019523ba8f97368c8e7a906f26b9bfcc87631d8"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-827188.mp3",
-      "bytes": 9579527,
-      "sha256": "06bcc5fd6bb7fd0065fc3a2d461717eef29c339a1efee1b26815b7489b9f408d"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-827470.mp3",
-      "bytes": 12057335,
-      "sha256": "a6a44cb1688ec898938f5a802155ffcebbcf935bc9072ca804169834fc6ad132"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-828171.mp3",
-      "bytes": 10495879,
-      "sha256": "fa94c60f14f5f88a5b062e138788bf733fe0da1cd70045c0e7e08f3a786f6c44"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-829074.mp3",
-      "bytes": 9264101,
-      "sha256": "6ee6b67f5c239ad5f99e83ea2e322c36916de7e2d7f0ba693dc1680dbaf2bf4c"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2013-835853.mp3",
-      "bytes": 10230837,
-      "sha256": "5a7d1e83b424a34d0c4dbd064a713ef01c6bf387e83dd92fbcb4526b29e5a768"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-828595.mp3",
-      "bytes": 10448639,
-      "sha256": "daaf9bf02049dec40ef95fb6f202232390362d3462c7db010e88364df75e48ff"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-829124.mp3",
-      "bytes": 11926843,
-      "sha256": "78be766de82c3fc56e3a29a1c0e520921f91055cbf553bbe360acdd331f028bf"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-829601.mp3",
-      "bytes": 10939609,
-      "sha256": "1f3d1e8cd80119ae1a765274ed1313625d828da3dc564019ab008e80552ee69e"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-831033.mp3",
-      "bytes": 8861363,
-      "sha256": "053617b7aa3d559a2b3066d9c6d02602008350f1a56861147dd112a92cd124e3"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-832844.mp3",
-      "bytes": 11099701,
-      "sha256": "8d359df3b9a99cda3b69955682bc404237d289e0c4128370661a26c85f203790"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-834519.mp3",
-      "bytes": 8559579,
-      "sha256": "e6b2ebedd4b64e4c36d15b472b2f30bd44d3f4b99484bc1a535f9cb5eb8642bb"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-835011.mp3",
-      "bytes": 11367125,
-      "sha256": "5a050d5beac82a10272da133c6655579f0431891979a85543ecb238559ccaa58"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-835463.mp3",
-      "bytes": 10235633,
-      "sha256": "8939b7e48ed59f94bc7c58f515cb40522de00aa477f92bbaecfcfe07151c6299"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-836306.mp3",
-      "bytes": 8567481,
-      "sha256": "95dd5b7596f431ac3c81f236b664e5cf49336ef08b00e6bc23c6fcae2f898dda"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-836640.mp3",
-      "bytes": 8788791,
-      "sha256": "a27c83244e00a5ad9f98a3271c597f418370ccf9b25d6a4b4ee6e3c2e16beaa6"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2015-837207.mp3",
-      "bytes": 10283845,
-      "sha256": "985c9d9bf46ed3a58eca50cfedea7dee2ecfd09f6a2100f9e50706bbb441b873"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-895940.mp3",
-      "bytes": 9896847,
-      "sha256": "aae398d9d5c6cac4fde546b25fb45108be28f86f1416156940430c2a47b013f4"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-914344.mp3",
-      "bytes": 9635597,
-      "sha256": "220760fced4e768ef92a198b1d80181f1b6d17ed87ba442bb0baa16094fb7a2b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-914815.mp3",
-      "bytes": 9417905,
-      "sha256": "6ca1bf9c54de043868165ddf8455cb95a49639e13e96053968f6d2938e15905e"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-915256.mp3",
-      "bytes": 8056881,
-      "sha256": "93aac2700d996218b75dfd088c2fd8223d991c5935aa9262f43bf900d1ddcec6"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-916855.mp3",
-      "bytes": 6873971,
-      "sha256": "3d94fbd91d955d84992e9d90a1381ed0b2ac7c02368023f3ff368894a318f04e"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-917472.mp3",
-      "bytes": 10642805,
-      "sha256": "debc2bae3ce4ec76275defbdddda5a080cfcfb7089ebb733e668ec20146395b9"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-918064.mp3",
-      "bytes": 9447933,
-      "sha256": "456d474b90d8f4f98b2dac5bdb418ecd101cbb0c6863856efde1e32f1b33485c"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-918648.mp3",
-      "bytes": 9350011,
-      "sha256": "f64042c17120aceec17bf42d0b6cc8361d8e81102380057300cc47def5654b6c"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-919266.mp3",
-      "bytes": 10093773,
-      "sha256": "ece60715e8eb27b93ac1e725fa3d54526244fc228cd58efba678d7dc7a2490d2"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-919938.mp3",
-      "bytes": 8645599,
-      "sha256": "bd665bb80f1831537f536818d472878022584e864a000d276b338897f5af68f4"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-920581.mp3",
-      "bytes": 10246029,
-      "sha256": "ba7fcb8616946e364d4510f8290ac6fec460ed467e9f2fc18f685fb52a69f029"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-922164.mp3",
-      "bytes": 8308031,
-      "sha256": "5ad57e721d62e5fae5041b3b78bdacbd7762498e5fc075752bfb711fda6dde12"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-922702.mp3",
-      "bytes": 8901413,
-      "sha256": "0fc31797bc634e86b613cade42aae2145956e336fe5e484d5745363320b54c5b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-924766.mp3",
-      "bytes": 8747509,
-      "sha256": "2128a64a56d77526a0c4536fc39fc0867076967747a71d6a45df2b68d5fc1c29"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-925252.mp3",
-      "bytes": 8430315,
-      "sha256": "f6bfb7faceea7dec45ae8ed965cc1ec659e51d8ee25d8c0a60ca40c6793ec5b4"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-925688.mp3",
-      "bytes": 8765161,
-      "sha256": "9ba881d99ba0b042a53b55d805410f3b2f1942cb3d9c1fb13a4be53b9c139557"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-926466.mp3",
-      "bytes": 8592355,
-      "sha256": "383997a57857e018a33cdd0b445887cb0825856c245adb36fc80bb5bd4bcf5ce"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-926515.mp3",
-      "bytes": 8766157,
-      "sha256": "e921173ea503726b6d375c7afba9e5c6362179c87a2136f48d6299350038f746"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-926939.mp3",
-      "bytes": 8364917,
-      "sha256": "d1f4bd02388975bd6fb826037d50998e4b8b7d4ee3c48fda2e1cd3b1252a57e5"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2019-927357.mp3",
-      "bytes": 9155359,
-      "sha256": "25f65c59bf03a57e5105f66e0749dec487a4dc1ddef4c7453a9fd03847e02aa9"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-805284.mp3",
-      "bytes": 10232321,
-      "sha256": "2a4cc338605c45e7433ea90fbf1074f9b49df4faa9b5556b969fa22298f15906"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-807579.mp3",
-      "bytes": 13005111,
-      "sha256": "c938c4755d5015e38d4d9cca9d8ad564b01d2a11ed3967de4f8525cd3921fa32"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-809154.mp3",
-      "bytes": 11486489,
-      "sha256": "8defabd9c20a2b66b7123ac3db8e3e4b4642fb638f61482799273dc2e080fc4d"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-809638.mp3",
-      "bytes": 10932269,
-      "sha256": "38c38cd81535c08e32e2470e461f9c7f501fc5c68646bcd0d3957bd2e8a955ff"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-810021.mp3",
-      "bytes": 10812743,
-      "sha256": "24d63bca1722803ec0d466a2f8b149d152223d198ed91f5962270178c73ed56a"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-810799.mp3",
-      "bytes": 16231971,
-      "sha256": "52075d3674d6567a75e8abdb55054eb31e8d4ceeaab2cdefaa3c8f34af15f744"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-811271.mp3",
-      "bytes": 10375907,
-      "sha256": "77a076c662da3d4857bb954953b8e0aebe56726f9cf7bc32fb1028d362b0eb3b"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-811629.mp3",
-      "bytes": 10229077,
-      "sha256": "0cba30267588d28f36fe13c0e40849291fdfc996f80efe0e9364ebf90b6cd309"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-812109.mp3",
-      "bytes": 9793733,
-      "sha256": "53f5b6a26e64bca433f2a0b3d04c2620ef191d5b8231598ce55214ceaf944630"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-812482.mp3",
-      "bytes": 8903517,
-      "sha256": "8cfdaf4c6d85aec48e27734d132e7b75dbc4a270a7a4f28b68d7ac9d77cde92a"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2014-823979.mp3",
-      "bytes": 9876929,
-      "sha256": "0d1c59e0a5ecfb247ac151543b9996f86168578f20219689637739907ee6c9c6"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-896204.mp3",
-      "bytes": 11399255,
-      "sha256": "2bce0ed1436904408962075b13fc1386ab963963b105d572b660ca60d73563dd"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-906942.mp3",
-      "bytes": 13527751,
-      "sha256": "937565168f34a008caecf280696cb8e5f37e3887fcf3e76cd76eff644e0a16b7"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-907471.mp3",
-      "bytes": 9620261,
-      "sha256": "25fa84ed81500e5c35c19989eb4578c3b7b7a05be0a5403823c3a3e0e0e285b6"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-907820.mp3",
-      "bytes": 7571865,
-      "sha256": "cd48d32308a4b2284ecb8f38b12442540b9238dc9450850d05813043f29015bb"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-908891.mp3",
-      "bytes": 12519853,
-      "sha256": "4510c17d4d35f08d1649977f9b8caba11d1141d6b98975c49d7ac629da5d90be"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-909457.mp3",
-      "bytes": 10947401,
-      "sha256": "8b9099881cbd47c486874fb0c855f58787cd73625597360fef3085155155f83d"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-910062.mp3",
-      "bytes": 8744823,
-      "sha256": "1a33982dffb4790a2442155435bda0806eb05428946e0e58e0e63c8bf46dea8c"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-910607.mp3",
-      "bytes": 12226923,
-      "sha256": "882374d25decfe59ba8acdc8c41ad4c5f42fc2c8c773b5b2b88e7421ec743667"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-911170.mp3",
-      "bytes": 9730355,
-      "sha256": "8628e625fa90cd1417cbd9e05e56cf06d4d079d9ca650465824f893ba34ed130"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-912186.mp3",
-      "bytes": 9684167,
-      "sha256": "8c14f70f65a8ee9ab4692cb4998c8d8b7c1c6e05d6908f7d837077d55f2cc916"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-912683.mp3",
-      "bytes": 9649281,
-      "sha256": "b694d6c26eb1c5058caf63aac545fae8a18a2ea7df5a4bc9700a8674f6338b23"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-913217.mp3",
-      "bytes": 9826041,
-      "sha256": "abe5e1b37b3e0783279bd548660cd90f2bd57a03d23618af0b36de4e5e68b99d"
-    },
-    {
-      "key": "teitelbaum-pri-tzaddik-2018-913775.mp3",
-      "bytes": 9305587,
-      "sha256": "1b8dd28faef8f9cfb15405b4cef932c90aa950e8989097dcfdb4f5e3f220347a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-001.mp3",
-      "bytes": 3922751,
-      "sha256": "d0ac7a1c4516efdaeeb14630d10d7d3c00f018042b16ef247d9006a88d098be0"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-002.mp3",
-      "bytes": 17853017,
-      "sha256": "53249e51a01230db0d63a1343fa6cd6d9c877fc4f4f559f8ba7b087884e2b33f"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-003.mp3",
-      "bytes": 17678489,
-      "sha256": "c0a6984396fac05f8b5b5a7c80b78c24a4364a449597d0573f851453306daa15"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-004.mp3",
-      "bytes": 17370590,
-      "sha256": "02a64fd72b278ecd36a742ddbe59b2cfeed570f78e539f202144a5c16dc8de82"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-005.mp3",
-      "bytes": 16644730,
-      "sha256": "70eb9f807785c0d8de7d5babc43ca6fe737963b93bd35c5539487a0e2bd6e442"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-006.mp3",
-      "bytes": 18420527,
-      "sha256": "d94c5464d09df99fdfd68abb8ed3cb8d4ca5b6ebc03aa7209d9f906494c62a69"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-007.mp3",
-      "bytes": 19980659,
-      "sha256": "ec8661e8dc8b480f09c1c2910f2ec946d2fa79be2897b4e454d0b291a666f193"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-008.mp3",
-      "bytes": 17851123,
-      "sha256": "3185b1a2d08c8059892b6bb0dd16e7d6f28e2557c7f809a4d30ef73b9906e5e3"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-009.mp3",
-      "bytes": 16706974,
-      "sha256": "39e0b4a08490dc76aea708c1d58e647ed66c6ea57347c790b2c28e500a8b2747"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-010.mp3",
-      "bytes": 17430732,
-      "sha256": "e6e447cdd2be45be47ed7a95223548cd4a49272ea21aa24b93364c9e8d045974"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-011.mp3",
-      "bytes": 17539062,
-      "sha256": "f29bc9931b1025174a815a91c8e65017c5423237f5fdbe6891db9fd02b9623bc"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-012.mp3",
-      "bytes": 19050755,
-      "sha256": "82a64c1bf08386ff207d16d2129805229612c0dea23f00edd353f26f5f2890fa"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-013.mp3",
-      "bytes": 18601088,
-      "sha256": "a43919e10f4a5168c189d95c77be6136807ca951c1b5c9e7e7ef2464da6d9559"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-014.mp3",
-      "bytes": 15300700,
-      "sha256": "0a69d2e783e47e75139f7b18dd4485ad3bb60a4d9dab6966445a8f3e0a6745f4"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-015.mp3",
-      "bytes": 18470076,
-      "sha256": "cd807a2cf98baeeaf41c83cbd431e7bdf47cfbf874dadb8f9e21de60e20540b8"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-016.mp3",
-      "bytes": 17459407,
-      "sha256": "a015c09bdd3a10020254952f72315ed56fc8f2525e7a87c2b31f72acc6670dc1"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-122.mp3",
-      "bytes": 16711030,
-      "sha256": "979bcf741304ca44ef28a76f83e0b454d49eb008748866a59069989f14cc98fa"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-123.mp3",
-      "bytes": 21218250,
-      "sha256": "6c35ec9311c7e3e18a72f37c7f098444503ae29691c4b2ed5879dfa151eb3333"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-124.mp3",
-      "bytes": 15564230,
-      "sha256": "2279fd3dcd5f1017a9e43bf771591098d136a9c1ef724d9bf6403aada652fc0c"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-125.mp3",
-      "bytes": 18971839,
-      "sha256": "e74f7b6b7e9dc6a5a489a469f23d22963eefa557405db616da8849d6f91258ec"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-126.mp3",
-      "bytes": 18726168,
-      "sha256": "170c12c6f80844d49d8ba5d70c1bf787e8e17ba0458d43fac5876fcf9e15ebf6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-127.mp3",
-      "bytes": 17553793,
-      "sha256": "0a004ab2c6f84d6cad98452097f01e74b04e3bb2fc2905097021b6fdc55c827e"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-128.mp3",
-      "bytes": 20783468,
-      "sha256": "e60faf7ae649eb7d9f7b1b841d6556f480a69401bf14c063b5b1afba20805df2"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-017.mp3",
-      "bytes": 16860699,
-      "sha256": "93aec28dfe2b9a75b2385d3295b158ebb47fdc6454c992b8b938c0d4e782e7b3"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-018.mp3",
-      "bytes": 17680716,
-      "sha256": "6aacc8512eeec40138b817c3a2436d0aa174b46d8c87cdce9e489b6a79d395d4"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-019.mp3",
-      "bytes": 17172425,
-      "sha256": "e3bff9ea43b0a820c000d14247d4673532d141a1ecec34c6544c4a2a58706a67"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-020.mp3",
-      "bytes": 18469416,
-      "sha256": "53a4c709573ec6560914eb574e3ae87178bd3002a057d403e587adc136a7608e"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-021.mp3",
-      "bytes": 18772373,
-      "sha256": "750b46f7999cac1540ec670faf96cb7fe5aa967474fd1c5e478d2ac7badcc472"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-022.mp3",
-      "bytes": 12625552,
-      "sha256": "4e71bfcf1a327b62544a53b6d17aa8eefcadfe024c01a4004a2bdbf0937868e0"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-023.mp3",
-      "bytes": 16532321,
-      "sha256": "048c50c0ced81f070222962d8f2e0525a4cfa455f90c892ad108f9971c2ed3fb"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-024.mp3",
-      "bytes": 18887103,
-      "sha256": "6316e99cb721c448f7dd52800b4b4c5afd259e01239a5b373f60e489ee412a09"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-025.mp3",
-      "bytes": 17325398,
-      "sha256": "8639d3139f8e3ebd05b8e572f94df0d48c4e18c808e2b187ce5982a82f955a3c"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-026.mp3",
-      "bytes": 16564922,
-      "sha256": "56fda80765cbb724534c8219f446fcffcf23f76b84e86a2465f571b615326943"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-027.mp3",
-      "bytes": 18102334,
-      "sha256": "13eaf9ddfe11951643dd8404c59591c3bb49f52e4d16902a104eced4967dce6e"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-028.mp3",
-      "bytes": 18203650,
-      "sha256": "09939521e09fb82bff7b9cc2402a9d3b128be1fb898363d840f9729104495838"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-029.mp3",
-      "bytes": 16446985,
-      "sha256": "0a5898efe0f5436c340e9f45a78728a8d61998b6f462eec302e403eb6f261544"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-030.mp3",
-      "bytes": 16550411,
-      "sha256": "cab53882f398f479762402c2f703fcd92f1e759517f6d39c7fb5e153cec409b9"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-031.mp3",
-      "bytes": 11175532,
-      "sha256": "2adf6a2f8552399378b597097185d9a70a607e1078787e4828f4fe02d6689be6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-032.mp3",
-      "bytes": 16199197,
-      "sha256": "eda799268a0cb7ddf7500fdfe80499165e19b68eaacc5944eea039afa2232fc1"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-033.mp3",
-      "bytes": 17308862,
-      "sha256": "5a3114c1b4b71b6ccabb0cca8cc14c2093b8af7fad6d7b96a1192757c5918195"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-034.mp3",
-      "bytes": 14405501,
-      "sha256": "0cff94732ddd641ed598f455f1a0c393cbc1ff24653e2de6be4895346ac46a8e"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-035.mp3",
-      "bytes": 16616060,
-      "sha256": "4d84529915835acd6bb2038ef96ed3dc1acb247f49d5dd790e46134be65adea6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-036.mp3",
-      "bytes": 15845892,
-      "sha256": "49801b76ea4fcad9cfbabbb3befbd7114dd5cbcade7daa8a14b5bc097bf9d349"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-037.mp3",
-      "bytes": 18730424,
-      "sha256": "6fe6f61a9fb3883fb6495687825a2b1315b0ee31886acba392725703c556e981"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-038.mp3",
-      "bytes": 16963080,
-      "sha256": "a8669a5fc0d222220245f61177861f083cad597dda50c8999c01ea8ccf2e6698"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-039.mp3",
-      "bytes": 17542854,
-      "sha256": "fda51e51950820fb47f13cdd387b58dca80bc2717f930b4f0bbd40d544a0709c"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-040.mp3",
-      "bytes": 17946299,
-      "sha256": "3107e79cc7bac3c158286d1face42646c9555b535483243fec5396daf07278c4"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-041.mp3",
-      "bytes": 17700809,
-      "sha256": "7dff644fd23d5199b61a8f664f8f8cebe67036fcaa6e58f1f8310ff3e304753a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-042.mp3",
-      "bytes": 17331720,
-      "sha256": "10c27d4bb035bbbd1c0a2bcf2c4cab536296d03981c85bf5be612e956647de3a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-043.mp3",
-      "bytes": 16594467,
-      "sha256": "599a8c60ab2aa7372845822b78a02e0ae641f5f490c350045f0e9586f96284bf"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-044.mp3",
-      "bytes": 16311383,
-      "sha256": "6c448dcf1aadb0060fd991724e2c2b2d4fd95e6b6120b1ebed5d21d3ca8ef70a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-045.mp3",
-      "bytes": 15842734,
-      "sha256": "5655a882d648e326b649bbc5423e7431c99f23c5b2b0c8113d0f4c1ec71da481"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-046.mp3",
-      "bytes": 17395669,
-      "sha256": "d424570806e00e81a79c9e11a34d34c69977e0053eb55233629f1f298538aa68"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-047.mp3",
-      "bytes": 15953254,
-      "sha256": "a162cf95084d55880264d38190d6ac1ba1af69f0b561ed21c715c18a1ac09676"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-048.mp3",
-      "bytes": 15776469,
-      "sha256": "33101e80efff6da445915f5d1fc8ecb3d72217e8102447133a8c285ee48fbfc3"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-049.mp3",
-      "bytes": 18721180,
-      "sha256": "0f6da4bfe5a30d3976700182562fe1e73412636aec8de0213fcfe34a759c6e09"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-050.mp3",
-      "bytes": 21480905,
-      "sha256": "2faefe7d56604af4002126c7d22555d8c5464e2b4a7f9fca443113ba63206f93"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-051.mp3",
-      "bytes": 18544372,
-      "sha256": "a3b904783b0518a9e3bb1eea6995c4621363c92cb82da805e01d38626c28c2f9"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-052.mp3",
-      "bytes": 7597082,
-      "sha256": "476670aecf231faa46b06d8cbfb25d86574193e66ec7feb955181dd2f738d2f7"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-053.mp3",
-      "bytes": 18225939,
-      "sha256": "ed28e733eeb9e2d0194156733af0a13875cfb7aaf1e51cb36ca616491f69cf50"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-054.mp3",
-      "bytes": 16706344,
-      "sha256": "167762cd45206ba9f97dd18b8f3c222ff6eea7283430efdc2f186044f63fb09b"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-055.mp3",
-      "bytes": 18410250,
-      "sha256": "18b371878078899f615608db55f03b5b04b75181d441f34bb8e3075f83e1b4b3"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-056.mp3",
-      "bytes": 19654991,
-      "sha256": "bf234a1056f72433199d5fcc0c81bb06be6ec8e8a6e0abb77fd7ba7509d3cad6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-057.mp3",
-      "bytes": 17588420,
-      "sha256": "865502f1189d4e06657081c674a44be3eba5bb3a99ebc8f0d2262fa77f8d9cf6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-058.mp3",
-      "bytes": 17387488,
-      "sha256": "28bf33e7b8607307557cb2155db2fa81cdbde1be586eae1a589f560ff087a47d"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-059.mp3",
-      "bytes": 18645731,
-      "sha256": "24a4b67fda3c35ec3251670bd7def649ade3f18511d19ffa727dbf17c9d6ab9a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-060.mp3",
-      "bytes": 20497882,
-      "sha256": "16dd9a8e6223dc04c31cf1369ead0983e999b6cb21eaff0d99ad1f809cd3390c"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-061.mp3",
-      "bytes": 18334770,
-      "sha256": "fdcb1b12927ff3f7581baec91794704906ebff7f48ea9a67bb368e1c15434b82"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-062.mp3",
-      "bytes": 20099478,
-      "sha256": "01fc461546bc6736fb83f948dad671cb1da8942ddfd9f799c45a774dea5f9444"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-063.mp3",
-      "bytes": 20322201,
-      "sha256": "fe9ddae03b40c5a43f5f3228eab647ccccf9d5ebcd28ddbca0379693ffda7f67"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-064.mp3",
-      "bytes": 17192670,
-      "sha256": "6444d60247a95795d3e557d25c7ec842f86b8cb2d4df5328c8fde93908cd87f0"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-065.mp3",
-      "bytes": 19374716,
-      "sha256": "2da55f827254b409b9056da213b7e093de2b7805562fe57dcc318dd41220f7a4"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-066.mp3",
-      "bytes": 18308634,
-      "sha256": "d580699cdde3ece7461099c2af14da6cb1c6b78d4a1c0ccb275bcb101229bf88"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-067.mp3",
-      "bytes": 19267214,
-      "sha256": "ec95582ed31774c273655bb315672ea23d1d41d616eee21579de582659e83b72"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-068.mp3",
-      "bytes": 23206278,
-      "sha256": "89bf88520a57ed8a1d51c62edb6e467d2c18292f0d69f02c7ef3f4e0a5c33462"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-069.mp3",
-      "bytes": 20955887,
-      "sha256": "c1ab2a3facd6d85acd8a8fb37e7c2866dba17b16d7534f4b29c8799c484d6cc9"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-070.mp3",
-      "bytes": 23305522,
-      "sha256": "b42682360a0a3f11a1d08f94cff1c8421f0289e566e289f198119762e5aa318d"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-071.mp3",
-      "bytes": 19652595,
-      "sha256": "9b0db35143845708489dae046d69be2a744ddd9bee7436f0ab211a7ddf091e8c"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-072.mp3",
-      "bytes": 15990959,
-      "sha256": "6c0ab449af442195af8465067ee2b8ad95fc35e9fc6063e2d332ac71be54f3d6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-073.mp3",
-      "bytes": 19650401,
-      "sha256": "5a64ea700051f4313058910f94c133a691c1bbef2cbb1e5a2666291ef070c487"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-074.mp3",
-      "bytes": 18094353,
-      "sha256": "c1235bdf1031145e800726af818e73249bf96459c5431b9cc39d23ae1b44275d"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-075.mp3",
-      "bytes": 16895982,
-      "sha256": "7ddcc882fd3204771cb7529d5d1d0638dd8d54d34c08c0bd06d181bf90776f46"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-076.mp3",
-      "bytes": 17732282,
-      "sha256": "7836d594cde4a6e333d158d0cbe1e43425155bf43e4accdf58a1d69dfc7adc5d"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-077.mp3",
-      "bytes": 19419844,
-      "sha256": "8fac3f8e7bfaa575622e9ec409f5cfd8f75c68947873b94aba168cf9f0761e98"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-078.mp3",
-      "bytes": 18314394,
-      "sha256": "e24141926b7044074a57bd9a6b6086c46cd9b858a2e80a9575ab1898563b1851"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-079.mp3",
-      "bytes": 21925562,
-      "sha256": "a22bd0d6136d89260ef9ef6dddcfa223badb3a67e09a2b7ed49f70d3c6b166e5"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-080.mp3",
-      "bytes": 18377558,
-      "sha256": "fd0b95554324326a3c4325ef3391cfe84536a8c3577b8f3676cc5bb108d27cb4"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-081.mp3",
-      "bytes": 23203454,
-      "sha256": "4d2978a007e1872b64546ca1d590697aed5dee85d9b375a650ada61f870db06e"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-082.mp3",
-      "bytes": 22304607,
-      "sha256": "a980bd60b104678b95f71fc6c2283701f5e823c0f6f9baf749ba77bcf61595b1"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-083.mp3",
-      "bytes": 24796196,
-      "sha256": "5a3d8d658f81e736cdc71db2fb4ee713ec9214cf688eecd1486b8e67238e928d"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-084.mp3",
-      "bytes": 20225499,
-      "sha256": "6da3dbb084dcad77c8ef800d36c0904436542f5fc8460495fb878cff1acf4a0a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-085.mp3",
-      "bytes": 21161189,
-      "sha256": "25dddd1c4b4d6ab2f93d9bce6e86fbefa78525ce24afba4a477947cc8d7abf59"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-086.mp3",
-      "bytes": 18394830,
-      "sha256": "17b2e83d19bfdccaa068a49652c922d589aa37d684c74e4eed19806e7a802d98"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-087.mp3",
-      "bytes": 20998507,
-      "sha256": "222c8eb642b3e4409380a4c11946e33090f13306b0486b49fcb902ee77a2a262"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-088.mp3",
-      "bytes": 14429913,
-      "sha256": "e15ce32074cec7f8a7e74646978674897260345feda803e6d8c83c321462e5c0"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-089.mp3",
-      "bytes": 22016993,
-      "sha256": "3372c11b1bcfa2cd7d76e7298a0a2c727b2eca516f97744fecb14d7286dcce64"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-090.mp3",
-      "bytes": 19959826,
-      "sha256": "aaa60614f58aa0fad142da0d0deae19c7335d814f7b03ce10cb17734c8ccf969"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-091.mp3",
-      "bytes": 26166256,
-      "sha256": "2dd1348fa5b40cdbd27e709e34c25effbdaff9e1421fdbaeb2b1a251d5345c87"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-092.mp3",
-      "bytes": 22691913,
-      "sha256": "4acbb56989e847465dab0906be4964093029001aaa571c11d5eed627781aada1"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-093.mp3",
-      "bytes": 22431397,
-      "sha256": "f0ccf1376032ca6a714b99b30f526ec86ca29907b7c6cdd4c1e98dac2b16faff"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-094.mp3",
-      "bytes": 20708584,
-      "sha256": "b36b1b567be15d11408df52c34ed01058522cf9d5446407cfb02e2bd4e0085c2"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-095.mp3",
-      "bytes": 19813906,
-      "sha256": "d9b857ae8da1d39cbce0c3a737b9ac0e0f81a7445459078ed96ab00af4d1a34a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-096.mp3",
-      "bytes": 20007944,
-      "sha256": "fe698edc99b9400f4fd53c392d46ba05779994821eabc98406d8ea32dc6e84a3"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-097.mp3",
-      "bytes": 20052926,
-      "sha256": "a30c0de072add21acdf72de6671cf86788297940957f22c99cb5ef2edd70bd6f"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-098.mp3",
-      "bytes": 21553034,
-      "sha256": "badb33093ea7e7480cc3a3cfa25540fa3e53c17e46b7edc82f430a44003dd24b"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-099.mp3",
-      "bytes": 22908633,
-      "sha256": "ea0cd9b6f253593419041ea8acfa0357f36e85239e1a528d1dc454268e8e7b83"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-100.mp3",
-      "bytes": 24857786,
-      "sha256": "c29af265efa2c31adf2ccf032e9e9628e4ba25986ab11a419f3007818b131012"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-101.mp3",
-      "bytes": 21474076,
-      "sha256": "1358bca53d6c348066193c06770ab2fe16611f3560c3c81aaeaca3c462cffa94"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-102.mp3",
-      "bytes": 16657114,
-      "sha256": "65a356f023776388c65d4242548141bf715ae759fb3f11eb5df72df157c6394a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-103.mp3",
-      "bytes": 18985905,
-      "sha256": "b70f8236795674708ca29a6e478891d69ed4d94f81ad6fe87f4a4ec05687a182"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-104.mp3",
-      "bytes": 14548092,
-      "sha256": "1e0aeeb6a933eca72cd5f8bb7f855422b741f23a153f8f1c584926f567b10ca7"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-105.mp3",
-      "bytes": 16282988,
-      "sha256": "2b5be53a6f3b966f7e43ecf945891c4130e9a7878502ed9f388aeab501d28de1"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-106.mp3",
-      "bytes": 22183892,
-      "sha256": "b3e48090a0e471642bdb2caa9eb62d312f2800ff75a2666fefb2f3d7664833a9"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-107.mp3",
-      "bytes": 16658232,
-      "sha256": "a69d5f3a86256a2d1d971d95fc7b1a80ae4b19e26431e97763c61378eff9559a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-108.mp3",
-      "bytes": 18133419,
-      "sha256": "cb874d4944ef8b63167e57c5a47b0ce09e73a6b2c3cc1b502c099e0eafcebddc"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-109.mp3",
-      "bytes": 18417572,
-      "sha256": "adead216794b44a2b657f2af5321b7c727e042eb471e94c9206230dabd22c2d2"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-110.mp3",
-      "bytes": 18187503,
-      "sha256": "67351d4534e9cbbf79519371a53987083e0b80c5b1cee264412416677d7e117b"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-111.mp3",
-      "bytes": 18478731,
-      "sha256": "f1b2af2712ea9083160e73a460d90b5bbaa1b8dfef374b85326b4367414a9d86"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-112.mp3",
-      "bytes": 17676259,
-      "sha256": "5f0fb659bc9b75dba85e1579baa612aaa7c737d39e4a7f5e548437968bbe9443"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-113.mp3",
-      "bytes": 23434495,
-      "sha256": "7be54b1e0aeac02f94d5e33792d09a54099c222382e7001dcc355d71f77dd54a"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-114.mp3",
-      "bytes": 22750826,
-      "sha256": "d499d6e0e4e8a35d8f544d15d7f94025352956a72d11f83397f844062dcae6c5"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-115.mp3",
-      "bytes": 18019680,
-      "sha256": "13c9e8ed80da39b18f3ad3d8f9f0678fd036e60e9b64da9a65b167dde25d4184"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-116.mp3",
-      "bytes": 14511771,
-      "sha256": "a2eaeab37638b2513c7ee1deed8c8342e92a4b1bf9d5ae90e697bfa4219e80a6"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-117.mp3",
-      "bytes": 20963432,
-      "sha256": "385d9f43801203c219f7cf62b6b22f5e11d41dbe04f97287f37e1fc39a86a357"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-118.mp3",
-      "bytes": 21525464,
-      "sha256": "fc07edb5cab67e653d0f92304903503739fa40548837c2457bcb9049b6616403"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-119.mp3",
-      "bytes": 15738178,
-      "sha256": "513dc9f94e3240f9cd738533517cab503ff21cd428f9afb6a8aab0e342f5edbd"
-    },
-    {
-      "key": "haber-tzidkas-hatzaddik-121.mp3",
-      "bytes": 19950736,
-      "sha256": "2249e600dacff1de8e132fcd9ca9e9f26c18d5fc0582318866d8ec7c50901937"
-    }
-  ]
+ "release": "zakutinsky-audio",
+ "bucket": "akiva-audio",
+ "files": [
+  {
+   "key": "zakutinsky-2015-02-25-part-1-the-love-between-hashem-and-the-jewish-people.mp3",
+   "bytes": 32089153,
+   "sha256": "836c03061a513ae0894a26562c6b7d0e1a870f9c4793fe744a6a7c534a27afbf"
+  },
+  {
+   "key": "zakutinsky-2015-02-25-part-2-who-is-amalek.mp3",
+   "bytes": 27154225,
+   "sha256": "4619a9e4dc2dca2d176d24eb88a3404db59e611c772cfcabfa2f6f5cc267d98e"
+  },
+  {
+   "key": "zakutinsky-2015-03-04-part-3-mashiach-ben-david-and-mashiach-ben-yosef.mp3",
+   "bytes": 35839945,
+   "sha256": "56b7ebaca68fc3bdf3d0b3940b9be7286a2d14f70ce1ac5b9286ec7f4af328a9"
+  },
+  {
+   "key": "zakutinsky-2015-03-11-part-4-free-will-and-its-limits.mp3",
+   "bytes": 34257265,
+   "sha256": "34b8db718aa5e69c1a057577f858309bc64b4b56892979f610e8ca4e7e9e92d1"
+  },
+  {
+   "key": "zakutinsky-2015-03-18-part-5-the-tribe-of-dan-and-mashiach.mp3",
+   "bytes": 30013777,
+   "sha256": "13bd61d84c13f88b8ad7bb503201f21df9ff8512bf3ac07d70efc4fc2bc3c386"
+  },
+  {
+   "key": "zakutinsky-2015-03-25-part-6-pesach-and-the-jewish-people.mp3",
+   "bytes": 34884481,
+   "sha256": "fb71d337509da504138cbee4987b73b3df542e6029436be5032d8658c7e07483"
+  },
+  {
+   "key": "zakutinsky-2015-04-21-part-7-torah-shel-ba-al-peh.mp3",
+   "bytes": 32327161,
+   "sha256": "091767d2d04e3512e2479d8957c87f625746e41e9cf0d97fdd8e9a6e9293ed22"
+  },
+  {
+   "key": "zakutinsky-2015-04-28-part-8-torah-the-portion-of-every-jew.mp3",
+   "bytes": 31841041,
+   "sha256": "fbabfaca64b56ceb124f513f18b63b169e3289332ac6c8164be00da4523b7641"
+  },
+  {
+   "key": "zakutinsky-2015-05-06-part-9-the-deeper-meaning-behind-lag-b-omer.mp3",
+   "bytes": 33929041,
+   "sha256": "46e27f2a67623b7d5f4cb327869714f019bece41fd53e9600611049de1c51c2b"
+  },
+  {
+   "key": "zakutinsky-2015-05-13-part-10-universal-torah.mp3",
+   "bytes": 26221081,
+   "sha256": "028817dd5059b4ce30c86d794a168f8f587a983dbe73a3977b02ef472a0d1a3d"
+  },
+  {
+   "key": "zakutinsky-2015-05-20-part-11-the-3-loves-of-shavuot.mp3",
+   "bytes": 26485633,
+   "sha256": "7af04d1e18f48345948f9142b51cce12b8ccfd71dec0d8c740b09520a1b5fc7d"
+  },
+  {
+   "key": "zakutinsky-2015-06-03-part-12-talmud-bavli-vs-talmud-yerushalmi.mp3",
+   "bytes": 33866185,
+   "sha256": "38f5e84a92f0ab4da67d6e979f18e2d3c059eb026a20691023b37d4b7f0e35e9"
+  },
+  {
+   "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-2.mp3",
+   "bytes": 12794881,
+   "sha256": "55015e5157b5a7fc53e99e9a880eaedb339d7befd61d17289a7a0ac9ee905421"
+  },
+  {
+   "key": "zakutinsky-2015-06-17-talmud-bavli-vs-talmud-yerushalmi-part-3.mp3",
+   "bytes": 22669969,
+   "sha256": "8ef589992f609f256b63f21faf8010fe2147730e77ee9cb7fa615a7f9a033d94"
+  },
+  {
+   "key": "zakutinsky-2016-09-28-the-shofar-the-sound-of-confidence.mp3",
+   "bytes": 26852194,
+   "sha256": "474ad488d519ca6408ef1b39a30e9d672e68c0456526223d27cdd2eb9b129ce8"
+  },
+  {
+   "key": "zakutinsky-2016-11-02-the-heart-of-the-generation.mp3",
+   "bytes": 39949420,
+   "sha256": "4176a10baeae3c963caff644be79cd08c6cdcf5f3234b3907ac706b8586bf743"
+  },
+  {
+   "key": "zakutinsky-2016-11-09-avraham-and-david-connecting-the-2-ends.mp3",
+   "bytes": 40174634,
+   "sha256": "5507bbb810c46de3e0cedd147b332aff92f16a706b3580e497f353544efb8dbb"
+  },
+  {
+   "key": "zakutinsky-2016-11-16-perfecting-a-midda-through-its-opposite.mp3",
+   "bytes": 40406857,
+   "sha256": "861ce1d089762b5f14dfd4f794987ebfd8c695a27afdcdabb99a76025655c6d8"
+  },
+  {
+   "key": "zakutinsky-2016-11-23-parashat-chayei-sarah-and-yitzchaks-laughter.mp3",
+   "bytes": 38841295,
+   "sha256": "79ab5faaa167b8672df2b6e208024deab25b21d5d17a7eeb85881866a75c8bd5"
+  },
+  {
+   "key": "zakutinsky-2016-11-30-parashat-toldot-yaakov-and-mashiach.mp3",
+   "bytes": 37368617,
+   "sha256": "e2581857f901e98acb0cab07af543119307974ce1c3ec6a9e35155e5d4b45295"
+  },
+  {
+   "key": "zakutinsky-2016-12-07-how-to-live-forever.mp3",
+   "bytes": 42786332,
+   "sha256": "4bff804cd3660887abb7f3f432ec4b1e528489639285fbeea55a1315e4aa9b30"
+  },
+  {
+   "key": "zakutinsky-2016-12-15-parashat-vayishlach-binyamin-a-sign-of-weakness-and-strength.mp3",
+   "bytes": 42614100,
+   "sha256": "a8fe73a5e75c7cc166d1c73ac6a824be2e45a35b6c7a022f94233a59fe54d405"
+  },
+  {
+   "key": "zakutinsky-2016-12-21-the-mystery-of-chanukah.mp3",
+   "bytes": 38891892,
+   "sha256": "034d5493e6dd823bf49ccd79c7e35f837197fa43da2e2f25d917c3bde0fd0b61"
+  },
+  {
+   "key": "zakutinsky-2017-01-04-parashat-vayigash-the-two-sides-of-jewish-holiness.mp3",
+   "bytes": 34017473,
+   "sha256": "bacc718963133335821b22733483703878f0f49674e73077bb0afec1caf71e1e"
+  },
+  {
+   "key": "zakutinsky-2017-01-18-parashat-shemot.mp3",
+   "bytes": 28455074,
+   "sha256": "339cbda8fec27add3b38e0f43bb16c89cf58a472e989557fff1395dbcce3e6f2"
+  },
+  {
+   "key": "zakutinsky-2017-01-25-parashat-va-eira-the-2-systems-of-divine-providence.mp3",
+   "bytes": 33870679,
+   "sha256": "9406c233270d8734c0d2b386f03c1d33964f5421c115d7639671b0ded580c0b2"
+  },
+  {
+   "key": "zakutinsky-2017-02-09-parashat-beshalach-what-to-do-when-prayer-doesn-t-work.mp3",
+   "bytes": 38208747,
+   "sha256": "2fc8181030c309fb779d5a070211f453342b2228b404eb167678f8beb15265fa"
+  },
+  {
+   "key": "zakutinsky-2017-02-16-parashat-yitro-being-a-holy-fool.mp3",
+   "bytes": 21757741,
+   "sha256": "713b2b42478b0f1d62855156e050cd47cf5b3224022a57057a19c7c424f9f5da"
+  },
+  {
+   "key": "zakutinsky-2017-02-22-parashat-mishpatim-how-to-fix-old-neshamot.mp3",
+   "bytes": 36242792,
+   "sha256": "df11b64608f1cedffbf83bbae4bf7be8034dfd6a53bb3590bfa46b282a18c538"
+  },
+  {
+   "key": "zakutinsky-2017-03-02-purim-a-good-theme-for-meshloach-manot.mp3",
+   "bytes": 26159759,
+   "sha256": "f703d8a7ace8cb166cb6b9dbf628f07ce6376bbeb645b2a3a338e6d8b7147c60"
+  },
+  {
+   "key": "zakutinsky-2017-03-08-purim-purim-and-shushan-purim-why-2-days.mp3",
+   "bytes": 35811522,
+   "sha256": "6d14b8dbaaa6ced01abcf17a7b7d1374f48173441713d0093feb2e9eb31072d9"
+  },
+  {
+   "key": "zakutinsky-2017-03-22-parashat-hachodesh-know-yourself.mp3",
+   "bytes": 33566053,
+   "sha256": "3d9bc127bbdd8dcaed5cc26be91ce5e9da23905ab5650037ed74e8a324a10767"
+  },
+  {
+   "key": "zakutinsky-2017-03-29-pesach-being-remembered-by-hashem.mp3",
+   "bytes": 33827429,
+   "sha256": "997fd7f7b4dc8e7d36e75711f937bf74b0dc950672595eba351728c49e5f7899"
+  },
+  {
+   "key": "zakutinsky-2017-04-26-sefirat-haomer-the-secret-to-r-akiva-s-optimism.mp3",
+   "bytes": 37635321,
+   "sha256": "d30c7545b4e08ec8555e00ce330041dcbf31dc9b9da21effa1daf7ef70aeb3eb"
+  },
+  {
+   "key": "zakutinsky-2017-05-03-parashat-acharei-mot-kedoshim-vegetarianism-and-torah.mp3",
+   "bytes": 34844854,
+   "sha256": "445c45e483319ff7eab15e3738f48494b5540de4fec69f238659e7ef2ba337ce"
+  },
+  {
+   "key": "zakutinsky-2017-05-10-the-secret-of-lag-baomer.mp3",
+   "bytes": 32626236,
+   "sha256": "2ca532e3386437e565ebbaffe8aef54a16d9798c12b1209317b059e7b1ba1725"
+  },
+  {
+   "key": "zakutinsky-2017-05-17-parashat-behar-bechukotai-holding-on-to-details.mp3",
+   "bytes": 29117802,
+   "sha256": "64688c65198ec433ca5a70b2d1f8eb0f2c2d97d8ed058fb3d3bf5d65121cf09e"
+  },
+  {
+   "key": "zakutinsky-2017-05-24-shavuot-beauty-hidden-in-ugly-vessels.mp3",
+   "bytes": 27125459,
+   "sha256": "915a1a703c465addd00de23c31ec1d24f53cf331a553b328a7b390ed076c498e"
+  },
+  {
+   "key": "zakutinsky-2017-06-08-parashat-behalotcha-how-to-receive-a-beracha.mp3",
+   "bytes": 33225814,
+   "sha256": "f0ac0f920ce40d6ca6ab98b97b68e7f268802b93ffc8025d2f3fe70bf802da33"
+  },
+  {
+   "key": "zakutinsky-2017-06-15-parashat-shelach-balance-of-hishtadlut.mp3",
+   "bytes": 29171170,
+   "sha256": "6d22702cef7eef9d132c3f8b4858f8d6980063d97098cadf013c786e6ddc4550"
+  },
+  {
+   "key": "zakutinsky-2017-06-21-parashat-korach-we-will-need-teachers-when-mashiach-comes.mp3",
+   "bytes": 28611381,
+   "sha256": "4b20a46c08d981d2278bcb84fbac9ed1d8171f677bc88c60883f25270debb7d6"
+  },
+  {
+   "key": "zakutinsky-2017-06-28-parashat-chukat-the-well-of-miriam-and-the-secret-of-hishtad.mp3",
+   "bytes": 27467936,
+   "sha256": "1f38f79ec9ac036caff923b103bab01466948fe24729a5a04f45d3f3ad2a556c"
+  },
+  {
+   "key": "zakutinsky-2017-07-19-the-3-weeks-the-avodah-of-the-3-weeks.mp3",
+   "bytes": 26264508,
+   "sha256": "a2f83c06f915e8b9a4692789dc27300bece23d501438ba72f4f51f1bc9ed6956"
+  },
+  {
+   "key": "zakutinsky-2017-09-14-rosh-hashanah-dread-and-joy.mp3",
+   "bytes": 20620014,
+   "sha256": "7152bb23e32b4ce767ecca2becfd485516a8cb44132b74501000a8b26e478ca8"
+  },
+  {
+   "key": "zakutinsky-2017-10-18-parashat-noach-from-the-raven-to-the-dove-darkness-emerging.mp3",
+   "bytes": 30657396,
+   "sha256": "155f1ac56fdb07aa321432a745db01b2eaf422be7270c0ae1271142bcb6ae351"
+  },
+  {
+   "key": "zakutinsky-2017-10-25-parashat-lech-lecha-the-unity-within-war.mp3",
+   "bytes": 29136923,
+   "sha256": "54d1bc1e4e090a1a83509e71b3b2070b6e31e182efd95ce335fee651cdb45c12"
+  },
+  {
+   "key": "zakutinsky-2017-11-01-parashat-vayeira-believeing-in-hashem-is-believing-in-onesel.mp3",
+   "bytes": 30751916,
+   "sha256": "2fd9ffc0e077c47d7ed4b1ff7012183d18a1f5d7e11d0e909f153f63477fcc03"
+  },
+  {
+   "key": "zakutinsky-2017-11-08-parashat-chayei-sarah-think-good-and-it-will-be-good.mp3",
+   "bytes": 29380036,
+   "sha256": "d82af69ad696f18573833f05832164c18d24fd34f01ffe8193cdf092048d2301"
+  },
+  {
+   "key": "zakutinsky-2017-11-15-parashat-toldot-lentil-soup-and-the-fountain-of-youth.mp3",
+   "bytes": 30321954,
+   "sha256": "1cf3fc72c07363163baa6cfa8ba3b8d16ec1200fccb82ee39136f0986fb0d9a1"
+  },
+  {
+   "key": "zakutinsky-2017-11-22-parashat-vayetzei-rediscovering-jewish-intuition.mp3",
+   "bytes": 31663425,
+   "sha256": "037b6be42d0c1695d0a370a3f5e0a5582e71a437ce1d60db9c3bc5e58037c85d"
+  },
+  {
+   "key": "zakutinsky-2017-11-29-parashat-vayishlach-finding-perfection-in-shechem.mp3",
+   "bytes": 30488732,
+   "sha256": "71d7828221b56a0e16126556728b15913a1d6f011c6913b948a273c29c8cafc8"
+  },
+  {
+   "key": "zakutinsky-2017-12-06-parashat-vayeshev-uniting-yosef-and-yehuda-through-naftali.mp3",
+   "bytes": 31157289,
+   "sha256": "ae06bef8d15ace156f1cbdecf2667b23516cccf78ae307840f7d7206758afda3"
+  },
+  {
+   "key": "zakutinsky-2018-01-03-parashat-shemot-the-key-to-shemirat-halashon.mp3",
+   "bytes": 30956279,
+   "sha256": "478fecb2fe7301574a42ec244bdf50b4d2ba3ff40a100bc37620c1a0ecc787dd"
+  },
+  {
+   "key": "zakutinsky-2018-01-10-parashat-vaeira-why-would-mashiach-come-for-us.mp3",
+   "bytes": 28231072,
+   "sha256": "8388936a91a39623f63c70414dabcc4297677878ee8807f48596dcf0de128b83"
+  },
+  {
+   "key": "zakutinsky-2018-01-17-parashat-bo-dealing-with-doubt-the-lesson-of-the-locust.mp3",
+   "bytes": 34698333,
+   "sha256": "3b8a88f2d46674a4c4dba9c6ae99d988e3150192b0f140906a67d3fb655afc58"
+  },
+  {
+   "key": "zakutinsky-2018-01-24-parashat-beshalach-the-song-of-mashiach.mp3",
+   "bytes": 29151601,
+   "sha256": "01c95c3c3e115cfc4bfb9437ca117044102908735262ab834c6b310d364a8257"
+  },
+  {
+   "key": "zakutinsky-2018-02-07-parashat-mishpatim-from-shopping-to-shidduchim-everything-is.mp3",
+   "bytes": 29867923,
+   "sha256": "37af79f1a90f10e6c3a8b99c5ad89ff8a3867bf1bafbe1b54a695af5440ce67b"
+  },
+  {
+   "key": "zakutinsky-2018-02-14-parashat-terumah-mishkan-and-beit-hamikdash-2-paths-in-avoda.mp3",
+   "bytes": 23810453,
+   "sha256": "838cc8b429b39cf2ce0c072822ecc316155fd3fd3033aa0ba9ad4f90bb51728f"
+  },
+  {
+   "key": "zakutinsky-2018-02-21-parashat-zachor-defeating-amalek-with-the-power-of-shabbat.mp3",
+   "bytes": 29014133,
+   "sha256": "d5fef594da8431fb956e68f77af3ce2ab614e5119ddff11df15bc490fe9d591a"
+  },
+  {
+   "key": "zakutinsky-2018-03-14-parashat-hachodesh-receiving-the-gift-of-nissan.mp3",
+   "bytes": 28946812,
+   "sha256": "a79b5b19a4327a9e1bc28894ef2c645acf05a1a90e3fa6d76cdbeccaa25693fe"
+  },
+  {
+   "key": "zakutinsky-2018-03-20-parashat-tzav-the-mystery-of-the-korbanot.mp3",
+   "bytes": 24488809,
+   "sha256": "626684eb26bc2f110b6435a0bff7664761471e13407c8c7738833188c770b282"
+  },
+  {
+   "key": "zakutinsky-2018-04-11-parashat-shemini-learning-how-to-daven.mp3",
+   "bytes": 32501712,
+   "sha256": "cf6f28f690551f045bc73b0523186c3eae245e66a4d005feef8982f7fd6a18ae"
+  },
+  {
+   "key": "zakutinsky-2018-04-18-parashat-tazria-metzora-the-lesson-of-the-metzora-believe-in.mp3",
+   "bytes": 28909026,
+   "sha256": "3ff792465f220408c6c89fea49df0e258c92dd59b37ada2ae852773a60ed3dbe"
+  },
+  {
+   "key": "zakutinsky-2018-04-25-parashat-acharei-mot-kedoshim-health-and-fitness-in-avodat-h.mp3",
+   "bytes": 26983554,
+   "sha256": "74e3bb37740f5301e976979516acf3fe7223b0dc45f3a053fb72c4ec533f0341"
+  },
+  {
+   "key": "zakutinsky-2018-05-09-parashat-bahar-bechukoti-youre-never-alone.mp3",
+   "bytes": 30947322,
+   "sha256": "3a3a8327ac36921a389d8996c1d0e797255532d7b4599eae96edaa61ac1c4ce6"
+  },
+  {
+   "key": "zakutinsky-2018-05-16-shavuot-the-3-loaves-of-shavuot.mp3",
+   "bytes": 25888925,
+   "sha256": "58eb7867a217b57c218fd86a275a3e4da93bcb2b0d617812c44c7fbee25fe807"
+  },
+  {
+   "key": "zakutinsky-2018-06-13-parashat-korach-the-fight-between-tahara-and-chassidut.mp3",
+   "bytes": 33054017,
+   "sha256": "43e4baf2cd855f8582032bd15f4acac4316b8772baea4741f06e0c3dad6be1ab"
+  },
+  {
+   "key": "zakutinsky-2018-06-19-parashat-chukat-the-conquest-of-sichon-and-og-and-why-we-are.mp3",
+   "bytes": 30173429,
+   "sha256": "3dc91da7993c30ef474234e095a9a29bfafcfd43af70caf2deadc453c5165853"
+  },
+  {
+   "key": "zakutinsky-2018-07-18-parashat-devarim-chazon-finding-the-path-to-eretz-yisrael.mp3",
+   "bytes": 33037750,
+   "sha256": "4095d1d3a8d533cdbc4b96e7c69fe8760151e616727b93723e5859b38906c5c3"
+  },
+  {
+   "key": "zakutinsky-2019-11-12-parashat-vayeira-being-hashems-chariot.mp3",
+   "bytes": 24121893,
+   "sha256": "8aa6d61e177162da1df63966340a27814c5c0c255b487e09110c2df9be84983c"
+  },
+  {
+   "key": "zakutinsky-2024-09-12-ein-yaakov-uniting-moshiach-ben-yosef-and-moshiach-ben-david.mp3",
+   "bytes": 21105434,
+   "sha256": "b226617fb970dd70427fdbece527fcbd7c46a749c1121566a5852e029d828271"
+  },
+  {
+   "key": "zakutinsky-2025-09-02-farbregin-uniting-the-two-moshiachs.mp3",
+   "bytes": 47251628,
+   "sha256": "a63f60314b515ee30d352bead99c25f22460dcc54e01604ac58f47975958c703"
+  },
+  {
+   "key": "zakutinsky-2017-02-01-parashat-bo-entering-the-chamber-of-the-snake.mp3",
+   "bytes": 35456992,
+   "sha256": "be31bff751b6c8e0ebe16bad122915f2b4e6abce18a1a3256c72a4584fbe6c75"
+  },
+  {
+   "key": "oelbaum-chanukah-5782-the-exalted-place-of-higayon.mp3",
+   "bytes": 59283374,
+   "sha256": "bef9492d3127c09f92ee29dc4ccbb41396041b502c8ebbd5c612a82b491d97e1"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-01.mp3",
+   "bytes": 10955248,
+   "sha256": "f395d092beb2fc9fed96a566f2a08b09579d1032cee3f00ac7f60739cd0bd517"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-02.mp3",
+   "bytes": 15393656,
+   "sha256": "9f7050772c3ac9d42e8f1e0e59d3d18f6e0d95147a27889c142001ef0a976b5f"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-03.mp3",
+   "bytes": 14351992,
+   "sha256": "35eb910675c287b511a8aae84d4e95146b8b942e02eff05bb05b555bbb526a84"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-04.mp3",
+   "bytes": 17125464,
+   "sha256": "5d4b80a50e8c0e3d18d2024aae14bbed70bc0e3ce28279d9e613f7329fe0b7ee"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-05.mp3",
+   "bytes": 14830912,
+   "sha256": "3cd40e75b89717d4381c4c057f8f92d728e4981739f194a5c4265211d3301fcf"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-06.mp3",
+   "bytes": 16726624,
+   "sha256": "5f137ae0978bd5f48dee970f2151f35838450eac70250028ae2a0a88a3603886"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-07.mp3",
+   "bytes": 11922864,
+   "sha256": "39896141fc1ba20ec638866ef2e9d4ed2d9ff2077a36bf3cc41fee0beae5781b"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-08.mp3",
+   "bytes": 11865768,
+   "sha256": "c537bd12582176c3526538b8bf8f848875d276fe2b5b5ab266c8d9b18fd8ad05"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-09.mp3",
+   "bytes": 12717216,
+   "sha256": "2a9c8dd3b95901907752c66fb793927084149908e031a147b6022acfe7949f52"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-10.mp3",
+   "bytes": 15138648,
+   "sha256": "61eafad529f049f649c12c884e90b9264dd60bb789f1b96ad13b1e4302353fd8"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-11.mp3",
+   "bytes": 14345752,
+   "sha256": "c87829377ba911fee88610c2a46e9552b5cda0d156b1e8439586ad70b89c7a21"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-12.mp3",
+   "bytes": 15736232,
+   "sha256": "36b0788f447b76b7e9ed87270cb4c1b63652b792b140947d6e4c91acada09b35"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-13.mp3",
+   "bytes": 16836136,
+   "sha256": "7adc0983b4c2d618bc8ff3a02ae52f7e1b01b5e8ead4fd9d8e6d09f83d6fd8d9"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-14.mp3",
+   "bytes": 14053408,
+   "sha256": "7eec2d2f588029ac7db7996526cb52142512c32e52571a4b094ce32564cdd229"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-15.mp3",
+   "bytes": 15487152,
+   "sha256": "9a1e5fe7da0470995106e6b4e880efcc5389de5cc9a135325076397d342837d0"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-16.mp3",
+   "bytes": 11259240,
+   "sha256": "d9eef9e9cd9bf1e36f06377b4cbd335b12e81d1e1799cb6153bc08d957fd7edb"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-17.mp3",
+   "bytes": 14326512,
+   "sha256": "c454df66e34ef7f962420deaaf1ca97dc1993141d52faa121572de21b21aa856"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-18.mp3",
+   "bytes": 13538920,
+   "sha256": "d0637a41e9c884ca5c23f014591833641f15e1835952593c6dea598e8bc347de"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-19.mp3",
+   "bytes": 14222720,
+   "sha256": "cbe5a1992a401674fa4e370c8cbd034e71cbcbf5456825c0344e7f200e515189"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-20.mp3",
+   "bytes": 13948680,
+   "sha256": "e6d4f931429c8814ad908087a6c6f0094840bbe5ce2be63455ad708f74e27fa9"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-21.mp3",
+   "bytes": 13493888,
+   "sha256": "19c660fd5c622e933c9c705a7a939dba9e1648d51777216e595d6d20cceb9266"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-22.mp3",
+   "bytes": 11764576,
+   "sha256": "2a2b34c9da5439d3ce025b075e262c511d27795f97d65577567b28f9e46de3fd"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-23.mp3",
+   "bytes": 13439184,
+   "sha256": "839a98b30b8f0d668ebfd45b7f352db80f3947be2d38f191a80dd0cf8be79804"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-24.mp3",
+   "bytes": 14748960,
+   "sha256": "ec5073bd9d15c9562755ccf7717f8200c0917fa22126f9bd2515433d08f2f695"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-25.mp3",
+   "bytes": 14441328,
+   "sha256": "887156eb95042ad519689eb047947a397ee7a8a041a11fa30f29e812e0e4ad79"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-26.mp3",
+   "bytes": 16013704,
+   "sha256": "903d27c807cbc8e8c9d2ae7a03160b7ff2b6988775285ed919828f02a03de0c1"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-27.mp3",
+   "bytes": 12344272,
+   "sha256": "e8505991a8c87c17bc7c0ec9bffe2f2493e8c0c4dfaebb4387231d3d128e7376"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-28.mp3",
+   "bytes": 12403032,
+   "sha256": "c707d85c070c8b6bf96585108eae2186d65caf2d8cbdd896d648cb04967cf32e"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-29.mp3",
+   "bytes": 10908240,
+   "sha256": "8d2e00c204b851a63e3cfda5e32ae02d7a988e3f5f9d541418a2f783b5612f34"
+  },
+  {
+   "key": "oelbaum-reb-tzadok-hakohen-part-30.mp3",
+   "bytes": 16185408,
+   "sha256": "beae0309fd7d9d4407b1cbe06da1f7acc0d719aae6132934a730c08b392f6c35"
+  },
+  {
+   "key": "weinberger-rav-tzadok-26-speaking-hearing-and-seeing-in-the-three-weeks.mp3",
+   "bytes": 17527867,
+   "sha256": "8f150854865de48048a4e5faec15dbdf5920ebdf8a06ec036afa78e020b83493"
+  },
+  {
+   "key": "weinberger-rav-tzadok-27-sefer-devarim-is-the-beginning-of-the-oral-torah.mp3",
+   "bytes": 17913532,
+   "sha256": "a4a1b3e57c924eccc1546a0f13534d8874b22b7abc7c845adbcee5c06a00d118"
+  },
+  {
+   "key": "weinberger-rav-tzadok-23-spiritual-dimensions-of-shabbos-revealed.mp3",
+   "bytes": 19598814,
+   "sha256": "41c7a2b2539f6c5371737a034709a8ddb1d668c4cbd66b617cc11ddf0fa24cbf"
+  },
+  {
+   "key": "weinberger-rav-tzadok-24-the-power-of-the-shabbos-meals-and-melaveh-malkah.mp3",
+   "bytes": 19717575,
+   "sha256": "980d48002d936a9ec78224ff22a8ed7c872e3aa26824488eb10ab7cc3cb872a0"
+  },
+  {
+   "key": "weinberger-rav-tzadok-25-the-deeper-reasons-for-korachs-rebellion.mp3",
+   "bytes": 19496467,
+   "sha256": "b70f8abc8aded4c23ea11ea0eb97d97c969f4f64bec3377ceb77494517a063b3"
+  },
+  {
+   "key": "weinberger-rav-tzadok-28-the-difference-between-yaakov-and-yisroel.mp3",
+   "bytes": 18853069,
+   "sha256": "3065dc7db6a599d0a7bb159c322b6c4119e165dce1132584395c351542f3c5fd"
+  },
+  {
+   "key": "weinberger-rav-tzadok-02-a-glimpse-from-his-work-pri-tzaddik.mp3",
+   "bytes": 18774041,
+   "sha256": "c1e54c0f790b578b86968d8abdfc532ba48b15e319be3dbfb3985b9abf43453d"
+  },
+  {
+   "key": "weinberger-rav-tzadok-03-turning-our-weaknesses-into-strengths.mp3",
+   "bytes": 19563428,
+   "sha256": "77a264c91d9f8c5ec662bcae73bfa7c89adb8d362ada75d83aacd1f8bd012580"
+  },
+  {
+   "key": "weinberger-rav-tzadok-04-help-from-god-is-the-highest-level-of-defeating-the-evil-inclination.mp3",
+   "bytes": 19653196,
+   "sha256": "eb2903e2f6a799621ff23fef97e2e1561ad1894610db9375f554365013b651a0"
+  },
+  {
+   "key": "weinberger-rav-tzadok-05-whats-in-a-name.mp3",
+   "bytes": 21158898,
+   "sha256": "bd95744432c76977f98af1e94c838c5ad83328f9125c56244ef7e639b1920983"
+  },
+  {
+   "key": "weinberger-rav-tzadok-06-integrating-knowledge-of-the-mind-and-the-heart.mp3",
+   "bytes": 18230183,
+   "sha256": "e9bea1165aeeca25972fb7775099328d83850fd6361020a27b8abefae2044b7e"
+  },
+  {
+   "key": "weinberger-rav-tzadok-07-the-essential-way-of-relieving-ourselves-from-suffering-in-gehinnom.mp3",
+   "bytes": 20454337,
+   "sha256": "d919bf2351b522ea30225745c8dc7eef21e13d5ae8e2f0eb72856e898595e958"
+  },
+  {
+   "key": "weinberger-rav-tzadok-08-creation-and-maintenance-of-this-world-through-speech.mp3",
+   "bytes": 18708992,
+   "sha256": "c5181666e678b237ffa31aefe5b540d1ae72e429d75ee52a65d9d7f74f591454"
+  },
+  {
+   "key": "weinberger-rav-tzadok-09-what-really-lies-in-the-heart-of-the-wicked.mp3",
+   "bytes": 18400771,
+   "sha256": "08499b46d49221ec4b70941cca5aa5661dbcb117efc40c3f6ab8a78ffefd3049"
+  },
+  {
+   "key": "weinberger-rav-tzadok-10-the-holiness-of-shabbos.mp3",
+   "bytes": 18694947,
+   "sha256": "a6f54fe0b5bb95567a927bb91a68b1bcdfce16db5541604a8f307144ee46eb3b"
+  },
+  {
+   "key": "weinberger-rav-tzadok-11-shabbos-is-the-way-to-combat-the-three-cardinal-sins.mp3",
+   "bytes": 19613428,
+   "sha256": "f9e86dea9411e141475a5cea78ade43f8d1f1edc321ca91d4a9ad139cd8f70d3"
+  },
+  {
+   "key": "weinberger-rav-tzadok-01-insights-into-his-life-and-works.mp3",
+   "bytes": 20482733,
+   "sha256": "09be1ac2f68a3f46170d7a9adf347d53d18d7fa9e6fcc3d8eb07d233d00cd409"
+  },
+  {
+   "key": "weinberger-rav-tzadok-12-the-forefathers-enabled-us-to-stand-on-the-shoulders-of-giants.mp3",
+   "bytes": 18617625,
+   "sha256": "6f5c623e055b540bcdb34fb03561f77cbdce25b5a9c8b353d465123d29c047ed"
+  },
+  {
+   "key": "weinberger-rav-tzadok-13-the-role-of-shabbos-in-jewish-life.mp3",
+   "bytes": 19719435,
+   "sha256": "628dcda662a390b734e1a2432bb03b23b6eb4020885f66d65395e36e4ee5d9a9"
+  },
+  {
+   "key": "weinberger-rav-tzadok-14-yaakov-and-esav-good-and-bad.mp3",
+   "bytes": 15907816,
+   "sha256": "522301f742272cd348bcdf8af3ae3a3ef9029104255c03f0e3af322f73f38d18"
+  },
+  {
+   "key": "weinberger-rav-tzadok-15-the-jews-essential-connection-to-holiness.mp3",
+   "bytes": 17332006,
+   "sha256": "29fb18202c33e82258986858ecb5a9cd127929d986fcc6baca2376fc5ee1dbf2"
+  },
+  {
+   "key": "weinberger-rav-tzadok-16-forging-a-permanent-connection-to-holiness-through-fear-of-hashem.mp3",
+   "bytes": 18602182,
+   "sha256": "08e11b4ab8fa98a49f2fcb79f759bf78fdc793417dd46c9d26da131ba1d909c6"
+  },
+  {
+   "key": "weinberger-rav-tzadok-17-everything-is-in-the-hands-of-hashem-except-fear-of-hashem.mp3",
+   "bytes": 18303018,
+   "sha256": "739c2b3d3eef57ec1ae7c739d15b7b7bf7b42cc5760ccccfe46bf319d8f84f1f"
+  },
+  {
+   "key": "weinberger-rav-tzadok-18-the-power-of-just-being-born-a-jew.mp3",
+   "bytes": 18451424,
+   "sha256": "7a570d642c4f8c8edea50035ade3b3b2f7a192e7896daab80da592b48af74314"
+  },
+  {
+   "key": "weinberger-rav-tzadok-19-the-shabbos-meal-of-yitzchak-avinu.mp3",
+   "bytes": 21038251,
+   "sha256": "0becd20e621426baa41f28efb5d53bc4820acc5d61fd491773fa434af6bdb249"
+  },
+  {
+   "key": "weinberger-rav-tzadok-20-inspiring-teachings-on-teshuvah.mp3",
+   "bytes": 19745839,
+   "sha256": "fe1afdb8ff27caf6d17e4db29236564717c5e46b773a28b9be1083e695f1bb62"
+  },
+  {
+   "key": "weinberger-rav-tzadok-21-yitzchak-and-esav.mp3",
+   "bytes": 20210475,
+   "sha256": "d0d6ca868c289ba8a9b2a8909c9f446edf7d293b557186f80efd17d49b64707c"
+  },
+  {
+   "key": "weinberger-rav-tzadok-22-yaakov-was-the-man-of-truth.mp3",
+   "bytes": 19932743,
+   "sha256": "93070fda43d5f332dafeec3ffa363ef4e615fd4819ebe8cd780f4bfe5db857d6"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-beshalach-tu-bishvat-5775.mp3",
+   "bytes": 20611645,
+   "sha256": "22694e2c686093f047ac7a199d012b75ef5be94c159f6eed319a01148356ca75"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-bo-5775.mp3",
+   "bytes": 19697855,
+   "sha256": "b09d11cd15186650268dfaf30944cb26a76c38ab5deb5236244f897db45eda3c"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-ki-savo-5774.mp3",
+   "bytes": 20406649,
+   "sha256": "e82d4633d514a5b470db8da74abe2ae660371eab607aa8393c8278d622e4ec02"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-shoftim-5774.mp3",
+   "bytes": 20868223,
+   "sha256": "00ca87a8385e751032d910d3c87ad4e7414a5d464fd565a3ae760c23c2cb71d4"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-vayeira-5775.mp3",
+   "bytes": 18993917,
+   "sha256": "c2ef43c07a0181d2ff0ff0095cc30d9ae365d81dc3239ba5e1c062a828ca2435"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-mishpatim-shekalim-5775.mp3",
+   "bytes": 20725221,
+   "sha256": "ce9c96141537b42bf704c007d7a3d5d7f15097ec1f838ffe93a94c44e4246273"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-parah-5775.mp3",
+   "bytes": 19729029,
+   "sha256": "c6d760bc6ae1021f84c0f7da1ff10e160f2c1b507092d9734e1fa0c2c09318ff"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-terumah-5775.mp3",
+   "bytes": 19278815,
+   "sha256": "4b3bee4b6adda1dd8e15e7b73d0178a33e1fa45c0ed03fb5514bf100eac8a8bc"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-yisro-5775.mp3",
+   "bytes": 19682535,
+   "sha256": "7f78acee076cef40affa0119377e5e727c5adadd04784047a207ad21440d8ca6"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-zachor-purim-5775.mp3",
+   "bytes": 20007321,
+   "sha256": "4ff66937f8f544134b22a7ce34d35d37a08fcc0c9783808b809cd0c5d113345e"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-acharei-mos-kedoshim-5775.mp3",
+   "bytes": 22746737,
+   "sha256": "e37c6915efadf3baacb20cad35c3712731a55d3572bb1960d6f72313cca61596"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-shemini-5775.mp3",
+   "bytes": 22432251,
+   "sha256": "3114c03f18493e487ea3a1eb49b69dc77380a420a46937f8c154ca4e0647bdb9"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-tazria-metzora-5775.mp3",
+   "bytes": 21669473,
+   "sha256": "f2dad4f08b1aa67d571064a44929b5b3ffd934c8771e28d0d3368c6b6adcda3e"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-vayikra-5775.mp3",
+   "bytes": 20383213,
+   "sha256": "ae0e87e57576b5b68300fd3a16b58c83a5070f1efa76a396cc67a84c82e71da0"
+  },
+  {
+   "key": "weinberg-pri-tzaddik-tzav-shabbos-hagadol-5775.mp3",
+   "bytes": 18773187,
+   "sha256": "9e3b80a35ba51cbc682bfd4dd1bf44af59ad7dd6a0834cd78a0b40487766c98b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2012-797913.mp3",
+   "bytes": 10018733,
+   "sha256": "2356baf00312460c1430da43b7502b2f4833f4f93188535caf3974d98a76874f"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-797380.mp3",
+   "bytes": 9228833,
+   "sha256": "f0cda327cdd3cc85b84fba25b1c86fc941c868a88ad49faccec71b06a80ac0c9"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-797761.mp3",
+   "bytes": 11514717,
+   "sha256": "6e0b4f2b75d51f37782b1dc6f00c48861585ee7c8591e006c2299a0cc8701445"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-798222.mp3",
+   "bytes": 9676095,
+   "sha256": "5f4a269e06f10d0b14f4932f7c81b500fd971e2591ea1e228ecf3c7de6187388"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-798615.mp3",
+   "bytes": 9155617,
+   "sha256": "35963c0df61d5375846e5e72e2d7a810fc4391770ca8255c5f7b2e78a3fb53cf"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-799017.mp3",
+   "bytes": 9506791,
+   "sha256": "9613f47c7ea8616cdf7bc4854f738b06c5b98a0c89e9adfc6c8514ea84463e4e"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-799446.mp3",
+   "bytes": 9671535,
+   "sha256": "0c81aae76c61a89cc204ddbee7bc549a4a18643403b47703a6149aa0b0412d51"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-799742.mp3",
+   "bytes": 10491949,
+   "sha256": "fa14912ce79ae93ee2ce4e5599269716c9ea34051e5e64d594e508382708f1fc"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-800196.mp3",
+   "bytes": 14953507,
+   "sha256": "5c7319e0ab58bbcbd3f74173462bafc030f079e80fe9c46537268502a9ee431c"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-800577.mp3",
+   "bytes": 9333369,
+   "sha256": "58767f7cc3e25a0fed2675e8b672755ca2a84fc6c395ba28735fb3b10ae27a78"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-800960.mp3",
+   "bytes": 8593459,
+   "sha256": "f80452eea7109540ede7eb82110ded3b751e5c841be78cfde31663dcd829f57b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-801900.mp3",
+   "bytes": 15675485,
+   "sha256": "2ffe1c6a68fcc10556eb9f74ee84ef70601db59eb16630210e9457ab225ce5fa"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-802269.mp3",
+   "bytes": 14300821,
+   "sha256": "312aa732fdb85ebfca023364d7ea83d5097316cfec0daef290cb15a959d73e1b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-802735.mp3",
+   "bytes": 13040065,
+   "sha256": "f13585d9fe074ef69600d91d7f54749b7757f12168e23ff93bf74f136aa31354"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-813359.mp3",
+   "bytes": 9938421,
+   "sha256": "277316cfbde74aeb0a01658fa34a262629209d44d26fa97eb1f99a11a1dcbf45"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-803291.mp3",
+   "bytes": 9049903,
+   "sha256": "38e21626942244e8c5c293db571d7be7a47da9e02895841ca58496a63a27d338"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-804545.mp3",
+   "bytes": 13641841,
+   "sha256": "dfb2acd495f8798fe28de658b6da5e18b7cc26260769e2b8aab8da8c7c704801"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-813017.mp3",
+   "bytes": 11523023,
+   "sha256": "8449d68d1ab2b9ff12280a082b3d8e983f5d818ec9035fbc067b1718e49779bb"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-813722.mp3",
+   "bytes": 11397929,
+   "sha256": "46a6d82c571d31a1bbe2750cd9c99bf9c376820068e2a115cf640278f900ac24"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-813957.mp3",
+   "bytes": 11768001,
+   "sha256": "b691582e8f62f3e94e578f7d77e423dd0a17ff3bad7c0221cbf47f1469469d22"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-814623.mp3",
+   "bytes": 9208837,
+   "sha256": "c25dd7c56b3beb5d971b866693b9f13e2ef7b10dbdf3a050c721082c7c5cb6e9"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-814815.mp3",
+   "bytes": 9380737,
+   "sha256": "5355ebdfb605ee50641d26b27b9f0ab5c888dddb2ccd69334ee18fab317e97c4"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-815428.mp3",
+   "bytes": 8812583,
+   "sha256": "abafdc7915d5c7d7705e5bff0e050ac51af26266b6f65084b767eece27e742e2"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-815627.mp3",
+   "bytes": 10331279,
+   "sha256": "54de079d230c6d430575671f917a28e77282f54bc811c8a17b1f1fb575cbfe64"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-815824.mp3",
+   "bytes": 9455129,
+   "sha256": "5cee83ebf2e92b18fe9ce9c1ed8f496f7ec74e30df260434b7a6f2f0bf333c09"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-817139.mp3",
+   "bytes": 7964937,
+   "sha256": "93a3430a448f396d7ef5cffa26dbe4c14f2407257f6a81facfb6817717523848"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-817598.mp3",
+   "bytes": 7495347,
+   "sha256": "584c18aa873578c659be04b18bc6e94941907d70cb44058b40397d9fc35e4fe2"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-818027.mp3",
+   "bytes": 9353967,
+   "sha256": "38cf2111317d890a89b6ff8a60fe0518c0407e62a9e64b3b89014a702c1fab3d"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-819198.mp3",
+   "bytes": 12716711,
+   "sha256": "6f82cf9e74da64f6e0a91ebeac55596eb92c683e9e032342818ddd4586313184"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-819625.mp3",
+   "bytes": 9389601,
+   "sha256": "06241b4da1a714389be45bb36f31b01a480ea264ef4a586da37c7512a9abd135"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-820105.mp3",
+   "bytes": 9999687,
+   "sha256": "7f146b47bd28b1826fd4e8cd6d316d4c3989054b44f1944c0c265ec34e343b66"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-820478.mp3",
+   "bytes": 8248511,
+   "sha256": "cdd3971b14f8388b51824a7f43f7a0a3a3f50bbd3c96cbc273fc709f5141ee37"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-820987.mp3",
+   "bytes": 12131713,
+   "sha256": "957a97a150e12925fd6b5f57531fbba602fc5c148ea17dcc023376e39ee93242"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-821796.mp3",
+   "bytes": 13243653,
+   "sha256": "a0e68fd3719191dcfa125593f4178b7295acfb5b62afe54e89dd7aef590fdaf5"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-822182.mp3",
+   "bytes": 11645431,
+   "sha256": "ace6748609bd19bf159c3cb5105dffc7f4c3bb1130eec4e01d2ddce990a17f70"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-825746.mp3",
+   "bytes": 11297417,
+   "sha256": "1af87d511e4cdc33d02d4faa935c91aa1bd9a9c876b01be88736e8927e5c659b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-826870.mp3",
+   "bytes": 9835745,
+   "sha256": "9f922a5ac57c052f6c06f7a05019523ba8f97368c8e7a906f26b9bfcc87631d8"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-827188.mp3",
+   "bytes": 9579527,
+   "sha256": "06bcc5fd6bb7fd0065fc3a2d461717eef29c339a1efee1b26815b7489b9f408d"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-827470.mp3",
+   "bytes": 12057335,
+   "sha256": "a6a44cb1688ec898938f5a802155ffcebbcf935bc9072ca804169834fc6ad132"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-828171.mp3",
+   "bytes": 10495879,
+   "sha256": "fa94c60f14f5f88a5b062e138788bf733fe0da1cd70045c0e7e08f3a786f6c44"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-829074.mp3",
+   "bytes": 9264101,
+   "sha256": "6ee6b67f5c239ad5f99e83ea2e322c36916de7e2d7f0ba693dc1680dbaf2bf4c"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2013-835853.mp3",
+   "bytes": 10230837,
+   "sha256": "5a7d1e83b424a34d0c4dbd064a713ef01c6bf387e83dd92fbcb4526b29e5a768"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-828595.mp3",
+   "bytes": 10448639,
+   "sha256": "daaf9bf02049dec40ef95fb6f202232390362d3462c7db010e88364df75e48ff"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-829124.mp3",
+   "bytes": 11926843,
+   "sha256": "78be766de82c3fc56e3a29a1c0e520921f91055cbf553bbe360acdd331f028bf"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-829601.mp3",
+   "bytes": 10939609,
+   "sha256": "1f3d1e8cd80119ae1a765274ed1313625d828da3dc564019ab008e80552ee69e"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-831033.mp3",
+   "bytes": 8861363,
+   "sha256": "053617b7aa3d559a2b3066d9c6d02602008350f1a56861147dd112a92cd124e3"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-832844.mp3",
+   "bytes": 11099701,
+   "sha256": "8d359df3b9a99cda3b69955682bc404237d289e0c4128370661a26c85f203790"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-834519.mp3",
+   "bytes": 8559579,
+   "sha256": "e6b2ebedd4b64e4c36d15b472b2f30bd44d3f4b99484bc1a535f9cb5eb8642bb"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-835011.mp3",
+   "bytes": 11367125,
+   "sha256": "5a050d5beac82a10272da133c6655579f0431891979a85543ecb238559ccaa58"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-835463.mp3",
+   "bytes": 10235633,
+   "sha256": "8939b7e48ed59f94bc7c58f515cb40522de00aa477f92bbaecfcfe07151c6299"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-836306.mp3",
+   "bytes": 8567481,
+   "sha256": "95dd5b7596f431ac3c81f236b664e5cf49336ef08b00e6bc23c6fcae2f898dda"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-836640.mp3",
+   "bytes": 8788791,
+   "sha256": "a27c83244e00a5ad9f98a3271c597f418370ccf9b25d6a4b4ee6e3c2e16beaa6"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2015-837207.mp3",
+   "bytes": 10283845,
+   "sha256": "985c9d9bf46ed3a58eca50cfedea7dee2ecfd09f6a2100f9e50706bbb441b873"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-895940.mp3",
+   "bytes": 9896847,
+   "sha256": "aae398d9d5c6cac4fde546b25fb45108be28f86f1416156940430c2a47b013f4"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-914344.mp3",
+   "bytes": 9635597,
+   "sha256": "220760fced4e768ef92a198b1d80181f1b6d17ed87ba442bb0baa16094fb7a2b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-914815.mp3",
+   "bytes": 9417905,
+   "sha256": "6ca1bf9c54de043868165ddf8455cb95a49639e13e96053968f6d2938e15905e"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-915256.mp3",
+   "bytes": 8056881,
+   "sha256": "93aac2700d996218b75dfd088c2fd8223d991c5935aa9262f43bf900d1ddcec6"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-916855.mp3",
+   "bytes": 6873971,
+   "sha256": "3d94fbd91d955d84992e9d90a1381ed0b2ac7c02368023f3ff368894a318f04e"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-917472.mp3",
+   "bytes": 10642805,
+   "sha256": "debc2bae3ce4ec76275defbdddda5a080cfcfb7089ebb733e668ec20146395b9"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-918064.mp3",
+   "bytes": 9447933,
+   "sha256": "456d474b90d8f4f98b2dac5bdb418ecd101cbb0c6863856efde1e32f1b33485c"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-918648.mp3",
+   "bytes": 9350011,
+   "sha256": "f64042c17120aceec17bf42d0b6cc8361d8e81102380057300cc47def5654b6c"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-919266.mp3",
+   "bytes": 10093773,
+   "sha256": "ece60715e8eb27b93ac1e725fa3d54526244fc228cd58efba678d7dc7a2490d2"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-919938.mp3",
+   "bytes": 8645599,
+   "sha256": "bd665bb80f1831537f536818d472878022584e864a000d276b338897f5af68f4"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-920581.mp3",
+   "bytes": 10246029,
+   "sha256": "ba7fcb8616946e364d4510f8290ac6fec460ed467e9f2fc18f685fb52a69f029"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-922164.mp3",
+   "bytes": 8308031,
+   "sha256": "5ad57e721d62e5fae5041b3b78bdacbd7762498e5fc075752bfb711fda6dde12"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-922702.mp3",
+   "bytes": 8901413,
+   "sha256": "0fc31797bc634e86b613cade42aae2145956e336fe5e484d5745363320b54c5b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-924766.mp3",
+   "bytes": 8747509,
+   "sha256": "2128a64a56d77526a0c4536fc39fc0867076967747a71d6a45df2b68d5fc1c29"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-925252.mp3",
+   "bytes": 8430315,
+   "sha256": "f6bfb7faceea7dec45ae8ed965cc1ec659e51d8ee25d8c0a60ca40c6793ec5b4"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-925688.mp3",
+   "bytes": 8765161,
+   "sha256": "9ba881d99ba0b042a53b55d805410f3b2f1942cb3d9c1fb13a4be53b9c139557"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-926466.mp3",
+   "bytes": 8592355,
+   "sha256": "383997a57857e018a33cdd0b445887cb0825856c245adb36fc80bb5bd4bcf5ce"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-926515.mp3",
+   "bytes": 8766157,
+   "sha256": "e921173ea503726b6d375c7afba9e5c6362179c87a2136f48d6299350038f746"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-926939.mp3",
+   "bytes": 8364917,
+   "sha256": "d1f4bd02388975bd6fb826037d50998e4b8b7d4ee3c48fda2e1cd3b1252a57e5"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2019-927357.mp3",
+   "bytes": 9155359,
+   "sha256": "25f65c59bf03a57e5105f66e0749dec487a4dc1ddef4c7453a9fd03847e02aa9"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-805284.mp3",
+   "bytes": 10232321,
+   "sha256": "2a4cc338605c45e7433ea90fbf1074f9b49df4faa9b5556b969fa22298f15906"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-807579.mp3",
+   "bytes": 13005111,
+   "sha256": "c938c4755d5015e38d4d9cca9d8ad564b01d2a11ed3967de4f8525cd3921fa32"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-809154.mp3",
+   "bytes": 11486489,
+   "sha256": "8defabd9c20a2b66b7123ac3db8e3e4b4642fb638f61482799273dc2e080fc4d"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-809638.mp3",
+   "bytes": 10932269,
+   "sha256": "38c38cd81535c08e32e2470e461f9c7f501fc5c68646bcd0d3957bd2e8a955ff"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-810021.mp3",
+   "bytes": 10812743,
+   "sha256": "24d63bca1722803ec0d466a2f8b149d152223d198ed91f5962270178c73ed56a"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-810799.mp3",
+   "bytes": 16231971,
+   "sha256": "52075d3674d6567a75e8abdb55054eb31e8d4ceeaab2cdefaa3c8f34af15f744"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-811271.mp3",
+   "bytes": 10375907,
+   "sha256": "77a076c662da3d4857bb954953b8e0aebe56726f9cf7bc32fb1028d362b0eb3b"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-811629.mp3",
+   "bytes": 10229077,
+   "sha256": "0cba30267588d28f36fe13c0e40849291fdfc996f80efe0e9364ebf90b6cd309"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-812109.mp3",
+   "bytes": 9793733,
+   "sha256": "53f5b6a26e64bca433f2a0b3d04c2620ef191d5b8231598ce55214ceaf944630"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-812482.mp3",
+   "bytes": 8903517,
+   "sha256": "8cfdaf4c6d85aec48e27734d132e7b75dbc4a270a7a4f28b68d7ac9d77cde92a"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2014-823979.mp3",
+   "bytes": 9876929,
+   "sha256": "0d1c59e0a5ecfb247ac151543b9996f86168578f20219689637739907ee6c9c6"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-896204.mp3",
+   "bytes": 11399255,
+   "sha256": "2bce0ed1436904408962075b13fc1386ab963963b105d572b660ca60d73563dd"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-906942.mp3",
+   "bytes": 13527751,
+   "sha256": "937565168f34a008caecf280696cb8e5f37e3887fcf3e76cd76eff644e0a16b7"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-907471.mp3",
+   "bytes": 9620261,
+   "sha256": "25fa84ed81500e5c35c19989eb4578c3b7b7a05be0a5403823c3a3e0e0e285b6"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-907820.mp3",
+   "bytes": 7571865,
+   "sha256": "cd48d32308a4b2284ecb8f38b12442540b9238dc9450850d05813043f29015bb"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-908891.mp3",
+   "bytes": 12519853,
+   "sha256": "4510c17d4d35f08d1649977f9b8caba11d1141d6b98975c49d7ac629da5d90be"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-909457.mp3",
+   "bytes": 10947401,
+   "sha256": "8b9099881cbd47c486874fb0c855f58787cd73625597360fef3085155155f83d"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-910062.mp3",
+   "bytes": 8744823,
+   "sha256": "1a33982dffb4790a2442155435bda0806eb05428946e0e58e0e63c8bf46dea8c"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-910607.mp3",
+   "bytes": 12226923,
+   "sha256": "882374d25decfe59ba8acdc8c41ad4c5f42fc2c8c773b5b2b88e7421ec743667"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-911170.mp3",
+   "bytes": 9730355,
+   "sha256": "8628e625fa90cd1417cbd9e05e56cf06d4d079d9ca650465824f893ba34ed130"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-912186.mp3",
+   "bytes": 9684167,
+   "sha256": "8c14f70f65a8ee9ab4692cb4998c8d8b7c1c6e05d6908f7d837077d55f2cc916"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-912683.mp3",
+   "bytes": 9649281,
+   "sha256": "b694d6c26eb1c5058caf63aac545fae8a18a2ea7df5a4bc9700a8674f6338b23"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-913217.mp3",
+   "bytes": 9826041,
+   "sha256": "abe5e1b37b3e0783279bd548660cd90f2bd57a03d23618af0b36de4e5e68b99d"
+  },
+  {
+   "key": "teitelbaum-pri-tzaddik-2018-913775.mp3",
+   "bytes": 9305587,
+   "sha256": "1b8dd28faef8f9cfb15405b4cef932c90aa950e8989097dcfdb4f5e3f220347a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-001.mp3",
+   "bytes": 3922751,
+   "sha256": "d0ac7a1c4516efdaeeb14630d10d7d3c00f018042b16ef247d9006a88d098be0"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-002.mp3",
+   "bytes": 17853017,
+   "sha256": "53249e51a01230db0d63a1343fa6cd6d9c877fc4f4f559f8ba7b087884e2b33f"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-003.mp3",
+   "bytes": 17678489,
+   "sha256": "c0a6984396fac05f8b5b5a7c80b78c24a4364a449597d0573f851453306daa15"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-004.mp3",
+   "bytes": 17370590,
+   "sha256": "02a64fd72b278ecd36a742ddbe59b2cfeed570f78e539f202144a5c16dc8de82"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-005.mp3",
+   "bytes": 16644730,
+   "sha256": "70eb9f807785c0d8de7d5babc43ca6fe737963b93bd35c5539487a0e2bd6e442"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-006.mp3",
+   "bytes": 18420527,
+   "sha256": "d94c5464d09df99fdfd68abb8ed3cb8d4ca5b6ebc03aa7209d9f906494c62a69"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-007.mp3",
+   "bytes": 19980659,
+   "sha256": "ec8661e8dc8b480f09c1c2910f2ec946d2fa79be2897b4e454d0b291a666f193"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-008.mp3",
+   "bytes": 17851123,
+   "sha256": "3185b1a2d08c8059892b6bb0dd16e7d6f28e2557c7f809a4d30ef73b9906e5e3"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-009.mp3",
+   "bytes": 16706974,
+   "sha256": "39e0b4a08490dc76aea708c1d58e647ed66c6ea57347c790b2c28e500a8b2747"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-010.mp3",
+   "bytes": 17430732,
+   "sha256": "e6e447cdd2be45be47ed7a95223548cd4a49272ea21aa24b93364c9e8d045974"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-011.mp3",
+   "bytes": 17539062,
+   "sha256": "f29bc9931b1025174a815a91c8e65017c5423237f5fdbe6891db9fd02b9623bc"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-012.mp3",
+   "bytes": 19050755,
+   "sha256": "82a64c1bf08386ff207d16d2129805229612c0dea23f00edd353f26f5f2890fa"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-013.mp3",
+   "bytes": 18601088,
+   "sha256": "a43919e10f4a5168c189d95c77be6136807ca951c1b5c9e7e7ef2464da6d9559"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-014.mp3",
+   "bytes": 15300700,
+   "sha256": "0a69d2e783e47e75139f7b18dd4485ad3bb60a4d9dab6966445a8f3e0a6745f4"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-015.mp3",
+   "bytes": 18470076,
+   "sha256": "cd807a2cf98baeeaf41c83cbd431e7bdf47cfbf874dadb8f9e21de60e20540b8"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-016.mp3",
+   "bytes": 17459407,
+   "sha256": "a015c09bdd3a10020254952f72315ed56fc8f2525e7a87c2b31f72acc6670dc1"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-122.mp3",
+   "bytes": 16711030,
+   "sha256": "979bcf741304ca44ef28a76f83e0b454d49eb008748866a59069989f14cc98fa"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-123.mp3",
+   "bytes": 21218250,
+   "sha256": "6c35ec9311c7e3e18a72f37c7f098444503ae29691c4b2ed5879dfa151eb3333"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-124.mp3",
+   "bytes": 15564230,
+   "sha256": "2279fd3dcd5f1017a9e43bf771591098d136a9c1ef724d9bf6403aada652fc0c"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-125.mp3",
+   "bytes": 18971839,
+   "sha256": "e74f7b6b7e9dc6a5a489a469f23d22963eefa557405db616da8849d6f91258ec"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-126.mp3",
+   "bytes": 18726168,
+   "sha256": "170c12c6f80844d49d8ba5d70c1bf787e8e17ba0458d43fac5876fcf9e15ebf6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-127.mp3",
+   "bytes": 17553793,
+   "sha256": "0a004ab2c6f84d6cad98452097f01e74b04e3bb2fc2905097021b6fdc55c827e"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-128.mp3",
+   "bytes": 20783468,
+   "sha256": "e60faf7ae649eb7d9f7b1b841d6556f480a69401bf14c063b5b1afba20805df2"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-017.mp3",
+   "bytes": 16860699,
+   "sha256": "93aec28dfe2b9a75b2385d3295b158ebb47fdc6454c992b8b938c0d4e782e7b3"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-018.mp3",
+   "bytes": 17680716,
+   "sha256": "6aacc8512eeec40138b817c3a2436d0aa174b46d8c87cdce9e489b6a79d395d4"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-019.mp3",
+   "bytes": 17172425,
+   "sha256": "e3bff9ea43b0a820c000d14247d4673532d141a1ecec34c6544c4a2a58706a67"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-020.mp3",
+   "bytes": 18469416,
+   "sha256": "53a4c709573ec6560914eb574e3ae87178bd3002a057d403e587adc136a7608e"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-021.mp3",
+   "bytes": 18772373,
+   "sha256": "750b46f7999cac1540ec670faf96cb7fe5aa967474fd1c5e478d2ac7badcc472"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-022.mp3",
+   "bytes": 12625552,
+   "sha256": "4e71bfcf1a327b62544a53b6d17aa8eefcadfe024c01a4004a2bdbf0937868e0"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-023.mp3",
+   "bytes": 16532321,
+   "sha256": "048c50c0ced81f070222962d8f2e0525a4cfa455f90c892ad108f9971c2ed3fb"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-024.mp3",
+   "bytes": 18887103,
+   "sha256": "6316e99cb721c448f7dd52800b4b4c5afd259e01239a5b373f60e489ee412a09"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-025.mp3",
+   "bytes": 17325398,
+   "sha256": "8639d3139f8e3ebd05b8e572f94df0d48c4e18c808e2b187ce5982a82f955a3c"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-026.mp3",
+   "bytes": 16564922,
+   "sha256": "56fda80765cbb724534c8219f446fcffcf23f76b84e86a2465f571b615326943"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-027.mp3",
+   "bytes": 18102334,
+   "sha256": "13eaf9ddfe11951643dd8404c59591c3bb49f52e4d16902a104eced4967dce6e"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-028.mp3",
+   "bytes": 18203650,
+   "sha256": "09939521e09fb82bff7b9cc2402a9d3b128be1fb898363d840f9729104495838"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-029.mp3",
+   "bytes": 16446985,
+   "sha256": "0a5898efe0f5436c340e9f45a78728a8d61998b6f462eec302e403eb6f261544"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-030.mp3",
+   "bytes": 16550411,
+   "sha256": "cab53882f398f479762402c2f703fcd92f1e759517f6d39c7fb5e153cec409b9"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-031.mp3",
+   "bytes": 11175532,
+   "sha256": "2adf6a2f8552399378b597097185d9a70a607e1078787e4828f4fe02d6689be6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-032.mp3",
+   "bytes": 16199197,
+   "sha256": "eda799268a0cb7ddf7500fdfe80499165e19b68eaacc5944eea039afa2232fc1"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-033.mp3",
+   "bytes": 17308862,
+   "sha256": "5a3114c1b4b71b6ccabb0cca8cc14c2093b8af7fad6d7b96a1192757c5918195"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-034.mp3",
+   "bytes": 14405501,
+   "sha256": "0cff94732ddd641ed598f455f1a0c393cbc1ff24653e2de6be4895346ac46a8e"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-035.mp3",
+   "bytes": 16616060,
+   "sha256": "4d84529915835acd6bb2038ef96ed3dc1acb247f49d5dd790e46134be65adea6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-036.mp3",
+   "bytes": 15845892,
+   "sha256": "49801b76ea4fcad9cfbabbb3befbd7114dd5cbcade7daa8a14b5bc097bf9d349"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-037.mp3",
+   "bytes": 18730424,
+   "sha256": "6fe6f61a9fb3883fb6495687825a2b1315b0ee31886acba392725703c556e981"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-038.mp3",
+   "bytes": 16963080,
+   "sha256": "a8669a5fc0d222220245f61177861f083cad597dda50c8999c01ea8ccf2e6698"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-039.mp3",
+   "bytes": 17542854,
+   "sha256": "fda51e51950820fb47f13cdd387b58dca80bc2717f930b4f0bbd40d544a0709c"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-040.mp3",
+   "bytes": 17946299,
+   "sha256": "3107e79cc7bac3c158286d1face42646c9555b535483243fec5396daf07278c4"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-041.mp3",
+   "bytes": 17700809,
+   "sha256": "7dff644fd23d5199b61a8f664f8f8cebe67036fcaa6e58f1f8310ff3e304753a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-042.mp3",
+   "bytes": 17331720,
+   "sha256": "10c27d4bb035bbbd1c0a2bcf2c4cab536296d03981c85bf5be612e956647de3a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-043.mp3",
+   "bytes": 16594467,
+   "sha256": "599a8c60ab2aa7372845822b78a02e0ae641f5f490c350045f0e9586f96284bf"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-044.mp3",
+   "bytes": 16311383,
+   "sha256": "6c448dcf1aadb0060fd991724e2c2b2d4fd95e6b6120b1ebed5d21d3ca8ef70a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-045.mp3",
+   "bytes": 15842734,
+   "sha256": "5655a882d648e326b649bbc5423e7431c99f23c5b2b0c8113d0f4c1ec71da481"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-046.mp3",
+   "bytes": 17395669,
+   "sha256": "d424570806e00e81a79c9e11a34d34c69977e0053eb55233629f1f298538aa68"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-047.mp3",
+   "bytes": 15953254,
+   "sha256": "a162cf95084d55880264d38190d6ac1ba1af69f0b561ed21c715c18a1ac09676"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-048.mp3",
+   "bytes": 15776469,
+   "sha256": "33101e80efff6da445915f5d1fc8ecb3d72217e8102447133a8c285ee48fbfc3"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-049.mp3",
+   "bytes": 18721180,
+   "sha256": "0f6da4bfe5a30d3976700182562fe1e73412636aec8de0213fcfe34a759c6e09"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-050.mp3",
+   "bytes": 21480905,
+   "sha256": "2faefe7d56604af4002126c7d22555d8c5464e2b4a7f9fca443113ba63206f93"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-051.mp3",
+   "bytes": 18544372,
+   "sha256": "a3b904783b0518a9e3bb1eea6995c4621363c92cb82da805e01d38626c28c2f9"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-052.mp3",
+   "bytes": 7597082,
+   "sha256": "476670aecf231faa46b06d8cbfb25d86574193e66ec7feb955181dd2f738d2f7"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-053.mp3",
+   "bytes": 18225939,
+   "sha256": "ed28e733eeb9e2d0194156733af0a13875cfb7aaf1e51cb36ca616491f69cf50"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-054.mp3",
+   "bytes": 16706344,
+   "sha256": "167762cd45206ba9f97dd18b8f3c222ff6eea7283430efdc2f186044f63fb09b"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-055.mp3",
+   "bytes": 18410250,
+   "sha256": "18b371878078899f615608db55f03b5b04b75181d441f34bb8e3075f83e1b4b3"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-056.mp3",
+   "bytes": 19654991,
+   "sha256": "bf234a1056f72433199d5fcc0c81bb06be6ec8e8a6e0abb77fd7ba7509d3cad6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-057.mp3",
+   "bytes": 17588420,
+   "sha256": "865502f1189d4e06657081c674a44be3eba5bb3a99ebc8f0d2262fa77f8d9cf6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-058.mp3",
+   "bytes": 17387488,
+   "sha256": "28bf33e7b8607307557cb2155db2fa81cdbde1be586eae1a589f560ff087a47d"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-059.mp3",
+   "bytes": 18645731,
+   "sha256": "24a4b67fda3c35ec3251670bd7def649ade3f18511d19ffa727dbf17c9d6ab9a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-060.mp3",
+   "bytes": 20497882,
+   "sha256": "16dd9a8e6223dc04c31cf1369ead0983e999b6cb21eaff0d99ad1f809cd3390c"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-061.mp3",
+   "bytes": 18334770,
+   "sha256": "fdcb1b12927ff3f7581baec91794704906ebff7f48ea9a67bb368e1c15434b82"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-062.mp3",
+   "bytes": 20099478,
+   "sha256": "01fc461546bc6736fb83f948dad671cb1da8942ddfd9f799c45a774dea5f9444"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-063.mp3",
+   "bytes": 20322201,
+   "sha256": "fe9ddae03b40c5a43f5f3228eab647ccccf9d5ebcd28ddbca0379693ffda7f67"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-064.mp3",
+   "bytes": 17192670,
+   "sha256": "6444d60247a95795d3e557d25c7ec842f86b8cb2d4df5328c8fde93908cd87f0"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-065.mp3",
+   "bytes": 19374716,
+   "sha256": "2da55f827254b409b9056da213b7e093de2b7805562fe57dcc318dd41220f7a4"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-066.mp3",
+   "bytes": 18308634,
+   "sha256": "d580699cdde3ece7461099c2af14da6cb1c6b78d4a1c0ccb275bcb101229bf88"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-067.mp3",
+   "bytes": 19267214,
+   "sha256": "ec95582ed31774c273655bb315672ea23d1d41d616eee21579de582659e83b72"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-068.mp3",
+   "bytes": 23206278,
+   "sha256": "89bf88520a57ed8a1d51c62edb6e467d2c18292f0d69f02c7ef3f4e0a5c33462"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-069.mp3",
+   "bytes": 20955887,
+   "sha256": "c1ab2a3facd6d85acd8a8fb37e7c2866dba17b16d7534f4b29c8799c484d6cc9"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-070.mp3",
+   "bytes": 23305522,
+   "sha256": "b42682360a0a3f11a1d08f94cff1c8421f0289e566e289f198119762e5aa318d"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-071.mp3",
+   "bytes": 19652595,
+   "sha256": "9b0db35143845708489dae046d69be2a744ddd9bee7436f0ab211a7ddf091e8c"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-072.mp3",
+   "bytes": 15990959,
+   "sha256": "6c0ab449af442195af8465067ee2b8ad95fc35e9fc6063e2d332ac71be54f3d6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-073.mp3",
+   "bytes": 19650401,
+   "sha256": "5a64ea700051f4313058910f94c133a691c1bbef2cbb1e5a2666291ef070c487"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-074.mp3",
+   "bytes": 18094353,
+   "sha256": "c1235bdf1031145e800726af818e73249bf96459c5431b9cc39d23ae1b44275d"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-075.mp3",
+   "bytes": 16895982,
+   "sha256": "7ddcc882fd3204771cb7529d5d1d0638dd8d54d34c08c0bd06d181bf90776f46"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-076.mp3",
+   "bytes": 17732282,
+   "sha256": "7836d594cde4a6e333d158d0cbe1e43425155bf43e4accdf58a1d69dfc7adc5d"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-077.mp3",
+   "bytes": 19419844,
+   "sha256": "8fac3f8e7bfaa575622e9ec409f5cfd8f75c68947873b94aba168cf9f0761e98"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-078.mp3",
+   "bytes": 18314394,
+   "sha256": "e24141926b7044074a57bd9a6b6086c46cd9b858a2e80a9575ab1898563b1851"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-079.mp3",
+   "bytes": 21925562,
+   "sha256": "a22bd0d6136d89260ef9ef6dddcfa223badb3a67e09a2b7ed49f70d3c6b166e5"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-080.mp3",
+   "bytes": 18377558,
+   "sha256": "fd0b95554324326a3c4325ef3391cfe84536a8c3577b8f3676cc5bb108d27cb4"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-081.mp3",
+   "bytes": 23203454,
+   "sha256": "4d2978a007e1872b64546ca1d590697aed5dee85d9b375a650ada61f870db06e"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-082.mp3",
+   "bytes": 22304607,
+   "sha256": "a980bd60b104678b95f71fc6c2283701f5e823c0f6f9baf749ba77bcf61595b1"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-083.mp3",
+   "bytes": 24796196,
+   "sha256": "5a3d8d658f81e736cdc71db2fb4ee713ec9214cf688eecd1486b8e67238e928d"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-084.mp3",
+   "bytes": 20225499,
+   "sha256": "6da3dbb084dcad77c8ef800d36c0904436542f5fc8460495fb878cff1acf4a0a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-085.mp3",
+   "bytes": 21161189,
+   "sha256": "25dddd1c4b4d6ab2f93d9bce6e86fbefa78525ce24afba4a477947cc8d7abf59"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-086.mp3",
+   "bytes": 18394830,
+   "sha256": "17b2e83d19bfdccaa068a49652c922d589aa37d684c74e4eed19806e7a802d98"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-087.mp3",
+   "bytes": 20998507,
+   "sha256": "222c8eb642b3e4409380a4c11946e33090f13306b0486b49fcb902ee77a2a262"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-088.mp3",
+   "bytes": 14429913,
+   "sha256": "e15ce32074cec7f8a7e74646978674897260345feda803e6d8c83c321462e5c0"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-089.mp3",
+   "bytes": 22016993,
+   "sha256": "3372c11b1bcfa2cd7d76e7298a0a2c727b2eca516f97744fecb14d7286dcce64"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-090.mp3",
+   "bytes": 19959826,
+   "sha256": "aaa60614f58aa0fad142da0d0deae19c7335d814f7b03ce10cb17734c8ccf969"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-091.mp3",
+   "bytes": 26166256,
+   "sha256": "2dd1348fa5b40cdbd27e709e34c25effbdaff9e1421fdbaeb2b1a251d5345c87"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-092.mp3",
+   "bytes": 22691913,
+   "sha256": "4acbb56989e847465dab0906be4964093029001aaa571c11d5eed627781aada1"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-093.mp3",
+   "bytes": 22431397,
+   "sha256": "f0ccf1376032ca6a714b99b30f526ec86ca29907b7c6cdd4c1e98dac2b16faff"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-094.mp3",
+   "bytes": 20708584,
+   "sha256": "b36b1b567be15d11408df52c34ed01058522cf9d5446407cfb02e2bd4e0085c2"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-095.mp3",
+   "bytes": 19813906,
+   "sha256": "d9b857ae8da1d39cbce0c3a737b9ac0e0f81a7445459078ed96ab00af4d1a34a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-096.mp3",
+   "bytes": 20007944,
+   "sha256": "fe698edc99b9400f4fd53c392d46ba05779994821eabc98406d8ea32dc6e84a3"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-097.mp3",
+   "bytes": 20052926,
+   "sha256": "a30c0de072add21acdf72de6671cf86788297940957f22c99cb5ef2edd70bd6f"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-098.mp3",
+   "bytes": 21553034,
+   "sha256": "badb33093ea7e7480cc3a3cfa25540fa3e53c17e46b7edc82f430a44003dd24b"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-099.mp3",
+   "bytes": 22908633,
+   "sha256": "ea0cd9b6f253593419041ea8acfa0357f36e85239e1a528d1dc454268e8e7b83"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-100.mp3",
+   "bytes": 24857786,
+   "sha256": "c29af265efa2c31adf2ccf032e9e9628e4ba25986ab11a419f3007818b131012"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-101.mp3",
+   "bytes": 21474076,
+   "sha256": "1358bca53d6c348066193c06770ab2fe16611f3560c3c81aaeaca3c462cffa94"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-102.mp3",
+   "bytes": 16657114,
+   "sha256": "65a356f023776388c65d4242548141bf715ae759fb3f11eb5df72df157c6394a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-103.mp3",
+   "bytes": 18985905,
+   "sha256": "b70f8236795674708ca29a6e478891d69ed4d94f81ad6fe87f4a4ec05687a182"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-104.mp3",
+   "bytes": 14548092,
+   "sha256": "1e0aeeb6a933eca72cd5f8bb7f855422b741f23a153f8f1c584926f567b10ca7"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-105.mp3",
+   "bytes": 16282988,
+   "sha256": "2b5be53a6f3b966f7e43ecf945891c4130e9a7878502ed9f388aeab501d28de1"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-106.mp3",
+   "bytes": 22183892,
+   "sha256": "b3e48090a0e471642bdb2caa9eb62d312f2800ff75a2666fefb2f3d7664833a9"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-107.mp3",
+   "bytes": 16658232,
+   "sha256": "a69d5f3a86256a2d1d971d95fc7b1a80ae4b19e26431e97763c61378eff9559a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-108.mp3",
+   "bytes": 18133419,
+   "sha256": "cb874d4944ef8b63167e57c5a47b0ce09e73a6b2c3cc1b502c099e0eafcebddc"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-109.mp3",
+   "bytes": 18417572,
+   "sha256": "adead216794b44a2b657f2af5321b7c727e042eb471e94c9206230dabd22c2d2"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-110.mp3",
+   "bytes": 18187503,
+   "sha256": "67351d4534e9cbbf79519371a53987083e0b80c5b1cee264412416677d7e117b"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-111.mp3",
+   "bytes": 18478731,
+   "sha256": "f1b2af2712ea9083160e73a460d90b5bbaa1b8dfef374b85326b4367414a9d86"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-112.mp3",
+   "bytes": 17676259,
+   "sha256": "5f0fb659bc9b75dba85e1579baa612aaa7c737d39e4a7f5e548437968bbe9443"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-113.mp3",
+   "bytes": 23434495,
+   "sha256": "7be54b1e0aeac02f94d5e33792d09a54099c222382e7001dcc355d71f77dd54a"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-114.mp3",
+   "bytes": 22750826,
+   "sha256": "d499d6e0e4e8a35d8f544d15d7f94025352956a72d11f83397f844062dcae6c5"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-115.mp3",
+   "bytes": 18019680,
+   "sha256": "13c9e8ed80da39b18f3ad3d8f9f0678fd036e60e9b64da9a65b167dde25d4184"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-116.mp3",
+   "bytes": 14511771,
+   "sha256": "a2eaeab37638b2513c7ee1deed8c8342e92a4b1bf9d5ae90e697bfa4219e80a6"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-117.mp3",
+   "bytes": 20963432,
+   "sha256": "385d9f43801203c219f7cf62b6b22f5e11d41dbe04f97287f37e1fc39a86a357"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-118.mp3",
+   "bytes": 21525464,
+   "sha256": "fc07edb5cab67e653d0f92304903503739fa40548837c2457bcb9049b6616403"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-119.mp3",
+   "bytes": 15738178,
+   "sha256": "513dc9f94e3240f9cd738533517cab503ff21cd428f9afb6a8aab0e342f5edbd"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-121.mp3",
+   "bytes": 19950736,
+   "sha256": "2249e600dacff1de8e132fcd9ca9e9f26c18d5fc0582318866d8ec7c50901937"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-129.mp3",
+   "bytes": 17275211,
+   "sha256": "496d6a16107dc447be9d264e338c723ec736f42675a8a32681eff243621e9129"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-130.mp3",
+   "bytes": 19252263,
+   "sha256": "cc5cc9af862ef71c2e43e1d7cd2750017414f204ad41c23d5d786bff3b2dff80"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-131.mp3",
+   "bytes": 17168788,
+   "sha256": "10cc4694324ec512a5161248c77b84665fef5b633bc8604a64ccc7714589eeed"
+  },
+  {
+   "key": "haber-tzidkas-hatzaddik-132.mp3",
+   "bytes": 19204302,
+   "sha256": "3bc3ba66fedd07604b6af5972924df34ef5f0a5574687974accccdb924a24a98"
+  }
+ ]
 }
