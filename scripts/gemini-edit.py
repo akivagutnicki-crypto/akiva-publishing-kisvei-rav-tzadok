@@ -7,8 +7,8 @@ import json, os, sys, time, re, urllib.request, urllib.error, concurrent.futures
 
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-2.5-flash,gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
-CHUNK = 2200
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
+CHUNK = int(os.environ.get('GEMINI_CHUNK', '2200'))
 PROMPT = """You are editing a machine transcript of a recorded Torah shiur given by Rabbi Akiva Gutnicki, in English mixed with Hebrew and Aramaic, on the writings of Rav Tzadok HaKohen of Lublin. The shiur is titled: {title}.
 This is part {i} of {n} of the transcript.
 
@@ -19,6 +19,7 @@ Rewrite this part as a clean, readable, edited transcript:
 - Write ALL Hebrew and Aramaic in Hebrew letters WITHOUT nikkud, including everyday Torah words he says in Hebrew: שיעור, זכות, פרשה, ספר, שבת, תפילות, חסידות, רבי, הקדמה, עילוי, ברכה, השם (for "Hashem"), גמרא, מדרש, פסוק, and names of sefarim and people (רב צדוק הכהן, איזביצא, דוד המלך). Leave English words and names of modern people in English.
 - When he reads from the sefer or quotes a pasuk, Gemara or Midrash, write the quotation exactly as in the reference text or the source, in Hebrew letters.
 - Ignore any headings already in the input. Add your own: a line beginning "## " where a major new topic begins, and a line beginning "### " for subtopics within it, in English (a short Hebrew phrase may be included). Put each heading right before the paragraph it describes{cont}.
+- Your output must be about as long as the input part: this is an edit, not a summary.
 - No timestamps. Separate paragraphs with a blank line. Output only the edited transcript text.
 
 Reference text from the sefer being taught (unvocalized):
@@ -101,6 +102,10 @@ def job(work, name):
         open(f'{work}/out/{name}', 'w').write(title + '\n\n' + '\n\n'.join(open(f).read() for f in done))
 
 if __name__ == '__main__':
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API+'/v1beta/models?pageSize=200', headers={'x-goog-api-key': KEY})) as r:
+            print('models:', ' '.join(m['name'].split('/')[-1] for m in json.loads(r.read())['models'] if 'generateContent' in m.get('supportedGenerationMethods',[])), flush=True)
+    except Exception as e: print('model list failed', e)
     work = sys.argv[1]
     names = sorted(f for f in os.listdir(f'{work}/in') if f.endswith('.txt') and not os.path.exists(f'{work}/out/{f}'))
     with cf.ThreadPoolExecutor(int(os.environ.get('GEMINI_THREADS', '5'))) as ex:

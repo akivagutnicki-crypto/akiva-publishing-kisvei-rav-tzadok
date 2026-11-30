@@ -6,6 +6,14 @@ on:
       batch:
         description: Folder on the gemini-edit branch holding in/ and ref/
         required: true
+      models:
+        description: Gemini models to try, in order (comma-separated)
+        required: false
+        default: gemini-flash-latest,gemini-flash-lite-latest
+      chunk:
+        description: Words per part
+        required: false
+        default: '2200'
 
 permissions:
   contents: write
@@ -22,6 +30,8 @@ jobs:
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       BATCH: ${{ inputs.batch }}
+      GEMINI_MODELS: ${{ inputs.models }}
+      GEMINI_CHUNK: ${{ inputs.chunk }}
     steps:
       - uses: actions/checkout@v6
         with:
