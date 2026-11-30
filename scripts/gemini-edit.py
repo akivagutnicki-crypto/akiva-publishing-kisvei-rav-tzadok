@@ -7,7 +7,7 @@ import json, os, sys, time, re, urllib.request, urllib.error, concurrent.futures
 
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-lite-latest,gemini-3.1-flash-lite,gemma-4-31b-it').split(',') if m]
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-lite-latest,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemma-4-31b-it').split(',') if m]
 CHUNK = int(os.environ.get('GEMINI_CHUNK', '900'))
 PROMPT = """You are editing a machine transcript of a recorded Torah shiur given by Rabbi Akiva Gutnicki, in English mixed with Hebrew and Aramaic, on the writings of Rav Tzadok HaKohen of Lublin. The shiur is titled: {title}.
 This is part {i} of {n} of the transcript.
@@ -33,7 +33,7 @@ Transcript part {i} of {n}:
 >>>"""
 
 lock = threading.Lock(); state = {'daily': False, 'last': 0.0}
-RPM = float(os.environ.get('GEMINI_RPM', '12'))
+RPM = float(os.environ.get('GEMINI_RPM', '30'))
 def throttle():
     with lock:
         wait = state['last'] + 60.0 / RPM - time.time()
@@ -50,8 +50,8 @@ def call(model, payload):
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf-8', 'replace')[:400]
-            if e.code == 429 and ('PerDay' in body or 'per day' in body): raise RuntimeError('daily:' + body)
-            if e.code in (429, 500, 503) and attempt < 6:
+            if e.code == 429: raise RuntimeError(('daily:' if ('PerDay' in body or 'per day' in body) else 'rate:') + body)
+            if e.code in (500, 503) and attempt < 6:
                 time.sleep(30 * (attempt + 1)); continue
             raise RuntimeError(f'{e.code}: {body}')
         except Exception as e:
@@ -62,19 +62,30 @@ def edit(text, title, ref, i, n):
     p = PROMPT.format(title=title, i=i, n=n, ref=ref or '(none)', text=text,
                       cont='; begin with a "## " heading' if i == 1 else '; this part continues the previous one, so begin with a "### " or "## " heading only if a new topic starts here')
     payload = {'contents': [{'parts': [{'text': p}]}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 32768, 'thinkingConfig': {'thinkingBudget': 0}}}
-    last = None
-    for m in MODELS:
-        try:
-            try: res = call(m, payload)
+    last = None; dead = set()
+    for rnd in range(12):
+        order = MODELS[rnd % len(MODELS):] + MODELS[:rnd % len(MODELS)]
+        rated = 0
+        for m in order:
+            if m in dead: continue
+            try:
+                try: res = call(m, payload)
+                except RuntimeError as e:
+                    if not str(e).startswith('400'): raise
+                    p2 = json.loads(json.dumps(payload)); p2['generationConfig'].pop('thinkingConfig'); res = call(m, p2)
+                c = res['candidates'][0]
+                out = ''.join(x.get('text', '') for x in c['content']['parts']).strip()
+                if len(out.split()) < 0.55 * len(text.split()): raise RuntimeError(f'too short ({len(out.split())} vs {len(text.split())})')
+                return out, m
             except RuntimeError as e:
-                if not str(e).startswith('400'): raise
-                p2 = json.loads(json.dumps(payload)); p2['generationConfig'].pop('thinkingConfig'); res = call(m, p2)
-            c = res['candidates'][0]
-            out = ''.join(x.get('text', '') for x in c['content']['parts']).strip()
-            if len(out.split()) < 0.55 * len(text.split()): raise RuntimeError(f'too short ({len(out.split())} vs {len(text.split())}), finish={c.get("finishReason")}')
-            return out, m
-        except RuntimeError as e:
-            last = e; print(f'  {m} failed: {str(e)[:200]}', flush=True)
+                last = e; msg = str(e)
+                if msg.startswith('daily'): dead.add(m); print(f'  {m}: daily limit reached', flush=True)
+                elif msg.startswith('rate'): rated += 1
+                elif msg.startswith('too short'): print(f'  {m}: {msg}', flush=True)
+                else: print(f'  {m} failed: {msg[:150]}', flush=True)
+        if len(dead) == len(MODELS): raise RuntimeError('daily: all models')
+        if not rated: break
+        time.sleep(20)
     raise last
 
 def chunks(paras):
