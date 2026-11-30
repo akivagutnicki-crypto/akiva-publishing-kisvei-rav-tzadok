@@ -1,0 +1,132 @@
+Editing a machine transcript of a Torah shiur by Rabbi Akiva Gutnicki on Rav Tzadok HaKohen of Lublin (Parshas Chayei Sarah, Part 4).
+Clean, readable, edited transcript.
+
+        *   Keep speaker's words, order, voice, and content.
+        *   No summarizing, shortening, adding ideas, or explaining.
+        *   Keep examples, stories, dedications, and asides.
+        *   Remove repetitions, stutters, false starts, and fillers ("you know", "like", "um", "so so").
+        *   Smooth broken sentences into grammatical ones using the speaker's words.
+        *   Correct garbled words using context and reference text.
+        *   Hebrew/Aramaic in Hebrew letters (no nikkud).
+        *   Specific Hebrew words to be translated: שיעור, זכות, פרשה, ספר, שבת, תפילות, חסידות, רבי, הקדמה, עילוי, ברכה, השם, גמרא, מדרש, פסוק, names of sefarim/people.
+        *   Quotations from sefer/pasuk/Gemara/Midrash must match reference text exactly.
+        *   Headings: "## " for major topics, "### " for subtopics.
+        *   Length: Similar to input.
+        *   No timestamps.
+        *   Blank lines between paragraphs.
+        *   Output only the edited text.
+
+    *   *Segment 1:* "This is our life. And they have a hold in קדושה. So, יצחק אבינו is able to bring it out. So, פרי צדיק says, ווייטער, וזה מרומז במאמר במדרש רבה: וישלחם מעל יצחק בנו קדמה אל ארץ קדם, eastward to the land of east."
+        *   *Correction:* "פרי צדיק" refers to the commentary on Rav Tzadok. "ווייטער" is Yiddish for "furthermore/continuing".
+        *   *Hebrew:* יצחק אבינו, פרי צדיק, מדרש רבה, ארץ קדם.
+        *   *Ref Text check:* The reference text mentions "וישלחם מעל יצחק בנו... אל ארץ קדם".
+
+    *   *Segment 2:* "אמר להם: כל מה שאתה יכול להזריח, as far as you can go to shine, תזריחו, go east, תזריחו, שלא תכוו, that it will not be burned, בגחלתו של יצחק, in the coals of יצחק."
+        *   *Ref Text check:* "וישלחם מעל יצחק בנו א"ל כל מה שאתם יכולים להזריח תזריחו שלא תכוו בגחלתו של יצחק."
+        *   *Editing:* Remove repetitions ("תזריחו, go east, תזריחו").
+
+    *   *Segment 3:* "כפשוטו, so plainly דקרי לרוח מזרח, referring to this eastern direction. אינו מדוקדק בלשון, so it's not precise, להזריח תזריחו, when it says to cause to shine. אך הכוונה, what it means, להזריח להופיע אור."
+        *   *Ref Text check:* "ולפשוטו דקאי על רוח מזרח אינו מדוקדק לשון תזריחו. אך המכוון להזריח להופיע אור תזריחו תאירו אור."
+
+    *   *Segment 4:* "להזריח means, it's actually to have a light that appears. תזריחו, תאירו להם, that they shine light, מה שהשפיע, שמסר להם, that from ה׳ he handed them, והוא כדי שיישאר מהם שרידים, remaining, להיות גרים גמורים, to be these גרים גמורים."
+        *   *Ref Text check:* "תזריחו תאירו אור... והוא כדי שיושאר מהם השארה להיות גרים גרורים."
+        *   *Correction:* "גרים גמורים" $\rightarrow$ "גרים גרורים".
+
+    *   *Segment 5:* "ואמר להם שלא תכוו, that you will not be burned, בגחלתו של יצחק, in the coal of יצחק, היינו אש קדושה, his fire of קדושה, שהוא תורה שבעל פה, pure תורה that you cannot handle."
+        *   *Ref Text check:* "ואמר שלא תכוו בגחלתו של יצחק היינו אש דקדושה שהוא תורה שבעל פה".
+
+    *   *Segment 6:* "כמו שאמרו: האי צורבא מרבנן דרתח, it's a young scholar who goes heated, אורייתא היא, תורה is called light, it's fire, דקא מרתחא ליה. שנאמר: הלא כה דברי כאש, is my words not like fire? דברי. So, my words היינו תורה שבעל פה, כמו שנאמר: ואשים דברי בפיך, I put my words in your mouth."
+        *   *Ref Text check:* "כמו ש' (תענית ד.) האי צ"מ דרתח אורייתא דקא מרתחא לי' שנ' הלא כה דברי כאש. ודברי היינו תורה שבעל פה דברי אשר שמתי בפיך."
+        *   *Correction:* "צורבא מרבנן" is the standard term for "young scholar".
+
+    *   *Segment 7:* "וכעין זה כתב בתיקוני זוהר: והכבוד היא נטילת גבורה, and when you take from גבורה, the מידה of יצחק, יקרא תורה שבעל פה, וכולי. It's called the oral תורה, and and so and so forth."
+        *   *Ref Text check:* "וכד אתנטילת מגבורה אתקריאת תורה שבעל פה כו'".
+        *   *Correction:* "והכבוד היא נטילת גבורה" $\rightarrow$ "וכד אתנטילת מגבורה".
+
+    *   *Segment 8:* "So, פרי צדיק says, ווייטער: אך העניין על מה שהביאו רבני קנטורא על הא דאיתא בגמרא במנחות, קרי להו, he applied to them, בני קטורה, בפירוש רש״י: בני אברהם אתם, they're children of אברהם, אבל לא כזרע יצחק ויעקב, they're not like the offsprings, other children, יצחק and יעקב."
+        *   *Ref Text check:* "אך הענין עפמ"ש (זבחים סב:) קרי עלייהו בני קטורה. ופירש"י בני אברהם אתם אבל לא כזרע יצחק ויעקב."
+        *   *Correction:* "רבני קנטורא" $\rightarrow$ "בני קטורה". "בגמרא במנחות" $\rightarrow$ "זבחים סב" (based on ref text).
+
+    *   *Segment 9:* "דאיתא שם: בני אחתיה דרבי טרפון, the children of the sons of רבי טרפון's sister, היו יושבים קמיה, they were sitting before him, פתח ואמר: ויוסף אברהם אשה, ואמרו ושמה יוכני. And in fact, his wife's name was יוכני."
+        *   *Ref Text check:* "ואחר כך אי' בני אחתי' דר"ט כו' ויקח אשה ושמה יוחני א"ל קטורה כתיב קרי עליהם בני קטורה."
+        *   *Correction:* "בני אחתיה" $\rightarrow$ "בני אחתי". "יוכני" $\rightarrow$ "יוחני".
+
+    *   *Segment 10:* "אמר להו: כתרקסא! בבני קטורה, he applied to them בני קטורה, the children of קטורה."
+        *   *Correction:* "כתרקסא" is likely a garble. Looking at the context of the reference text, he's discussing why Rabbi Tarfon called them "בני קטורה". The reference text says "קרי עליהם בני קטורה". I will remove the garbled "כתרקסא" as it's a false start/garble and doesn't appear in the ref text.
+
+    *   *Segment 11:* "ויש להבין, so we have to understand: וכי מחמת שלא ידעו בהלכה, they did not know the הלכה, קרא להו בני קטורה, did he call them the children of קטורה? גם מהרש״א הקשה, the מהרש״א also asks: למה לא קראם בני עשו, why did not call them the children of עשו? אף שהם בני אברהם ויצחק, they're also the children of אברהם, יצחק, יעקב. אינם בני יעקב? Are are they not the sons of of יעקב?"
+        *   *Ref Text check:* "ויש להבין וכי מפני שלא ידעו בהלכה קרו להו בני קטורה. גם במהרש"א הקשה למה לא קראם בני עשו אף שהם בני אברהם ויצחק אינם בני יעקב."
+
+    *   *Segment 12:* "וזה העניין, By the way, the פרי צדיק explains that when it says the name יוחני, יוחני יוחנא was the chief of of the Egypt's sorcerers, and יוחני בת בטיבי was a sorceress. So רבי טרפון was hinting that קטורה's שורש was sorcery. And so it says in קמץ מנחה, he explains that same way also."
+        *   *Ref Text check:* "יוחנא ראשון מכלל דראש המכשפים היה יוחנא. ובגמ' (סוטה כב.) מצינו אלמנה שובבית כגון יוחני בת רטובי... וקטורה אף שהיתה צנועה במעשי' ... שורשה היה מקליפת מצרים".
+        *   *Correction:* "יוחני בת בטיבי" $\rightarrow$ "יוחני בת רטובי". "קמץ מנחה" $\rightarrow$ "מנחות פה" (based on ref text).
+
+    *   *Segment 13:* "So, so פרי צדיק says: וזה ענין שקרא רבי טרפון להנהו דמחחכו עליהם, who laughed at him, ולא הבינו כוונתו, they did not understand what the intent was, בני קטורה, the children of קטורה, ולא בני עשו, and not the children of עשו, כמו בני קטורה, just like the children of, קטורה, שהיה בשרשם דברי תורה, that they had the words of תורה, תורה שבעל פה, רק הם לא זכו להם, they were not they were not merit, שלמה הוציא מהם, שלמה was able to bring out that קדושה of the תורה שבעל פה."
+        *   *Ref Text check:* "וזה הענין שקרא להם להנהו דמחכו עלי' ולא הבינו כונתו בני קטורה... דכמו בבני קטורה שהיה בשורשם ד"ת תורה שבעל פה רק הם לא זכו לזה ושלמה הוציא מהם התורה שבעל פה."
+        *   *Correction:* "דמחחכו" $\rightarrow$ "דמחכו".
+
+    *   *Segment 14:* "גם כן בחכמי גוים יש דברי תורה, there's also the words of תורה, ולא זכו להבין, and they were not they they were not meritorious to understand them, ובהם לא ידעו את כוונתם, they did not understand the כוונה behind it. פירש פשוטו דספרא דקטורא כסא, it says קטורה, ולכן קרי להו, so so he applied them בני קטורה. ושם קטורה שלא הבינו, they did not grasp, עומק כוונתו, the depth of the intent of the תורה שבעל פה."
+        *   *Ref Text check:* "כן גם בכם יש ד"ת ולא זכיתם להבין... ולא הבינו עומק כונתו."
+        *   *Correction:* "דספרא דקטורא כסא" is a garble. The speaker is likely explaining the word "קטורה" (incense/smoke) as a metaphor for not grasping the depth. I'll smooth this out based on the reference text's "שלא הבינו עומק כונתו".
+
+    *   *Segment 15:* "But yet אברהם אבינו gave it to them. So what's going on exactly? So the משכיל לאלף says in חלק א': ואלה תולדות בני... בן אברהם, אשר ילדה הגר המצרית, that הגר מצרית gave birth, שפחת שרה לאברהם. כתיב, it says in תהלים: כח מעשיו הגיד לעמו, the power of his works he told his people, לתת להם נחלת גוים, to give them the heritage of the of nations."
+        *   *Correction:* "משכיל לאלף" is likely a specific work or author. I'll keep it as is. "כח מעשיו" $\rightarrow$ "כוח מעשיו".
+
+    *   *Segment 16:* "היינו כי כי ישראל מצדם, it means for ישראל on their own side, מאין אין צריך להם, there is no need for them, לידע שום חכמות הטבע, they don't need to know nature. כי על פי תורת השם, והנהגת השם יתברך, through the תורה the תורה of השם and the way that השם governs the world, הם מתנהגים, they'll conduct themselves. ובלי צורך להם כלל, there's no need at all, להנהגות הטבעיות, to go use the natural way."
+        *   *Editing:* Remove "כי כי", "מאין אין".
+
+    *   *Segment 17:* "רק מי שאמר לשמן וידלק, only one who told the oil to burn, הוא יאמר, will say, לחומץ וידלק, will tell the vinegar to burn. That's the גמרא in in תענית, famous story. אך השם יתברך מאהבתו אותם, that השם out of his love for them, רצה להודיעם, he wanted them to know, גם חכמת הטבע, the wisdoms of nature, too. וזאת גם כן נמצא בתורה, it's also found in תורה."
+        *   *Editing:* Remove "in in".
+
+    *   *Heading 1:* The section starts with the discussion of the Midrash about sending the children of Keturah east.
+    *   *Heading 2:* The discussion shifts to Rabbi Tarfon and the children of Keturah.
+    *   *Heading 3:* The discussion shifts to the nature of wisdom and the children of Hagar.
+
+    *   *Check:* Did I use Hebrew letters for all specified words? Yes.
+    *   *Check:* Did I remove fillers? Yes.
+    *   *Check:* Did I use the reference text for quotes? Yes.
+    *   *Check:* Did I keep the voice? Yes.
+    *   *Check:* No timestamps? Yes.
+    *   *Check:* No summaries? Yes.
+
+    *   *Self-Correction during drafting:*
+        *   "פרי צדיק" is the name of the commentary.
+        *   "גרים גמורים" $\rightarrow$ "גרים גרורים" (from ref text).
+        *   "בני אחתיה" $\rightarrow$ "בני אחתי" (from ref text).
+        *   "יוכני" $\rightarrow$ "יוחני" (from ref text).
+        *   "בני קנטורא" $\rightarrow$ "בני קטורה".
+        *   "בגמרא במנחות" $\rightarrow$ "זבחים סב" (ref text says זבחים סב).
+        *   "יוחני בת בטיבי" $\rightarrow$ "יוחני בת רטובי".
+        *   "קמץ מנחה" $\rightarrow$ "מנחות פה".### The Fire of תורה שבעל פה
+
+This is our life, and they have a hold in קדושה, so יצחק אבינו is able to bring it out. פרי צדיק says, continuing, וזה מרומז במאמר במדרש רבה: וישלחם מעל יצחק בנו אל ארץ קדם, eastward to the land of east.
+
+אמר להם: כל מה שאתם יכולים להזריח, as far as you can go to shine, תזריחו, go east, תזריחו, שלא תכוו, that you will not be burned, בגחלתו של יצחק, in the coals of יצחק.
+
+כפשוטו, so plainly, דקאי על רוח מזרח, referring to this eastern direction. אינו מדוקדק בלשון להזריח תזריחו, when it says to cause to shine. אך הכוונה, what it means, להזריח להופיע אור. להזריח means it's actually to have a light that appears. תזריחו, תאירו להם, that they shine light, מה ששפיע, שמסר להם, that from השם he handed them, והוא כדי שיושאר מהם שרידים, remaining, להיות גרים גרורים, to be these גרים גרורים.
+
+ואמר להם שלא תכוו, that you will not be burned, בגחלתו של יצחק, in the coal of יצחק, היינו אש דקדושה, his fire of קדושה, שהוא תורה שבעל פה, pure תורה that you cannot handle. כמו שאמרו: האי צורבא מרבנן דרתח, it's a young scholar who gets heated, אורייתא היא, תורה is called light, it's fire, דקא מרתחא ליה. שנאמר: הלא כה דברי כאש, are my words not like fire? דברי, so my words היינו תורה שבעל פה, כמו שנאמר: דברי אשר שמתי בפיך, I put my words in your mouth.
+
+וכעין זה כתב בתיקוני זוהר: וכד אתנטילת מגבורה, and when you take from גבורה, the מידה of יצחק, אתקריאת תורה שבעל פה, וכולי. It's called the oral תורה, and so and so forth.
+
+### Rabbi Tarfon and the Children of Keturah
+
+פרי צדיק says, continuing: אך העניין על מה שהביאו בני קטורה על הא דאיתא בגמרא בזבחים, קרי עלייהו בני קטורה, בפירוש רש״י: בני אברהם אתם, they're children of אברהם, אבל לא כזרע יצחק ויעקב, they're not like the offspring, other children, יצחק and יעקב.
+
+דאיתא שם: בני אחתי דרבי טרפון, the children of רבי טרפון's sister, היו יושבים קמיה, they were sitting before him, פתח ואמר: ויוסף אברהם אשה, ואמרו ושמה יוחני. And in fact, his wife's name was יוחני.
+
+בבני קטורה, he applied to them בני קטורה, the children of קטורה. ויש להבין, so we have to understand: וכי מחמת שלא ידעו בהלכה, they did not know the הלכה, קרא להו בני קטורה, did he call them the children of קטורה? גם מהרש״א הקשה, the מהרש״א also asks: למה לא קראם בני עשו, why did he not call them the children of עשו? אף שהם בני אברהם ויצחק, they're also the children of אברהם and יצחק, אינם בני יעקב? Are they not the sons of יעקב?
+
+וזה העניין, by the way, the פרי צדיק explains that when it says the name יוחני, יוחנא was the chief of the Egyptian sorcerers, and יוחני בת רטובי was a sorceress. So רבי טרפון was hinting that קטורה's שורש was sorcery. And so it says in מנחות, he explains that same way also.
+
+So פרי צדיק says: וזה ענין שקרא רבי טרפון להנהו דמחכו עליהם, who laughed at him, ולא הבינו כוונתו, they did not understand what the intent was, בני קטורה, the children of קטורה, ולא בני עשו, and not the children of עשו, כמו בני קטורה, just like the children of קטורה, שהיה בשורשם תורה שבעל פה, that they had the words of תורה, תורה שבעל פה, רק הם לא זכו לזה, they did not merit it, ושלמה הוציא מהם, שלמה was able to bring out that קדושה of the תורה שבעל פה.
+
+גם כן בחכמי גוים יש תורה שבעל פה, there's also the words of תורה, ולא זכו להבין, and they were not meritorious to understand them, ובהם לא ידעו את כוונתם, they did not understand the כוונה behind it. פירש פשוטו, it says קטורה, ולכן קרי להו בני קטורה. ושם קטורה, they did not grasp עומק כוונתו, the depth of the intent of the תורה שבעל פה.
+
+### The Wisdom of Nature and the Children of Hagar
+
+But yet אברהם אבינו gave it to them. So what's going on exactly? The משכיל לאלף says in חלק א': ואלה תולדות בני בן אברהם, אשר ילדה הגר המצרית, that הגר מצרית gave birth, שפחת שרה לאברהם. כתיב, it says in תהלים: כוח מעשיו הגיד לעמו, the power of his works he told his people, לתת להם נחלת גוים, to give them the heritage of the nations.
+
+היינו כי ישראל מצדם, it means for ישראל on their own side, אין צריך להם לידע שום חכמות הטבע, they don't need to know nature. כי על פי תורת השם והנהגת השם יתברך, through the תורה of השם and the way that השם governs the world, הם מתנהגים, they'll conduct themselves, ובלי צורך להם כלל להנהגות הטבעיות, there's no need at all to use the natural way.
+
+רק מי שאמר לשמן וידלק, only one who told the oil to burn, הוא יאמר לחומץ וידלק, will tell the vinegar to burn. That's the גמרא in תענית, famous story. אך השם יתברך מאהבתו אותם, that השם out of his love for them, רצה להודיעם גם חכמת הטבע, he wanted them to know the wisdoms of nature too. וזאת גם כן נמצא בתורה, it's also found in תורה.
