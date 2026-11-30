@@ -1,0 +1,49 @@
+name: Edit shiur transcripts with Gemini
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Folder on the gemini-edit branch holding in/ and ref/
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gemini-edit
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      BATCH: ${{ inputs.batch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/gemini-edit.py
+      - name: Check the Gemini key is present
+        run: test -n "$GEMINI_API_KEY" || { echo "Add the GEMINI_API_KEY repository secret"; exit 1; }
+      - name: Get the batch
+        run: |
+          git fetch -q --depth 1 origin gemini-edit
+          git worktree add -q /tmp/w FETCH_HEAD
+          test -d "/tmp/w/$BATCH/in"
+      - name: Edit with Gemini
+        run: |
+          python3 scripts/gemini-edit.py "/tmp/w/$BATCH" &
+          PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 900; ( cd /tmp/w && git add -A "$BATCH/out" 2>/dev/null && git -c user.name=gh -c user.email=gh@x commit -q -m "Gemini edits (progress): $BATCH" && git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-edit ) || true; done
+          wait $PID
+      - name: Save the edits on the gemini-edit branch
+        if: always()
+        run: |
+          cd /tmp/w
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "$BATCH/out" && git commit -q -m "Gemini edits: $BATCH" || exit 0
+          git fetch -q origin gemini-edit && git rebase -q FETCH_HEAD || true
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-edit
