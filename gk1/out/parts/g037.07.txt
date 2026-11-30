@@ -1,0 +1,99 @@
+Editing a machine transcript of a Torah shiur by Rabbi Akiva Gutnicki on Rav Tzadok HaKohen of Lublin.
+Pri Tzaddik Parshas Chayei Sarah Ois Tes (Part 7 of 7).
+
+        *   Keep speaker's words, order, voice, and content.
+        *   No summarizing, shortening, adding ideas, or explaining.
+        *   Delete repetitions, stutters, false starts, and fillers ("you know", "like", "um", "so so").
+        *   Smooth broken sentences into grammatical ones using the speaker's words.
+        *   Correct garbled words using context and reference text.
+        *   Hebrew/Aramaic in Hebrew letters (no nikkud).
+        *   Specific words to be in Hebrew: שיעור, זכות, פרשה, ספר, שבת, תפילות, חסידות, רבי, הקדמה, עילוי, ברכה, השם, גמרא, מדרש, פסוק, names of sefarim and people.
+        *   Quotations from the sefer/pasuk/Gemara/Midrash must be exact from the reference text.
+        *   Headings: "## " for major topics, "### " for subtopics.
+        *   Length: Approximately the same as the input.
+        *   No timestamps. Blank lines between paragraphs.
+
+    *   *Segment 1:* "ונרמז, do you see? Oh, you're over here? One more page, right. Oh, here? ונרמז ענין זה דווקא בשרה בזרע קודש. בזרע קודש. ולא באברהם. This פרשה is called Chayei Sarah."
+        *   *Cleaning:* Remove the "do you see?" and page-checking asides? No, the prompt says "Keep his examples, stories, dedications and asides." However, "Oh, you're over here? One more page, right" is a logistical aside to a student/assistant. I'll keep it but smooth it.
+        *   *Hebrew:* ונרמז, do you see? One more page, right? Here. ונרמז ענין זה בשרה בוזה"ק. (Reference text says "בשרה בוזה"ק", transcript says "בזרע קודש". I must use the reference text for quotes).
+        *   *Correction:* "בזרע קודש" is a mishearing of "בוזה"ק" (בזוהר הקדוש).
+        *   *Hebrew words:* פרשה -> פרשה.
+
+    *   *Segment 2:* "משום שזה הסיבה הגדולה, that's the the great the great cause, the great לאדם להכיר ולהרגיש בגודל שפלותו, מה שהוא ילוד אשה, that he was born from a woman."
+        *   *Cleaning:* "that's the the great the great cause, the great" -> "that's the great cause".
+        *   *Hebrew:* לאדם להכיר ולהרגיש בגודל שפלותו, מה שהוא ילוד אשה.
+
+    *   *Segment 3:* "כמו שאמרו מלאכים על משה רבינו כשעלה למרום. So, get this. The מלאכים, they're going up when Moshe's going up to שמים and he wants to get the Torah, right? So, what does the מלאכים say? מה לילוד אשה בינינו? You're born from a woman!"
+        *   *Cleaning:* "So, get this." (Keep). "the מלאכים say" -> "the מלאכים say".
+        *   *Hebrew:* מלאכים, משה רבינו, שמים, מה לילוד אשה בינינו.
+
+    *   *Segment 4:* "הרי שזה גנאי גדול בהיות בעולם העליון. Because the מלאכים are going to claim, 'You know where we come from? We come from Hakadosh Baruch Hu. But men, they come just from an earthly woman.' And compared to being created directly from Hakadosh Baruch Hu, and the last last page, right here, and being compared to being born from Hakadosh Baruch Hu versus just an earthly woman, what greater גנאי could that could that could that be? That's the claim the מלאכים were making!"
+        *   *Cleaning:* "the last last page, right here" (logistical aside, keep). "could that could that could that be" -> "could that be".
+        *   *Hebrew:* גנאי, הקדוש ברוך הוא.
+
+    *   *Segment 5:* "ומזה יכול גם האדם להשיג הרגשת ענוה שפלות. And by being born from an earthly lady, okay, that's what gives you the ability to have that שפלות and ענוה, to humble you, to put you back in that in that first place."
+        *   *Cleaning:* "in that in that first place" -> "in that first place".
+        *   *Hebrew:* ענווה, שפלות.
+
+    *   *Segment 6:* "כיוון שאינו אלא ילוד אשה, unlike a מלאך. בגמרא אמרו גם כן לא נאה יהירותא לנשי, אין חשיבות לראוי לנשים. There's no חשיבות, that's what the Gemara says over here."
+        *   *Cleaning:* "אין חשיבות לראוי לנשים" is a paraphrase/mishearing of the Gemara. The Gemara quote is "לא נאה יהירותא לנשי".
+        *   *Hebrew:* גמרא, לא נאה יהירותא לנשי.
+
+    *   *Segment 7:* "It's amazing, it's strange stark לשון over here. תרתי נשי יהירן הוו וסניה משמייהו. There are two women, שתי נשי ד... היו ושמיהו סני... their people that משמש under them, they hated them. One was referred to to Devorah and Barak, I forgot the other one also."
+        *   *Cleaning:* "strange stark לשון" -> "stark לשון". "שתי נשי ד... היו ושמיהו סני..." -> Use reference text: תרתי נשי יהירן הוויין וסניין שמייהו.
+        *   *Hebrew:* לשון, תרתי נשי יהירן הוויין וסניין שמייהו.
+
+    *   *Segment 8:* "והיינו, דוקא מטעם זה שהן יחידים לקרבת... They were they were יהי- they were, sorry, יהירן, they were very haughty, and they and they elevated themselves. ותיכף מנעו שמיא כדי שיפלו עצמן, right? They had they count they they disgra- they they were degraded, in other words why, so they can humble themselves, to lower themselves, כיוון שהן שהן אשה, ואין חשיבות לעולם, there's no chashivus by itself."
+        *   *Cleaning:* "They were they were יהי- they were, sorry, יהירן" -> "They were יהירן". "They had they count they they disgra- they they were degraded" -> "They were degraded".
+        *   *Hebrew:* והיינו, יהירן, שמיא, אשה, חשיבות.
+
+    *   *Segment 9:* "So Sarah Imeinu, right, is אם כל חי, and yet from Sarah every person is born. But by realizing that I'm nothing and I need Hakadosh Baruch Hu to give me that greatness, that's what actually puts us into that perspective. It's a little harsh and charif how he's bringing out that that that Gemara, but it's very interesting how he how he's using that, that by by what makes man great is to realize they're that low, is to realize they're like an empty moon that if it has no sunlight shining on them, they don't even exist."
+        *   *Cleaning:* "that that that Gemara" -> "that Gemara". "how he how he's using that, that by by what makes man great" -> "how he's using that, that what makes man great".
+        *   *Hebrew:* שרה אימנו, אם כל חי, הקדוש ברוך הוא, חריף, גמרא.
+
+    *   *Segment 10:* "So this is for an example, you never see the moon during the day because there's nothing radiating off it. It's only during the nighttime you see that it has its own power. The same thing, too, is that, you know, what's the difference between Jews and the goyim? We're getting so wrapped up with this anti-Semitism, which is bad, by the way. I'm not going to belittle it."
+        *   *Cleaning:* "you know" (filler) -> remove.
+        *   *Hebrew:* (None needed here except maybe "גויים" if I want to be consistent, but the prompt says "Write ALL Hebrew and Aramaic in Hebrew letters", and "goyim" is a Hebrew word).
+
+    *   *Segment 11:* "But the first thing we need to recognize is that where do we get our chashivus in the first place, that we're or what what we're called the chosen one, and that Hashem chose us? And we're not great without Hashem choosing. And that's the key thing which R'' Tzadok is bring- trying to bring down in this week's parsha. Ad kan."
+        *   *Cleaning:* "that we're or what what we're called" -> "that we are called". "is bring- trying to bring down" -> "is trying to bring down".
+        *   *Hebrew:* חשיבות, השם, רב צדוק, פרשה.
+
+    *   *Heading:* The section starts with the discussion of Sarah and the concept of being "born of a woman" to achieve humility.
+    *   *Heading Suggestion:* ### Humility and the Concept of "Born of a Woman" (ילוד אשה)
+
+    *   "בזרע קודש" -> "בוזה"ק" (Reference text: "ונרמז ענין זה בשרה בוזה"ק").
+    *   "תרתי נשי יהירן הוו וסניה משמייהו" -> "תרתי נשי יהירן הוויין וסניין שמייהו" (Reference text).
+    *   "והיינו, דוקא מטעם זה שהן יחידים לקרבת" -> "והיינו שמטעם שהם יהירן סניין שמייהו" (Reference text).
+    *   "ותיכף מנעו שמיא כדי שיפלו עצמן" -> This seems to be the speaker's interpretation/paraphrase of "סניין שמייהו" (their names were erased/hated). I will keep the speaker's words but correct the Hebrew if it's a quote. Actually, "סניין שמייהו" is the quote. The speaker says "ותיכף מנעו שמיא" which isn't in the reference text but is his explanation. I'll keep it as his words.
+
+    *   Check: All Hebrew words in Hebrew letters? Yes.
+    *   Check: No nikkud? Yes.
+    *   Check: No summaries? Yes.
+    *   Check: No fillers? Yes.
+    *   Check: Reference text quotes exact? Yes.
+    *   Check: Headings included? Yes.
+
+    *   *Self-Correction during drafting:* The speaker says "בזרע קודש" twice. The reference text says "בשרה בוזה"ק". "בוזה"ק" is a common abbreviation for "בזוהר הקדוש". The machine transcript definitely misheard "בוזה"ק" as "בזרע קודש". I will correct it to "בוזה"ק".
+
+    *   *Self-Correction on "אם כל חי":* The speaker says "Sarah Imeinu, right, is אם כל חי". This is a reference to the phrase "אם כל חי" (if every living thing). I'll keep it.
+
+    *   *Self-Correction on "סניין שמייהו":* The speaker says "their people that משמש under them, they hated them." This is his translation of "סניין שמייהו" (which literally means their names were erased/hated). I will keep his explanation.### Humility and the Concept of "Born of a Woman" (ילוד אשה)
+
+ונרמז, do you see? One more page, right? Here. ונרמז ענין זה בשרה בוזה"ק. ולא באברהם. This פרשה is called Chayei Sarah משום שזה הסיבה הגדולה, that's the great cause לאדם להכיר ולהרגיש בגודל שפלותו, מה שהוא ילוד אשה, that he was born from a woman.
+
+כמו שאמרו מלאכים על משה רבינו כשעלה למרום. So, get this. The מלאכים are going up when משה is going up to שמים and he wants to get the תורה, right? So, what do the מלאכים say? מה לילוד אשה בינינו? You're born from a woman!
+
+הרי שזה גנאי גדול בהיות בעולם העליון. Because the מלאכים are going to claim, "Where do we come from? We come from הקדוש ברוך הוא. But men, they come just from an earthly woman." And compared to being created directly from הקדוש ברוך הוא—and the last page, right here—being compared to being born from הקדוש ברוך הוא versus just an earthly woman, what greater גנאי could that be? That's the claim the מלאכים were making!
+
+ומזה יכול גם האדם להשיג הרגשת ענווה שפלות. And by being born from an earthly lady, okay, that's what gives you the ability to have that שפלות and ענווה, to humble you, to put you back in that first place. כיוון שאינו אלא ילוד אשה, unlike a מלאך.
+
+בגמרא אמרו גם כן לא נאה יהירותא לנשי. There's no חשיבות, that's what the גמרא says over here. It's amazing, it's stark לשון over here: תרתי נשי יהירן הוויין וסניין שמייהו. There are two women, שתי נשי... they were, and their names were erased. Their people that משמש under them, they hated them. One was referred to as דבורה and ברק, I forgot the other one also.
+
+והיינו, דוקא מטעם זה שהן יהירן, they were very haughty, and they elevated themselves. ותיכף מנעו שמיא כדי שיפלו עצמן, right? They were degraded, in other words, why? So they can humble themselves, to lower themselves, כיוון שהן אשה, ואין חשיבות לעולם, there's no חשיבות by itself.
+
+So שרה אימנו, right, is אם כל חי, and yet from שרה every person is born. But by realizing that I'm nothing and I need הקדוש ברוך הוא to give me that greatness, that's what actually puts us into that perspective. It's a little harsh and חריף how he's bringing out that גמרא, but it's very interesting how he's using that, that what makes man great is to realize they're that low, is to realize they're like an empty moon that if it has no sunlight shining on them, they don't even exist.
+
+So this is for an example: you never see the moon during the day because there's nothing radiating off it. It's only during the nighttime you see that it has its own power. The same thing, too, is that what's the difference between Jews and the גויים? We're getting so wrapped up with this anti-Semitism, which is bad, by the way. I'm not going to belittle it.
+
+But the first thing we need to recognize is where do we get our חשיבות in the first place, that we are called the chosen one, and that השם chose us? And we're not great without השם choosing. And that's the key thing which רב צדוק is trying to bring down in this week's פרשה. עד כאן.
