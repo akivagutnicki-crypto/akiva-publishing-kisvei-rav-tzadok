@@ -30,10 +30,7 @@ jobs:
         run: test -n "$GEMINI_API_KEY" || { echo "Add the GEMINI_API_KEY repository secret"; exit 1; }
       - name: Get the batch
         run: |
-          git fetch -q --depth 1 origin gemini-edit
-          git worktree add -q --no-checkout /tmp/w FETCH_HEAD
-          git -C /tmp/w sparse-checkout disable
-          git -C /tmp/w checkout -q FETCH_HEAD -- .
+          git clone -q --depth 1 -b gemini-edit "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/w
           test -d "/tmp/w/$BATCH/in"
       - name: Edit with Gemini
         run: |
@@ -46,6 +43,6 @@ jobs:
         run: |
           cd /tmp/w
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --sparse -A "$BATCH/out" && git commit -q -m "Gemini edits: $BATCH" || exit 0
-          git fetch -q origin gemini-edit && git rebase -q FETCH_HEAD || true
+          git add -A "$BATCH/out" && git commit -q -m "Gemini edits: $BATCH" || exit 0
+          git pull -q --rebase origin gemini-edit || true
           git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-edit
