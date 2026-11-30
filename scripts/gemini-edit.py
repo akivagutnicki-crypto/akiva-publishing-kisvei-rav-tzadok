@@ -7,7 +7,7 @@ import json, os, sys, time, re, urllib.request, urllib.error, concurrent.futures
 
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest').split(',') if m]
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-2.5-flash,gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
 CHUNK = 2200
 PROMPT = """You are editing a machine transcript of a recorded Torah shiur given by Rabbi Akiva Gutnicki, in English mixed with Hebrew and Aramaic, on the writings of Rav Tzadok HaKohen of Lublin. The shiur is titled: {title}.
 This is part {i} of {n} of the transcript.
@@ -53,11 +53,15 @@ def call(model, payload):
 def edit(text, title, ref, i, n):
     p = PROMPT.format(title=title, i=i, n=n, ref=ref or '(none)', text=text,
                       cont='; begin with a "## " heading' if i == 1 else '; this part continues the previous one, so begin with a "### " or "## " heading only if a new topic starts here')
-    payload = {'contents': [{'parts': [{'text': p}]}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 32768}}
+    payload = {'contents': [{'parts': [{'text': p}]}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 32768, 'thinkingConfig': {'thinkingBudget': 0}}}
     last = None
     for m in MODELS:
         try:
-            res = call(m, payload); c = res['candidates'][0]
+            try: res = call(m, payload)
+            except RuntimeError as e:
+                if not str(e).startswith('400'): raise
+                p2 = json.loads(json.dumps(payload)); p2['generationConfig'].pop('thinkingConfig'); res = call(m, p2)
+            c = res['candidates'][0]
             out = ''.join(x.get('text', '') for x in c['content']['parts']).strip()
             if len(out.split()) < 0.55 * len(text.split()): raise RuntimeError(f'too short ({len(out.split())} vs {len(text.split())}), finish={c.get("finishReason")}')
             return out, m
@@ -91,7 +95,7 @@ def job(work, name):
             else: print(f'{name} part {i} skipped: {str(e)[:200]}', flush=True)
             return
         open(pf, 'w').write(txt)
-        print(f'{name} part {i}/{len(parts)} done ({m}, {len(txt.split())} words)', flush=True)
+        print(f'{time.strftime("%H:%M:%S")} {name} part {i}/{len(parts)} done ({m}, {len(txt.split())} words)', flush=True)
     done = [f'{work}/out/parts/{name[:-4]}.{i:02d}.txt' for i in range(1, len(parts) + 1)]
     if all(os.path.exists(f) for f in done):
         open(f'{work}/out/{name}', 'w').write(title + '\n\n' + '\n\n'.join(open(f).read() for f in done))
@@ -99,6 +103,6 @@ def job(work, name):
 if __name__ == '__main__':
     work = sys.argv[1]
     names = sorted(f for f in os.listdir(f'{work}/in') if f.endswith('.txt') and not os.path.exists(f'{work}/out/{f}'))
-    with cf.ThreadPoolExecutor(int(os.environ.get('GEMINI_THREADS', '3'))) as ex:
+    with cf.ThreadPoolExecutor(int(os.environ.get('GEMINI_THREADS', '5'))) as ex:
         list(ex.map(lambda n: job(work, n), names))
     print('finished', len(os.listdir(f'{work}/out')) - 1, 'transcripts edited', flush=True)
