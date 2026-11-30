@@ -7,8 +7,8 @@ import json, os, sys, time, re, urllib.request, urllib.error, concurrent.futures
 
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
-CHUNK = int(os.environ.get('GEMINI_CHUNK', '2200'))
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-lite-latest,gemini-3.1-flash-lite,gemma-4-31b-it').split(',') if m]
+CHUNK = int(os.environ.get('GEMINI_CHUNK', '900'))
 PROMPT = """You are editing a machine transcript of a recorded Torah shiur given by Rabbi Akiva Gutnicki, in English mixed with Hebrew and Aramaic, on the writings of Rav Tzadok HaKohen of Lublin. The shiur is titled: {title}.
 This is part {i} of {n} of the transcript.
 
@@ -32,9 +32,16 @@ Transcript part {i} of {n}:
 {text}
 >>>"""
 
-lock = threading.Lock(); state = {'daily': False}
+lock = threading.Lock(); state = {'daily': False, 'last': 0.0}
+RPM = float(os.environ.get('GEMINI_RPM', '12'))
+def throttle():
+    with lock:
+        wait = state['last'] + 60.0 / RPM - time.time()
+        if wait > 0: time.sleep(wait)
+        state['last'] = time.time()
 
 def call(model, payload):
+    throttle()
     req = urllib.request.Request(f'{API}/v1beta/models/{model}:generateContent', method='POST', data=json.dumps(payload).encode(),
                                  headers={'x-goog-api-key': KEY, 'Content-Type': 'application/json'})
     for attempt in range(7):
@@ -76,7 +83,7 @@ def chunks(paras):
         cur.append(p); w += len(p.split())
         if w >= CHUNK: out.append(cur); cur, w = [], 0
     if cur:
-        if out and w < 500: out[-1] += cur
+        if out and w < 400: out[-1] += cur
         else: out.append(cur)
     return out
 
@@ -92,9 +99,9 @@ def job(work, name):
         try:
             txt, m = edit('\n\n'.join(ch), title, ref, i, len(parts))
         except RuntimeError as e:
-            if str(e).startswith('daily'): state['daily'] = True; print('Daily Gemini limit reached', flush=True)
-            else: print(f'{name} part {i} skipped: {str(e)[:200]}', flush=True)
-            return
+            if str(e).startswith('daily'): state['daily'] = True; print('Daily Gemini limit reached', flush=True); return
+            print(f'{name} part {i}: kept unedited ({str(e)[:150]})', flush=True)
+            txt, m = '\n\n'.join(ch), 'unedited'
         open(pf, 'w').write(txt)
         print(f'{time.strftime("%H:%M:%S")} {name} part {i}/{len(parts)} done ({m}, {len(txt.split())} words)', flush=True)
     done = [f'{work}/out/parts/{name[:-4]}.{i:02d}.txt' for i in range(1, len(parts) + 1)]
