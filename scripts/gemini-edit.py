@@ -7,19 +7,18 @@ import json, os, sys, time, re, urllib.request, urllib.error, concurrent.futures
 
 KEY = os.environ['GEMINI_API_KEY']
 API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-flash-lite-latest').split(',') if m]
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest').split(',') if m]
 CHUNK = 2200
 PROMPT = """You are editing a machine transcript of a recorded Torah shiur given by Rabbi Akiva Gutnicki, in English mixed with Hebrew and Aramaic, on the writings of Rav Tzadok HaKohen of Lublin. The shiur is titled: {title}.
 This is part {i} of {n} of the transcript.
 
-Rewrite this part as a clean, readable transcript:
-- Keep the speaker's own words, order, voice and content. Do not summarize, shorten, add ideas or explain. Keep his examples, stories and asides.
-- Remove only stutters, false starts, repeated filler words and recording chatter.
-- Where the speech recognizer garbled a word or phrase, write what he most likely said, using the context and the reference text below. If you cannot tell, write your best reading followed by [?].
-- Write every Hebrew or Aramaic word, term, name or quotation in Hebrew letters WITHOUT nikkud (for example פרשה, תורה, השם, רבי צדוק, מדרש רבה). Transliterated Hebrew in the transcript must become Hebrew letters.
-- When he reads from the sefer or quotes a pasuk, Gemara or Midrash, write the quotation exactly as it appears in the reference text or the source, in Hebrew letters.
-- Keep English as English. Keep his dedications and blessings.
-- Add structure: a line beginning "## " for each major section heading and a line beginning "### " for each subheading, in English (a short Hebrew phrase may be included). Every part should have at least one "## " heading at its start{cont}.
+Rewrite this part as a clean, readable, edited transcript:
+- Keep the speaker's own words, order, voice and content. Do not summarize, shorten, add ideas or explain. Keep his examples, stories, dedications and asides.
+- Edit for readability: delete repeated words and stutters ("their their their" -> "their", "a a" -> "a"), false starts, and empty fillers ("you know", "like", "um", "so so"). Smooth broken sentences into grammatical ones using his words.
+- Where the speech recognizer garbled a word or phrase, replace it with what he most likely said, using the context and the reference text below. Write only the corrected word; never show the wrong word or alternatives in brackets. Use [?] after a word only when you truly cannot tell.
+- Write ALL Hebrew and Aramaic in Hebrew letters WITHOUT nikkud, including everyday Torah words he says in Hebrew: שיעור, זכות, פרשה, ספר, שבת, תפילות, חסידות, רבי, הקדמה, עילוי, ברכה, השם (for "Hashem"), גמרא, מדרש, פסוק, and names of sefarim and people (רב צדוק הכהן, איזביצא, דוד המלך). Leave English words and names of modern people in English.
+- When he reads from the sefer or quotes a pasuk, Gemara or Midrash, write the quotation exactly as in the reference text or the source, in Hebrew letters.
+- Ignore any headings already in the input. Add your own: a line beginning "## " where a major new topic begins, and a line beginning "### " for subtopics within it, in English (a short Hebrew phrase may be included). Put each heading right before the paragraph it describes{cont}.
 - No timestamps. Separate paragraphs with a blank line. Output only the edited transcript text.
 
 Reference text from the sefer being taught (unvocalized):
@@ -53,14 +52,14 @@ def call(model, payload):
 
 def edit(text, title, ref, i, n):
     p = PROMPT.format(title=title, i=i, n=n, ref=ref or '(none)', text=text,
-                      cont='' if i == 1 else ' (continue the structure of the earlier parts; the first heading may continue the previous section)')
+                      cont='; begin with a "## " heading' if i == 1 else '; this part continues the previous one, so begin with a "### " or "## " heading only if a new topic starts here')
     payload = {'contents': [{'parts': [{'text': p}]}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 32768}}
     last = None
     for m in MODELS:
         try:
             res = call(m, payload); c = res['candidates'][0]
             out = ''.join(x.get('text', '') for x in c['content']['parts']).strip()
-            if len(out.split()) < 0.6 * len(text.split()): raise RuntimeError(f'too short ({len(out.split())} vs {len(text.split())}), finish={c.get("finishReason")}')
+            if len(out.split()) < 0.55 * len(text.split()): raise RuntimeError(f'too short ({len(out.split())} vs {len(text.split())}), finish={c.get("finishReason")}')
             return out, m
         except RuntimeError as e:
             last = e; print(f'  {m} failed: {str(e)[:200]}', flush=True)
