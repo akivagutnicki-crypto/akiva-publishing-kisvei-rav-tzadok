@@ -81,7 +81,8 @@
   }
   const NK = '[֑-ׇ]*';
   const pattern = words => { const ws = String(words).replace(/[֑-ׇ]/g, '').split(/\s+/).filter(Boolean); if (!ws.length) return null;
-    return new RegExp(ws.map(w => [...w.replace(/[^א-ת]/g, '')].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + NK).join('')).join('[^א-ת]+'), 'u'); };
+    const FIN = { 'כ': '[כך]', 'מ': '[מם]', 'נ': '[נן]', 'פ': '[פף]', 'צ': '[צץ]' };
+    return new RegExp(ws.map(w => [...w.replace(/[^א-ת]/g, '')].map(ch => (FIN[ch] || ch) + NK).join('')).join('[^א-ת]+'), 'u'); };
   const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function mark(root) {
     root.querySelectorAll('.link-item[data-source-ref]').forEach(item => {
