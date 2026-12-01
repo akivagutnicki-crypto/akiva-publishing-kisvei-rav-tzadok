@@ -1,0 +1,45 @@
+name: Merge an accuracy audit run's results
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'Run id of the audit'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audit-*
+          path: parts
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Merge and push
+        run: |
+          mkdir -p pub/connections
+          cp parts/*/connections/*.json pub/connections/
+          python3 - <<'PY'
+          import json,glob
+          rep={'books':{},'dropped_samples':[],'per_book_samples':{}}; needs={}
+          for d in glob.glob('parts/*'):
+              try: r=json.load(open(d+'/report.json')); rep['books'].update(r['books']); rep['dropped_samples']+=r.get('dropped_samples',[])[:100]; rep['per_book_samples'].update(r.get('per_book_samples',{}))
+              except Exception as e: print(d,e)
+              try:
+                  for n in json.load(open(d+'/needs-translation.json')): needs[n['ref']]=n
+              except Exception as e: print(d,e)
+          json.dump(rep,open('pub/report.json','w'),indent=1); json.dump(list(needs.values()),open('pub/needs-translation.json','w'),ensure_ascii=False)
+          t={k:sum(v[k] for v in rep['books'].values()) for k in ['sections','links','quoted','cited','dropped','internal']}; print(t, 'needs', len(needs))
+          PY
+          if git clone -q --depth 1 -b accuracy-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev; then cp prev/translations.json pub/ 2>/dev/null || true; fi
+          cd pub
+          git init -q -b accuracy-data
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A && git commit -qm "Connection accuracy audit (all sefarim)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" accuracy-data

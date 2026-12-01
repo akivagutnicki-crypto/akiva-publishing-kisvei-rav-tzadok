@@ -63,9 +63,9 @@ jobs:
           cp parts/*/connections/*.json pub/connections/
           python3 - <<'PY'
           import json,glob
-          rep={'books':{},'dropped_samples':[]}; needs={}
+          rep={'books':{},'dropped_samples':[],'per_book_samples':{}}; needs={}
           for d in glob.glob('parts/*'):
-              try: r=json.load(open(d+'/report.json')); rep['books'].update(r['books']); rep['dropped_samples']+=r['dropped_samples'][:100]
+              try: r=json.load(open(d+'/report.json')); rep['books'].update(r['books']); rep['dropped_samples']+=r.get('dropped_samples',[])[:100]; rep['per_book_samples'].update(r.get('per_book_samples',{}))
               except Exception as e: print(d,e)
               try:
                   for n in json.load(open(d+'/needs-translation.json')): needs[n['ref']]=n
