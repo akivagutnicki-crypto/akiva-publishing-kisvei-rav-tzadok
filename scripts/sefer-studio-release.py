@@ -76,13 +76,17 @@ def publishers():
 
 def latest_publication():
     known = publishers()
+    # Ask each publishing workflow for its own runs, so many unrelated runs
+    # (audits, exports) on main never push the last deployment out of view.
     runs = []
-    for page in range(1, 8):
-        batch = api('/actions/runs?branch=main&status=completed&per_page=100&page=' +
-                    str(page))['workflow_runs']
-        runs.extend(batch)
-        if len(batch) < 100:
-            break
+    for path in known:
+        for page in range(1, 4):
+            batch = api('/actions/workflows/' + Path(path).name +
+                        '/runs?branch=main&status=completed&per_page=100&page=' +
+                        str(page))['workflow_runs']
+            runs.extend(batch)
+            if len(batch) < 100:
+                break
     candidates = []
     current_run = str(os.environ.get('GITHUB_RUN_ID', ''))
     for run in runs:
