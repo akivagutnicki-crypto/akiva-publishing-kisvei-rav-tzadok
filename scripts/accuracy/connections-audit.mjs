@@ -26,7 +26,7 @@ async function get(url, tries = 5) {
   return null;
 }
 const strip = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
-const norm0 = s => strip(s).replace(/[֑-ׇ]/g, '').replace(/[־–—-]/g, ' ').replace(/[^א-ת ]+/g, ' ').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).split(/\s+/).filter(Boolean);
+const norm0 = s => strip(s).replace(/[־–—-]/g, ' ').replace(/[֑-ׇ]/g, '').replace(/[^א-ת ]+/g, ' ').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).split(/\s+/).filter(Boolean);
 const DIV = { 'ה': 'השמ', 'יי': 'השמ', 'יהוה': 'השמ', 'ידוד': 'השמ', 'אלקימ': 'אלהימ', 'אלקי': 'אלהי', 'אלוקימ': 'אלהימ' };
 const norm = s => norm0(s).map(w => DIV[w] || w);
 const sk = w => w.replace(/[וי]/g, '') || w;
@@ -35,15 +35,21 @@ const base = w => { const out = [sk(w)]; for (const p of PRE) if (w.startsWith(p
 const STOP = new Set(['של', 'את', 'על', 'עמ', 'כ', 'אמ', 'לא', 'הא', 'זה', 'ז', 'הם', 'אשר', 'כל', 'גמ', 'רק', 'א', 'ב', 'ל', 'מה', 'מנ', 'אל', 'כמ', 'שה', 'נ', 'ה', 'ש', 'ד', 'ר', 'כ']);
 // longest run of consecutive source words found in order in the paragraph (prefix- and ו/י-tolerant)
 function bestRun(srcWords, para) {
-  const P = para.map(base); let best = { len: 0, at: -1, content: 0 };
-  for (let i = 0; i < srcWords.length; i++) {
-    const s0 = base(srcWords[i]);
-    for (let j = 0; j < P.length; j++) {
-      if (!P[j].some(x => s0.includes(x))) continue;
-      let k = 0, content = 0;
-      while (i + k < srcWords.length && j + k < P.length && P[j + k].some(x => base(srcWords[i + k]).includes(x))) { if (!STOP.has(sk(srcWords[i + k]))) content++; k++; }
-      if (content > best.content || (content === best.content && k > best.len)) best = { len: k, at: i, content };
+  // in-order run of source words in the paragraph; a word added or left out here and there (up to 3) is allowed,
+  // as when Rav Tzadok paraphrases a pasuk ("כל אשר הם עושים, הוא (יוסף) היה עושה")
+  const P = para.map(base), S = srcWords.map(base);
+  const eq = (i, j) => P[j].some(x => S[i].includes(x));
+  let best = { len: 0, at: -1, content: 0 };
+  for (let i = 0; i < S.length; i++) for (let j = 0; j < P.length; j++) {
+    if (!eq(i, j)) continue;
+    let ci = i, cj = j, content = STOP.has(sk(srcWords[i])) ? 0 : 1, skips = 0;
+    for (;;) {
+      const next = [[1, 1], [1, 2], [2, 1], [2, 2]].find(([di, dj]) => ci + di < S.length && cj + dj < P.length && (di + dj - 2) + skips <= 3 && eq(ci + di, cj + dj));
+      if (!next) break;
+      skips += next[0] + next[1] - 2; ci += next[0]; cj += next[1];
+      if (!STOP.has(sk(srcWords[ci]))) content++;
     }
+    if (content > best.content || (content === best.content && ci - i + 1 > best.len)) best = { len: ci - i + 1, at: i, content };
   }
   return best;
 }
