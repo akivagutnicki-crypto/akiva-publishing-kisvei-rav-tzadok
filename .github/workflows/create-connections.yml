@@ -43,6 +43,7 @@ jobs:
           for b in accuracy-data created-data; do
             if git fetch -q origin $b 2>/dev/null; then git archive origin/$b cache.tar.gz 2>/dev/null | tar -x 2>/dev/null && tar -xzf cache.tar.gz -C out && rm -f cache.tar.gz || true; fi
           done
+          mkdir -p out/aud && (git archive origin/accuracy-data connections | tar -x -C out/aud) || true
       - name: Create
         run: node scripts/accuracy/create-connections.mjs site/library out ${{ inputs.slugs }}
       - name: Push the results

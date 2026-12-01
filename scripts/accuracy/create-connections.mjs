@@ -147,10 +147,15 @@ for (const book of catalog) {
   if (!fs.existsSync(path.join(dir, 'toc.json'))) continue;
   const toc = JSON.parse(fs.readFileSync(path.join(dir, 'toc.json'), 'utf8'));
   const secs = [...new Map(leaves(toc.toc).map(n => [n.ref, n])).values()];
+  // sections Sefaria already links (the audit found and checked them) are left to Sefaria
+  const audf = path.join(OUT, 'aud', 'connections', book.slug + '.json');
+  const aud = fs.existsSync(audf) ? JSON.parse(fs.readFileSync(audf, 'utf8')) : {};
+  const sefariaHas = r => aud[r] && Object.keys(aud[r]).length > 0;
   const out = {}, st = { sections: 0, found: 0, quoted: 0, cited: 0, inNotes: 0, rejected: 0, internal: 0, failed: 0 };
   let next = 0;
   const worker = async () => { while (next < secs.length) await doSection(secs[next++]); };
   async function doSection(n) {
+    if (sefariaHas(n.ref)) { st.onSefaria = (st.onSefaria || 0) + 1; return; }
     const f = path.join(dir, n.id + '.json'); if (!fs.existsSync(f)) return;
     let data; try { data = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; }
     if (!Array.isArray(data)) return;
