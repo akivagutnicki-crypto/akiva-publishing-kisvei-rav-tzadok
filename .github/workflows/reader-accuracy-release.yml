@@ -1,0 +1,74 @@
+name: Publish the reader accuracy work (side-panel previews, verified connections) while preserving the existing reader
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the accuracy files
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /dist/library/panel-preview.js
+            /dist/library/accuracy/
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/reader-accuracy-release.py metadata
+      - name: Download the current complete publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accuracy-baseline
+          merge-multiple: true
+      - name: Restore the published site and add the accuracy work
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/reader-accuracy-release.py restore "$RUNNER_TEMP/accuracy-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/accuracy-baseline"
+          python3 scripts/reader-accuracy-release.py apply
+          python3 scripts/reader-accuracy-release.py verify
+          node --check .reader-accuracy-site/library/sw.js
+      - name: Recheck the current publication before upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/reader-accuracy-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the complete preserved site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .reader-accuracy-site
+          retention-days: 14
+      - name: Publish the reader
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the live reader
+        run: python3 scripts/reader-accuracy-release.py published
