@@ -49,6 +49,15 @@ def restore(archive):
         ROOT.mkdir(); bundle.extractall(ROOT, filter='data')
     state = json.loads(META.read_text()); state['files'] = base.inventory(ROOT)
     assert all(x in state['files'] for x in GUARDS), 'Incomplete publication'
+    if any(base.live_digest(n) != state['files'][n] for n in GUARDS):
+        # The Audio release of 1 Dec deployed on its first attempt, then a re-run replaced that
+        # attempt's record and artifact. Rebuild exactly that state (last artifact + the Audio
+        # release) and accept it only if it is byte-identical to what is live.
+        aspec = importlib.util.spec_from_file_location('audio', Path(__file__).with_name('shiurim-audio-release.py'))
+        audio = importlib.util.module_from_spec(aspec); aspec.loader.exec_module(audio)
+        audio.ROOT = ROOT; audio.apply()
+        state['files'] = base.inventory(ROOT); state['rebuiltWith'] = audio.MARK
+        print('Rebuilt the live Audio release on the baseline:', audio.MARK)
     base.write_json(STATE, state); guard()
 
 def apply():

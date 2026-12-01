@@ -33,6 +33,13 @@ jobs:
             /scripts/
             /dist/library/panel-preview.js
             /dist/library/accuracy/
+            /dist/library/audio-library.js
+            /dist/library/audio-library.css
+            /dist/library/sefer-shiurim.js
+            /dist/library/audio/sefer-shiurim.json
+            /dist/library/vendor/pdfjs/
+            /dist/library/audio/shiurim-transcripts.json
+            /dist/library/audio/transcripts/shiurim/
       - name: Identify the current complete publication
         id: baseline
         env:
