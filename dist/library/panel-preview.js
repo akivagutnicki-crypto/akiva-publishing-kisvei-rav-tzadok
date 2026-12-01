@@ -4,7 +4,7 @@
    - The panel title always names what the panel shows: the passage on its own tabs, the source in a source view. */
 (() => {
   'use strict';
-  const V = 'panel-preview-20261201a';
+  const V = 'panel-preview-20261201b';
   if (typeof openPanel !== 'function' || typeof showLinkList !== 'function' || typeof showTab !== 'function') return;
   const head = () => document.querySelector('#panel .panel-head .ttl');
   const setTitle = ref => { const t = head(); if (t && ref) t.textContent = ref; };
@@ -87,6 +87,8 @@
     return new RegExp(ws.map(w => [...w.replace(/[^א-ת]/g, '')].map(ch => (FIN[ch] || ch) + NK).join('')).join('[^א-ת]+'), 'u'); };
   const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function mark(root) {
+    // The verified match is shown with its source, so the reader's older "no reviewed connection yet" line only confuses.
+    root.querySelectorAll('.connection-status').forEach(el => { if (/^No reviewed source connection/.test(el.textContent.trim()) && el.style.display !== 'none') el.style.display = 'none'; });
     root.querySelectorAll('.link-item[data-source-ref]').forEach(item => {
       const m = MATCH.get(item.dataset.sourceRef); if (!m || item.dataset.marked) return;
       const qh = item.querySelector('.quote .qh'); if (!qh) return;
