@@ -1,0 +1,511 @@
+{
+ "books": {
+  "beit-yaakov-shemos": {
+   "sections": 882,
+   "found": 3203,
+   "quoted": 985,
+   "cited": 9,
+   "inNotes": 1617,
+   "rejected": 533,
+   "internal": 0,
+   "failed": 0
+  },
+  "beit-yaakov-vayikra": {
+   "sections": 475,
+   "found": 3353,
+   "quoted": 709,
+   "cited": 42,
+   "inNotes": 2005,
+   "rejected": 574,
+   "internal": 3,
+   "failed": 0
+  },
+  "beit-yaakov-bamidbar": {
+   "sections": 109,
+   "found": 145,
+   "quoted": 60,
+   "cited": 1,
+   "inNotes": 36,
+   "rejected": 46,
+   "internal": 0,
+   "failed": 0
+  },
+  "beit-yaakov-devarim": {
+   "sections": 92,
+   "found": 146,
+   "quoted": 49,
+   "cited": 0,
+   "inNotes": 62,
+   "rejected": 33,
+   "internal": 0,
+   "failed": 0
+  },
+  "beit-yaakov-moadim": {
+   "sections": 175,
+   "found": 303,
+   "quoted": 124,
+   "cited": 0,
+   "inNotes": 117,
+   "rejected": 59,
+   "internal": 0,
+   "failed": 0
+  },
+  "beit-yaakov-on-torah": {
+   "sections": 677,
+   "found": 3453,
+   "quoted": 1440,
+   "cited": 306,
+   "inNotes": 1278,
+   "rejected": 378,
+   "internal": 6,
+   "failed": 0
+  },
+  "sha-ar-haemunah-veyesod-hachasidut": {
+   "sections": 57,
+   "found": 248,
+   "quoted": 88,
+   "cited": 12,
+   "inNotes": 100,
+   "rejected": 45,
+   "internal": 0,
+   "failed": 0
+  },
+  "ne-ot-deshe": {
+   "sections": 72,
+   "found": 1182,
+   "quoted": 61,
+   "cited": 34,
+   "inNotes": 1024,
+   "rejected": 61,
+   "internal": 0,
+   "failed": 0
+  },
+  "tiferet-hachanokhi": {
+   "sections": 55,
+   "found": 685,
+   "quoted": 103,
+   "cited": 20,
+   "inNotes": 365,
+   "rejected": 194,
+   "internal": 1,
+   "failed": 0
+  },
+  "ein-hatekhelet": {
+   "sections": 53,
+   "found": 364,
+   "quoted": 100,
+   "cited": 37,
+   "inNotes": 178,
+   "rejected": 43,
+   "internal": 0,
+   "failed": 0
+  },
+  "ptil-tekhelet": {
+   "sections": 10,
+   "found": 125,
+   "quoted": 34,
+   "cited": 2,
+   "inNotes": 74,
+   "rejected": 13,
+   "internal": 0,
+   "failed": 0
+  },
+  "sefunei-temunei-chol": {
+   "sections": 10,
+   "found": 12,
+   "quoted": 4,
+   "cited": 0,
+   "inNotes": 6,
+   "rejected": 2,
+   "internal": 0,
+   "failed": 0
+  },
+  "orchot-chaim-and-eser-milin": {
+   "sections": 82,
+   "found": 1001,
+   "quoted": 171,
+   "cited": 69,
+   "inNotes": 647,
+   "rejected": 111,
+   "internal": 0,
+   "failed": 0
+  },
+  "sod-yesharim": {
+   "sections": 74,
+   "found": 3671,
+   "quoted": 369,
+   "cited": 20,
+   "inNotes": 2998,
+   "rejected": 275,
+   "internal": 0,
+   "failed": 0
+  },
+  "tiferet-yosef": {
+   "sections": 50,
+   "found": 6,
+   "quoted": 0,
+   "cited": 1,
+   "inNotes": 0,
+   "rejected": 5,
+   "internal": 0,
+   "failed": 0
+  },
+  "meshiv-tzedek": {
+   "sections": 0,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 2
+  },
+  "otzar-hamelekh": {
+   "sections": 43,
+   "found": 701,
+   "quoted": 175,
+   "cited": 56,
+   "inNotes": 284,
+   "rejected": 176,
+   "internal": 0,
+   "failed": 0
+  },
+  "tiferet-tzvi-part-i": {
+   "sections": 261,
+   "found": 872,
+   "quoted": 286,
+   "cited": 73,
+   "inNotes": 203,
+   "rejected": 295,
+   "internal": 0,
+   "failed": 0
+  },
+  "tiferet-tzvi-part-ii": {
+   "sections": 47,
+   "found": 518,
+   "quoted": 121,
+   "cited": 64,
+   "inNotes": 177,
+   "rejected": 152,
+   "internal": 0,
+   "failed": 4
+  },
+  "levushei-tzedakah": {
+   "sections": 66,
+   "found": 44,
+   "quoted": 17,
+   "cited": 3,
+   "inNotes": 14,
+   "rejected": 10,
+   "internal": 0,
+   "failed": 0
+  },
+  "peri-tzadik": {
+   "sections": 30,
+   "found": 178,
+   "quoted": 104,
+   "cited": 34,
+   "inNotes": 0,
+   "rejected": 40,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 1111
+  },
+  "mei-hashiloach-yahrzeit-supplement": {
+   "sections": 6,
+   "found": 5,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 1,
+   "rejected": 4,
+   "internal": 0,
+   "failed": 0
+  },
+  "rabbi-yehuda-leib-eiger-biography": {
+   "sections": 6,
+   "found": 1,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 1,
+   "internal": 0,
+   "failed": 0
+  },
+  "gibor-bashtikah": {
+   "sections": 13,
+   "found": 5,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 1,
+   "rejected": 1,
+   "internal": 3,
+   "failed": 0
+  },
+  "tekhelet-min-hayam": {
+   "sections": 13,
+   "found": 2,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 1,
+   "internal": 1,
+   "failed": 0
+  },
+  "beshuvah-vanachat": {
+   "sections": 12,
+   "found": 3,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 1,
+   "rejected": 0,
+   "internal": 2,
+   "failed": 0
+  },
+  "omed-baperetz": {
+   "sections": 12,
+   "found": 2,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 1,
+   "rejected": 0,
+   "internal": 1,
+   "failed": 0
+  },
+  "vayita-eshel": {
+   "sections": 14,
+   "found": 2,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 1,
+   "rejected": 0,
+   "internal": 1,
+   "failed": 0
+  },
+  "divrei-chalomot": {
+   "sections": 28,
+   "found": 145,
+   "quoted": 27,
+   "cited": 15,
+   "inNotes": 91,
+   "rejected": 9,
+   "internal": 0,
+   "failed": 0
+  },
+  "divrei-soferim": {
+   "sections": 39,
+   "found": 565,
+   "quoted": 288,
+   "cited": 177,
+   "inNotes": 0,
+   "rejected": 87,
+   "internal": 0,
+   "failed": 0
+  },
+  "et-haochel": {
+   "sections": 16,
+   "found": 115,
+   "quoted": 52,
+   "cited": 43,
+   "inNotes": 0,
+   "rejected": 16,
+   "internal": 0,
+   "failed": 0
+  },
+  "kometz-haminchah": {
+   "sections": 194,
+   "found": 1420,
+   "quoted": 624,
+   "cited": 538,
+   "inNotes": 0,
+   "rejected": 159,
+   "internal": 0,
+   "failed": 0
+  },
+  "machshavot-charutz": {
+   "sections": 21,
+   "found": 2912,
+   "quoted": 1481,
+   "cited": 1065,
+   "inNotes": 0,
+   "rejected": 221,
+   "internal": 0,
+   "failed": 0
+  },
+  "meshiv-hata-anah": {
+   "sections": 65,
+   "found": 54,
+   "quoted": 35,
+   "cited": 7,
+   "inNotes": 0,
+   "rejected": 10,
+   "internal": 0,
+   "failed": 0
+  },
+  "ohr-zarua-latzadik": {
+   "sections": 59,
+   "found": 927,
+   "quoted": 178,
+   "cited": 106,
+   "inNotes": 508,
+   "rejected": 128,
+   "internal": 0,
+   "failed": 0
+  },
+  "poked-akarim": {
+   "sections": 6,
+   "found": 773,
+   "quoted": 332,
+   "cited": 325,
+   "inNotes": 0,
+   "rejected": 74,
+   "internal": 0,
+   "failed": 0
+  },
+  "resisei-layla": {
+   "sections": 58,
+   "found": 1119,
+   "quoted": 606,
+   "cited": 383,
+   "inNotes": 0,
+   "rejected": 107,
+   "internal": 0,
+   "failed": 0
+  },
+  "sefer-hazikhronot": {
+   "sections": 36,
+   "found": 217,
+   "quoted": 124,
+   "cited": 45,
+   "inNotes": 0,
+   "rejected": 44,
+   "internal": 0,
+   "failed": 0
+  },
+  "takanat-hashavin": {
+   "sections": 16,
+   "found": 775,
+   "quoted": 61,
+   "cited": 27,
+   "inNotes": 637,
+   "rejected": 48,
+   "internal": 0,
+   "failed": 0
+  },
+  "toldos-hakohen": {
+   "sections": 16,
+   "found": 34,
+   "quoted": 3,
+   "cited": 10,
+   "inNotes": 4,
+   "rejected": 14,
+   "internal": 0,
+   "failed": 0
+  },
+  "tzidkat-hatzadik": {
+   "sections": 264,
+   "found": 1673,
+   "quoted": 56,
+   "cited": 30,
+   "inNotes": 1484,
+   "rejected": 102,
+   "internal": 0,
+   "failed": 0
+  },
+  "dover-tzedek": {
+   "sections": 1,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 15
+  },
+  "likkutei-maamarim": {
+   "sections": 0,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 19
+  },
+  "sichat-malakhei-hasharet": {
+   "sections": 0,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 8
+  },
+  "sichat-shedim": {
+   "sections": 0,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 2
+  },
+  "yisrael-kedoshim": {
+   "sections": 0,
+   "found": 0,
+   "quoted": 0,
+   "cited": 0,
+   "inNotes": 0,
+   "rejected": 0,
+   "internal": 0,
+   "failed": 0,
+   "onSefaria": 10
+  },
+  "sidrei-taharot-ohalot": {
+   "sections": 551,
+   "found": 1723,
+   "quoted": 185,
+   "cited": 73,
+   "inNotes": 1059,
+   "rejected": 394,
+   "internal": 0,
+   "failed": 2
+  },
+  "sidrei-taharot-kelim": {
+   "sections": 554,
+   "found": 4321,
+   "quoted": 669,
+   "cited": 413,
+   "inNotes": 1670,
+   "rejected": 1523,
+   "internal": 0,
+   "failed": 0
+  },
+  "torat-emet": {
+   "sections": 649,
+   "found": 213,
+   "quoted": 27,
+   "cited": 3,
+   "inNotes": 16,
+   "rejected": 167,
+   "internal": 0,
+   "failed": 1
+  },
+  "imrei-emet": {
+   "sections": 690,
+   "found": 361,
+   "quoted": 38,
+   "cited": 2,
+   "inNotes": 104,
+   "rejected": 215,
+   "internal": 0,
+   "failed": 0
+  }
+ }
+}
