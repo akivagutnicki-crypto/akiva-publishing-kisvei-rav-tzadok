@@ -25,7 +25,10 @@ for k in list(FORMS):
     if len(k)==1 and k[0] in BLOCK: del FORMS[k]
 G=json.load(open(R+'sources/mafteach/glossary.json')); nid=max(t['id'] for t in G['terms'])+1
 NEW=json.load(open('new_terms.json'))
-for t in NEW: t['id']=nid; nid+=1
+HE_ID={t['he']:t['id'] for t in G['terms']}
+for t in NEW:
+    if t['he'] in HE_ID: t['id']=HE_ID[t['he']]; t['existing']=True    # already a heading of the index: its forms feed that heading
+    else: t['id']=nid; nid+=1
 NF=collections.defaultdict(set)
 for t in NEW:
     for f in t['forms']:
@@ -44,6 +47,15 @@ def findnew(ws):
                 key=(b,)+tuple(ws[i+1:i+L])
                 for tid in NF.get(key,()): hits[tid]+=1; first.setdefault(tid,i)
     return hits,first
+PFX='(?:ו|ה|ב|ל|מ|ש|כ|וה|וב|ול|ומ|וש|של|שה|מה|דה|ד)?'
+W=lambda *xs: re.compile(PFX+'(?:'+'|'.join(xs)+')')
+CO=[('בלעם ובלק',W('בלעמ'),W('בלק')),('עמלק והמן',W('עמלק'),W('המנ')),('ישמעאל ועשו (אדום)',W('ישמעאל'),W('עשו','אדומ')),
+    ('תורה שבכתב ותורה שבעל פה',W('שבכתב'),W('שבעלפה','פה')),('מדת הדין ומדת הרחמים',W('הדינ'),W('הרחמימ')),('השתדלות ובטחון',W('השתדלות'),W('בטחונ','ביטחונ')),
+    ('שבת וימי המעשה (שבת בלי יגיעה)',W('שבת','שבתות'),W('המעשה','החול')),('מקום הידיעה ומקום הבחירה (אצילות ועשיה)',W('אצילות','הידיעה'),W('עשיה','הבחירה'))]
+FIRST=re.compile(r'(?:\S*נזכר|\S*נאמר|\S*נמצא|\S*כתיב|\S*מוזכר)(?: \S+){0,6} (?:\S*תחלה|ראשונה|לראשונה|ראשונ|פעמ ראשונה)(?: \S+){0,12} \S*(?:שרש|שורש)')
+NEW.append(dict(kind='topic',type='concept',he='הנזכר ראשונה בתורה הוא שורשו',forms=[],en='What is first mentioned in the Torah is its root (shoresh)',ashk=['first mention is the shoresh','shoresh','the first time it is mentioned'],sef=['shoresh'],seed=True,id=max(t['id'] for t in NEW)+1))
+NEWBY[NEW[-1]['id']]=NEW[-1]
+SID={t['he']:t['id'] for t in NEW}
 P=[json.loads(l) for l in gzip.open('passages_c.jsonl.gz','rt')]
 RES=[]; DF=collections.Counter()
 for o in P:
@@ -54,6 +66,15 @@ for o in P:
     if hv and el:
         sid=next(t['id'] for t in NEW if t['he'].startswith('שם הוי'))
         h[sid]+=min(len(hv),len(el)); f.setdefault(sid,min(hv[0],el[0]))
+    # pairs he discusses together: both in one passage
+    for label,A,B in CO:
+        ia=[i for i,w in enumerate(ws) if A.fullmatch(w)]; ib=[i for i,w in enumerate(ws) if B.fullmatch(w)]
+        if ia and ib:
+            sid=SID[label]; h[sid]+=min(len(ia),len(ib)); f.setdefault(sid,min(ia[0],ib[0]))
+    # "what is first mentioned in the Torah is its root": mention + first + root within a few words
+    j=' '.join(ws)
+    for m in FIRST.finditer(j):
+        sid=SID['הנזכר ראשונה בתורה הוא שורשו']; h[sid]+=1; f.setdefault(sid,len(j[:m.start()].split()))
     RES.append((ws,h,f)); DF.update(h.keys())
 N=len(P)
 def heading_terms(h):
@@ -112,8 +133,8 @@ for o,(ws,h,f) in zip(P,RES):
         i=f[tid]; E(**base,x='t',T=tid,t=' '.join(ws[max(0,i-5):i+8]),n=h[tid],nt=1)
 for e in ENT:
     if e.get('e') is None: e.pop('e',None)
-terms=[{k:v for k,v in t.items() if k not in ('forms','auto','seed')}|{'he_raw':[f for f in t['forms'] if f!=' '.join(toks(t['he']))][:6]} for t in NEW]
-for t,src in zip(terms,NEW):
+terms=[{k:v for k,v in t.items() if k not in ('forms','auto','seed','existing')}|{'he_raw':[f for f in t['forms'] if f!=' '.join(toks(t['he']))][:6]} for t in NEW if not t.get('existing')]
+for t,src in zip(terms,[x for x in NEW if not x.get('existing')]):
     if src.get('auto'): t['note']='recurring phrase (automatic concordance)'
 json.dump(terms,open(R+'sources/mafteach/concordance-terms.json','w'),ensure_ascii=False,separators=(',',':'))
 with gzip.open(R+'sources/mafteach/concordance.jsonl.gz','wt',compresslevel=9) as fo:

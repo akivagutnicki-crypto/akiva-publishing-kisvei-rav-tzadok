@@ -337,7 +337,7 @@ function phonLatin(s) {
     return found.map(x => {
       const al = [x.t.en, ...(x.t.en_alt || []), ...(x.t.ashk || []), ...(x.t.sef || [])].filter(Boolean);
       const exact = al.some(a => a.toLowerCase() === pl || a.toLowerCase() === pl + 's' || a.toLowerCase() + 's' === pl);
-      const tr = pk.length >= 3 && al.some(a => translitKey(a) === pk || (n === 1 && a.split(/\s+/).length <= 3 && translitKey(a.split(/\s+/)[0]) === pk));
+      const tr = pk.length >= 3 && al.some(a => translitKey(a) === pk || (n === 1 && a.split(/\s+/).length <= 3 && !/\s(and|v'|u'|ve|u|vs\.?|versus)\s/i.test(a) && translitKey(a.split(/\s+/)[0]) === pk));   // a pair ("Yishmael and Esav") is not a name
       return { ...x, s: x.s + (exact ? 60 : tr ? 40 : 0), ok: exact || tr || (n > 1 && x.s >= 100) };
     }).filter(x => x.ok).sort((a, b) => b.s - a.s);
   }
