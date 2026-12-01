@@ -26,7 +26,9 @@ async function get(url, tries = 5) {
   return null;
 }
 const strip = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
-const norm = s => strip(s).replace(/[֑-ׇ]/g, '').replace(/[־–—-]/g, ' ').replace(/[^א-ת ]+/g, ' ').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).split(/\s+/).filter(Boolean);
+const norm0 = s => strip(s).replace(/[֑-ׇ]/g, '').replace(/[־–—-]/g, ' ').replace(/[^א-ת ]+/g, ' ').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).split(/\s+/).filter(Boolean);
+const DIV = { 'ה': 'השמ', 'יי': 'השמ', 'יהוה': 'השמ', 'ידוד': 'השמ', 'אלקימ': 'אלהימ', 'אלקי': 'אלהי', 'אלוקימ': 'אלהימ' };
+const norm = s => norm0(s).map(w => DIV[w] || w);
 const sk = w => w.replace(/[וי]/g, '') || w;
 const PRE = ['ו', 'ה', 'ב', 'ל', 'מ', 'ש', 'כ', 'וה', 'וב', 'ול', 'ומ', 'וש', 'שה', 'בה', 'לה', 'מה', 'כש', 'שב', 'של', 'וכ'];
 const base = w => { const out = [sk(w)]; for (const p of PRE) if (w.startsWith(p) && w.length - p.length >= 2) out.push(sk(w.slice(p.length))); return out; };
@@ -44,6 +46,30 @@ function bestRun(srcWords, para) {
     }
   }
   return best;
+}
+const GEM = { 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ל': 30, 'מ': 40, 'נ': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'צ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400 };
+const gem = w => [...w].reduce((a, c) => a + (GEM[c] || 0), 0);
+const GENERIC = new Set(['ספר', 'על', 'פרק', 'סימנ', 'סימן', 'סעיפ', 'דף', 'עמוד', 'פרשת', 'הלכות', 'משנה', 'תלמוד', 'ירושלמי', 'בבלי', 'רבה', 'מדרש', 'שולחנ', 'שלחנ', 'ערוכ']);
+// "שולחן ערוך, אורח חיים א׳:א׳" -> title keys [ארח, חימ] and number 1; "ברכות ס״ב א" -> [ברכות], 62
+function citeKey(heRef) {
+  if (!heRef) return null;
+  const parts = String(heRef).replace(/[\u0591-\u05C7]/g, '').split(/[\s,:]+/).filter(Boolean);
+  const nums = parts.filter(w => /[׳״"']/.test(w) || (w.length <= 3 && !/[א-ת]{4}/.test(w) && gem(w.replace(/[^א-ת]/g, '')) > 0 && parts.indexOf(w) > 0));
+  const firstNum = parts.findIndex(w => /[׳״"']/.test(w));
+  const title = (firstNum > 0 ? parts.slice(0, firstNum) : parts).map(w => norm(w)[0]).filter(Boolean).map(sk).filter(w => w.length >= 2 && !GENERIC.has(w));
+  const n = firstNum >= 0 ? gem(parts[firstNum].replace(/[^א-ת]/g, '')) : 0;
+  return title.length && n ? { title: title.slice(-2), n } : null;
+}
+function citedByName(key, words) {
+  if (!key) return false;
+  const W = words.map(sk);
+  for (let i = 0; i < W.length; i++) {
+    if (!key.title.some(t => W[i] === t || W[i].endsWith(t) && W[i].length - t.length <= 2)) continue;
+    if (key.n === 1 && i > 0 && /^(ד|ב)?רש$/.test(W[i - 1])) return true;   // "דריש ארח חיים": the beginning of it
+    if (key.n === 1 && i > 1 && /^(ד|ב)?רש$/.test(W[i - 2])) return true;
+    for (let j = i + 1; j <= Math.min(W.length - 1, i + 4); j++) if (words[j].length <= 4 && gem(words[j]) === key.n) return true;
+  }
+  return false;
 }
 const chapterOf = ref => ref.replace(/-.*$/, '').replace(/:\d+$/, '');
 const segIndex = ref => { const m = ref.replace(/-.*$/, '').match(/:(\d+)$/); return m ? +m[1] : null; };
@@ -97,7 +123,7 @@ for (const book of catalog) {
       const sw = src ? norm(src.he) : [];
       let placed = false;
       for (const p of paras) {
-        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref)));
+        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), p.words);
         const run = sw.length ? bestRun(sw, p.words) : { len: 0, content: 0 };
         const quoted = run.content >= 3 || (run.content >= 2 && sw.length <= 8);
         if (!cited && !quoted) continue;
