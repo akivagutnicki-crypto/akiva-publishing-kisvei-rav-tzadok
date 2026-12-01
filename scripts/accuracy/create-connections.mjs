@@ -102,7 +102,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(LIB, 'data/catalog.json'), 
 const LIBTITLES = catalog.map(b => b.title);
 const isLib = r => LIBTITLES.some(t => r === t || r.startsWith(t + ' ') || r.startsWith(t + ','));
 fs.mkdirSync(path.join(OUT, 'created'), { recursive: true });
-function leaves(n, out = []) { if (Array.isArray(n)) n.forEach(x => leaves(x, out)); else if (n && typeof n === 'object') { if (n.ref && n.id != null && !Array.isArray(n.shape)) out.push(n); else if (n.ref && n.id != null) n.shape.forEach((_, c) => out.push({ ref: n.ref + ' ' + (c + 1), id: n.id + '-' + (c + 1) })); for (const v of Object.values(n)) if (v && typeof v === 'object') leaves(v, out); } return out; }
+function leaves(n, out = []) { if (Array.isArray(n)) n.forEach(x => leaves(x, out)); else if (n && typeof n === 'object') { if (n.ref && n.id != null && !Array.isArray(n.shape)) out.push(n); else if (n.ref && n.id != null) n.shape.forEach((_, c) => out.push({ ref: n.ref + ' ' + (c + 1), id: n.id + '-' + (c + 1), chapter: true })); for (const v of Object.values(n)) if (v && typeof v === 'object') leaves(v, out); } return out; }
 async function findRefs(body) {
   const key = 'fr-' + Buffer.from(String(body.length) + body.slice(0, 120) + body.slice(-120)).toString('base64url').slice(0, 150);
   const f = path.join(CACHE, key + '.json');
@@ -154,7 +154,9 @@ for (const book of catalog) {
   const dir = path.join(LIB, 'data', book.slug);
   if (!fs.existsSync(path.join(dir, 'toc.json'))) continue;
   const toc = JSON.parse(fs.readFileSync(path.join(dir, 'toc.json'), 'utf8'));
-  const secs = [...new Map(leaves(toc.toc).map(n => [n.ref, n])).values()];
+  const all = leaves(toc.toc), plain = new Set(all.filter(n => !n.chapter).map(n => n.ref));
+  // a chapter file only where no section of that name exists already (Pri Tzaddik keeps its Lublin Hebrew in chapter files too)
+  const secs = [...new Map(all.filter(n => !n.chapter || !plain.has(n.ref)).map(n => [n.ref, n])).values()];
   // sections Sefaria already links (the audit found and checked them) are left to Sefaria
   const audf = path.join(OUT, 'aud', 'connections', book.slug + '.json');
   const aud = fs.existsSync(audf) ? JSON.parse(fs.readFileSync(audf, 'utf8')) : {};
@@ -167,8 +169,8 @@ for (const book of catalog) {
     const f = path.join(dir, n.id + '.json'); if (!fs.existsSync(f)) return;
     let data; try { data = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; }
     if (!Array.isArray(data)) return;
-    const paras = data.filter(p => !(p && p.h != null && !p.p && !p.he)).map((p, k) => {
-      const phrases = Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
+    const paras = data.filter(p => !(p && typeof p === 'object' && p.h != null && !p.p && !p.he)).map((p, k) => {
+      const phrases = typeof p === 'string' ? [[p, '']] : Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
       const raw = phrases.map(x => Array.isArray(x) ? x.join(' ') : String(x)).join(' ');
       const he = strip(phrases.map(x => Array.isArray(x) ? x[0] : x).join(' ')).replace(/[֑-ׇ]/g, '').replace(/\s+/g, ' ').trim();
       return { n: p.n ?? k + 1, he, words: norm(he), cites: [...raw.matchAll(/data-ref="([^"]+)"/g)].map(m => m[1]) };
