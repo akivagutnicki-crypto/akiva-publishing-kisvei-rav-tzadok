@@ -124,6 +124,8 @@ async function findRefs(body) {
   }
   FAILED.push('find-refs ' + key); return undefined;
 }
+const FORMULA = new Set(['אמר', 'אמרו', 'ואמר', 'רב', 'רבי', 'תניא', 'דתניא', 'תנו', 'רבנ', 'אמרינ', 'דאמר', 'כדאמר', 'שנאמר', 'דכתיב', 'וכתיב', 'כתיב', 'הכי', 'נמי', 'היינו', 'דהא', 'אלא', 'מאי', 'טעמא', 'קמ', 'קא']);
+const strong = (sw, run) => { const words = sw.slice(run.at, run.at + run.len).filter(w => !FORMULA.has(sk(w)) && !STOP.has(sk(w))); return words.length >= 3 || (words.length >= 2 && sw.length <= 4 && run.len === sw.length); };
 const precise = r => !r.includes('-') && (/:\d+$/.test(r) || /\d+[ab]$/.test(r));
 // the single segment (verse, line of Gemara, piece of midrash) of a cited ref that the paragraph actually quotes
 const TX = new Map();
@@ -133,7 +135,11 @@ async function segments(ref) {
   const last = a => (a && a.length ? a[a.length - 1] : 1);
   const depth2 = Array.isArray(d.sections) && d.sections.length >= (d.textDepth || 2);
   const out = [];
-  const push = (base, list, start) => (Array.isArray(list) ? list : [list]).forEach((h, j) => { if (typeof h === 'string' && h.trim()) out.push({ ref: `${base}:${start + j}`, he: h }); });
+  // a segment may itself hold segments (a commentary: daf, dibbur, line)
+  const push = (base, list, start) => (Array.isArray(list) ? list : [list]).forEach((h, j) => {
+    if (typeof h === 'string') { if (h.trim()) out.push({ ref: `${base}:${start + j}`, he: h }); }
+    else if (Array.isArray(h)) push(`${base}:${start + j}`, h, 1);
+  });
   if (typeof d.he === 'string') return d.he.trim() ? [{ ref: d.ref, he: d.he, en: flat(d.text || []).join(' ') }] : [];
   if (d.isSpanning && Array.isArray(d.spanningRefs)) {
     d.spanningRefs.forEach((sr, i) => push(sr.replace(/:\d+(-\d+)?$/, ''), d.he[i], i === 0 && depth2 ? last(d.sections) : 1));
@@ -186,15 +192,15 @@ for (const book of catalog) {
         for (const seg of await segments(cref)) {
           const sw = norm(seg.he); if (!sw.length) continue;
           const run = bestRun(sw, p.words);
-          if ((run.content >= 3 || (run.content >= 2 && sw.length <= 8)) && (!best || run.content > best.run.content)) best = { ref: seg.ref, run, seg };
+          if (strong(sw, run) && (!best || run.content > best.run.content)) best = { ref: seg.ref, run, seg, cref };
         }
       }
       if (best) { const src = await sourceSegment(best.ref); if (!src || src.general || !src.he) best = null; else best.src = src; }
       let row = null;
       if (best) row = [best.ref, norm0(best.src.he).slice(best.run.at, best.run.at + best.run.len).join(' '), 'quoted'];
-      else if (cands.length === 1 && precise(cands[0])) { const src = await sourceSegment(cands[0]); if (src && !src.general && src.he) { best = { ref: cands[0], src }; row = [cands[0], '', 'cited']; } }
+      else if (cands.length === 1 && precise(cands[0]) && ['Tanakh', 'Talmud', 'Mishnah', 'Halakhah'].includes(((res.body.refData || {})[cands[0]] || {}).primaryCategory)) { const src = await sourceSegment(cands[0]); if (src && !src.general && src.he) { best = { ref: cands[0], src }; row = [cands[0], '', 'cited']; } }
       if (!row) { st.rejected++; continue; }
-      const cat = (res.body.refData && res.body.refData[row[0]] && res.body.refData[row[0]].primaryCategory) || '';
+      const rd = res.body.refData || {}; const cat = (rd[best.cref || row[0]] || rd[row[0]] || {}).primaryCategory || '';
       const list = (sec[p.n] ||= []);
       if (list.some(x => x[0] === row[0])) continue;
       list.push([...row, cat, best.src.heRef || '']);
