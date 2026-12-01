@@ -41,15 +41,15 @@ jobs:
         run: |
           mkdir -p out
           for b in accuracy-data created-data; do
-            if git fetch -q origin +$b:refs/remotes/origin/$b 2>/dev/null; then git archive origin/$b cache.tar.gz 2>/dev/null | tar -x 2>/dev/null && tar -xzf cache.tar.gz -C out && rm -f cache.tar.gz || true; fi
+            if git fetch -q origin +$b:refs/remotes/origin/$b 2>/dev/null; then rm -f cache.tar.gz*; git archive origin/$b | tar -x --wildcards "cache.tar.gz*" 2>/dev/null; ls cache.tar.gz.part-* >/dev/null 2>&1 && cat cache.tar.gz.part-* > cache.tar.gz; [ -f cache.tar.gz ] && tar -xzf cache.tar.gz -C out; rm -f cache.tar.gz*; fi
           done
           mkdir -p out/aud && (git archive origin/accuracy-data connections | tar -x -C out/aud) || true
       - name: Create
         run: node scripts/accuracy/create-connections.mjs site/library out ${{ inputs.slugs }}
       - name: Push the results
         run: |
-          tar -czf cache.tar.gz -C out .cache
-          mkdir pub && cp -r out/created out/created-report.json out/created-needs-translation.json pub/ && mv cache.tar.gz pub/
+          tar -czf - -C out .cache | split -b 90m - cache.tar.gz.part-
+          mkdir pub && cp -r out/created out/created-report.json out/created-needs-translation.json pub/ && mv cache.tar.gz.part-* pub/
           if git fetch -q origin +created-data:refs/remotes/origin/created-data 2>/dev/null; then git worktree add -q prev origin/created-data && cp -rn prev/created/* pub/created/ 2>/dev/null || true; fi
           cd pub
           git init -q -b created-data

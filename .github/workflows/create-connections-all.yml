@@ -2,6 +2,11 @@ name: Create Sefaria-style connections for every sefer (parallel)
 
 on:
   workflow_dispatch:
+    inputs:
+      merge_run:
+        description: 'Only merge the artifacts of this earlier run id (skip building)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -13,6 +18,7 @@ concurrency:
 
 jobs:
   create:
+    if: inputs.merge_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -48,7 +54,7 @@ jobs:
         run: |
           mkdir -p out out/aud
           for b in accuracy-data created-data; do
-            if git fetch -q origin +$b:refs/remotes/origin/$b 2>/dev/null; then git archive origin/$b cache.tar.gz 2>/dev/null | tar -x 2>/dev/null && tar -xzf cache.tar.gz -C out && rm -f cache.tar.gz || true; fi
+            if git fetch -q origin +$b:refs/remotes/origin/$b 2>/dev/null; then rm -f cache.tar.gz*; git archive origin/$b | tar -x --wildcards "cache.tar.gz*" 2>/dev/null; ls cache.tar.gz.part-* >/dev/null 2>&1 && cat cache.tar.gz.part-* > cache.tar.gz; [ -f cache.tar.gz ] && tar -xzf cache.tar.gz -C out; rm -f cache.tar.gz*; fi
           done
           (git archive origin/accuracy-data connections | tar -x -C out/aud) || true
       - name: Create
@@ -67,7 +73,7 @@ jobs:
           retention-days: 7
   merge:
     needs: create
-    if: always()
+    if: always() && (needs.create.result != 'failure' || inputs.merge_run != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -77,6 +83,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: parts
+          run-id: ${{ inputs.merge_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Merge and push
         run: |
           mkdir -p pub/created all/.cache
@@ -94,7 +102,8 @@ jobs:
           json.dump(list(needs.values()), open('pub/created-needs-translation.json', 'w'))
           print(json.dumps(rep), len(needs))
           PY
-          tar -czf pub/cache.tar.gz -C all .cache
+          # the Sefaria cache is too large for one git file: store it in parts under 90 MB
+          tar -czf - -C all .cache | split -b 90m - pub/cache.tar.gz.part-
           if git fetch -q origin +created-data:refs/remotes/origin/created-data; then git worktree add -q prev origin/created-data && cp -rn prev/created/* pub/created/ 2>/dev/null || true; fi
           cd pub
           git init -q -b created-data
