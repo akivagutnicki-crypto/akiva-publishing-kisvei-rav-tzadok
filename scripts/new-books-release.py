@@ -32,58 +32,32 @@ def digest(file):
 
 def api(route):
     headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
-    if os.environ.get('GITHUB_TOKEN'):
+    if os.environ.get('GITHUB_TOKEN') and not route.startswith('/deployments'):
         headers['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
     request = urllib.request.Request('https://api.github.com/repos/' + REPO + route, headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.load(response)
 
 
-def publishers():
-    result = {}
-    for workflow in Path('.github/workflows').glob('*.yml'):
-        last_name = ''
-        for line in workflow.read_text().splitlines():
-            if line.lstrip().startswith('- name:'):
-                last_name = line.split('- name:', 1)[1].strip()
-            if 'uses: actions/deploy-pages@' in line:
-                assert last_name, 'Unnamed Pages deployment step'
-                result[workflow.as_posix()] = last_name
-    return result
-
-
 def latest_publication():
-    known = publishers()
-    runs = []
-    for page in range(1, 8):
-        batch = api('/actions/runs?branch=main&status=completed&per_page=100&page=' + str(page))['workflow_runs']
-        runs.extend(batch)
-        if any(run['path'] in known and run['conclusion'] != 'skipped' for run in batch) or not batch:
-            if page > 1 or any(run['path'] in known and run['conclusion'] != 'skipped' for run in batch):
-                pass
-        if not batch:
-            break
-    current_run = str(os.environ.get('GITHUB_RUN_ID', ''))
-    candidates = []
-    for run in runs:
-        if str(run['id']) == current_run or run['path'] not in known:
+    # Each successful Pages environment status links directly to its workflow run.
+    # Skipped workflows on busy branches are irrelevant to the active publication.
+    for deployment in api('/deployments?environment=github-pages&per_page=50'):
+        statuses = api('/deployments/' + str(deployment['id']) + '/statuses')
+        published = next((status for status in statuses if status['state'] == 'success'), None)
+        if not published:
             continue
-        if run['status'] != 'completed' or run.get('conclusion') == 'skipped':
-            continue
-        # A post-deployment check can fail after a site was published. Inspect
-        # the actual deploy-pages step, rather than treating run success as live.
-        jobs = api('/actions/runs/' + str(run['id']) + '/jobs?per_page=100')['jobs']
-        deployed = [step for job in jobs for step in job.get('steps', [])
-                    if step['name'] == known[run['path']] and step['conclusion'] == 'success']
-        if deployed:
-            candidates.append((max(step['completed_at'] for step in deployed), run))
-    assert candidates, 'No verified completed Pages deployment found; refusing a rebuild'
-    completed_at, run = max(candidates, key=lambda item: item[0])
-    artifacts = api('/actions/runs/' + str(run['id']) + '/artifacts')['artifacts']
-    artifact = next((item for item in artifacts if item['name'] == 'github-pages' and not item['expired']), None)
-    assert artifact, 'The current publication artifact is unavailable; refusing an older baseline'
-    return {'runId': run['id'], 'headSha': run['head_sha'], 'artifactId': artifact['id'],
-            'digest': artifact.get('digest'), 'bytes': artifact['size_in_bytes'], 'deployedAt': completed_at}
+        prefix = 'https://github.com/' + REPO + '/actions/runs/'
+        run_url = published['log_url']
+        assert run_url.startswith(prefix), 'Unknown Pages deployment workflow'
+        run_id = int(run_url[len(prefix):].split('/')[0])
+        artifacts = api('/actions/runs/' + str(run_id) + '/artifacts')['artifacts']
+        artifact = next((a for a in artifacts if a['name'] == 'github-pages' and not a['expired']), None)
+        assert artifact, 'Current Pages artifact unavailable'
+        return {'runId': run_id, 'headSha': deployment['sha'], 'artifactId': artifact['id'],
+                'digest': artifact.get('digest'), 'bytes': artifact['size_in_bytes'],
+                'deployedAt': published['created_at']}
+    raise RuntimeError('No successful Pages environment deployment found')
 
 
 def branch_guard(expected):

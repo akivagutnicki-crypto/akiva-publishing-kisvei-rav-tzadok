@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -53,7 +54,7 @@ home=home.replace(/<section\b[^>]*\bid="pri-tzaddik-shemos"[^>]*>[\s\S]*?<\/sect
 home=home.replace('<!-- tzidkas-hatzaddik-start -->',shemosFeature+'\n<!-- tzidkas-hatzaddik-start -->');
 assert(home.includes('id="pri-tzaddik-shemos"'),'Shemos feature missing');
 home=style(home,'');
-home=home.replace(/<a href="#pri-tzaddik-shemos">Shemos previews<\/a>/g,'').replace('<a href="#tzidkas">','<a href="#pri-tzaddik-shemos">Shemos previews</a><a href="#tzidkas">');
+home=home.replace(/<a href="#pri-tzaddik-shemos">(?:Shemos previews|Sefer Shemos)<\/a>/g,'').replace('<a href="#tzidkas">','<a href="#pri-tzaddik-shemos">Shemos previews</a><a href="#tzidkas">');
 home=home.replace('Just published · Two new Pri Tzaddik editions ↓','Now available · Explore Pri Tzaddik ↓');
 home=home.replaceAll('<a class="hero-release-link" href="#pri-tzaddik-shemos">Now on Amazon: Sefer Shemos · Explore both volumes →</a>','');
 home=home.replace('<div class="hero-note">Phrase-by-phrase English · Original Hebrew · Annotated sources</div>','<div class="hero-note">Phrase-by-phrase English · Original Hebrew · Annotated sources</div><a class="hero-release-link" href="#pri-tzaddik-shemos">Now on Amazon: Sefer Shemos · Explore both volumes →</a>');
@@ -85,8 +86,7 @@ const viewer=fs.readFileSync(path.join(source,'sample.html'),'utf8')
  .replaceAll('href="../#new-books"','href="../../#new-books"')
  .replaceAll('src="../library/icons/icon.svg"','src="../icons/icon.svg"')
  .replaceAll('href="../library/"','href="../"')
- .replace(/href="((?:pri-tzaddik|takanas-hashavin|tzidkas-hatzaddik|dover-tzedek)[^\"]*\.pdf)"/g,'href="../../editions/$1"');
+ .replace(/href="((?:pri-tzaddik|takanas-hashavin|tzidkas-hatzaddik|dover-tzedek|resisei-layla)[^\"]*\.pdf)"/g,'href="../../editions/$1"');
 fs.mkdirSync(path.join(root,'library/editions'),{recursive:true});
 fs.writeFileSync(path.join(root,'library/editions/sample.html'),viewer);
-console.log('Applied '+version+': current Takanas covers and divisions, thirteen-book shelf, and four original 20-page samples.');
-
+execFileSync('python3', [path.join(repo, 'scripts/refresh-kdp-storefront.py'), root], {stdio: 'inherit'});

@@ -68,7 +68,10 @@ try {
   assert(tzidkasResponse.ok(), 'Missing Tzidkas catalog');
   const tzidkasCatalog = await tzidkasResponse.json();
   const sampleBooks = [...catalog.books, ...doverCatalog.books, ...tzidkasCatalog.books, ...refreshCatalog.books];
+  const storefront = await (await context.request.get(base + 'editions/storefront-editions.json')).json();
+  sampleBooks.push(...storefront.books);
   const expectOrder = catalog.books.map(book => book.slug);
+  const featured = storefront.books.slice(0, 4);
   const assertNoOverflow = async label => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ' overflows the viewport');
   const waitForImages = async selector => {
     // Off-screen lazy covers never start loading just because decode() is called.
@@ -85,7 +88,7 @@ try {
     await page.locator('.hero-edition img').first().waitFor();
     await waitForImages('.hero-edition img,.print-scene img');
     await assertNoOverflow('Homepage ' + width);
-    assert.equal(await page.locator('.catalog-shelf .shelf-book').count(), 13);
+    assert.equal(await page.locator('.catalog-shelf .shelf-book').count(), 17);
     assert.equal(await page.locator('.catalog-shelf .shelf-badge').count(), refreshCatalog.books.filter(b => b.status === 'upcoming').length);
     assert.equal(await page.locator('#pri-tzaddik-shemos .dover-volume').count(), 2);
     assert.equal(await page.locator('#takanas .dover-volume').count(), 2);
@@ -96,6 +99,13 @@ try {
     assert.deepEqual(await page.locator('.print-release').evaluateAll(nodes => nodes.map(node=>node.id)), expectOrder);
     assert(await page.evaluate(() => document.getElementById('new-books').previousElementSibling?.classList.contains('hero')), 'New books must immediately follow hero');
     assert.equal(await page.locator('.hero-edition img').count(), 2);
+    assert.equal(await page.locator('#new-books .dover-volume').count(), 4);
+    await waitForImages('.collection-photo img');
+    for (const book of storefront.books) {
+      for (const binding of ['paperback', 'hardcover']) {
+        assert.equal(await page.locator('#' + book.slug + ' a[href="' + book[binding] + '"]').count(), 1);
+      }
+    }
     for (const book of catalog.books) {
       assert.equal(await page.locator('#'+book.slug+' .purchase').getAttribute('href'), book.amazon);
       assert.equal(await page.locator('#'+book.slug+' .sample').getAttribute('href'), 'editions/sample.html?book='+book.slug);
@@ -115,10 +125,10 @@ try {
     await page.waitForSelector('#libraryBookshop .shop-shelf', {timeout:60000});
     await waitForImages('.shop-new img');
     await assertNoOverflow('Reader ' + width);
-    assert.deepEqual(await page.locator('.shop-shelf>.shop-group').evaluateAll(nodes => nodes.slice(0,2).map(node=>node.dataset.edition)), expectOrder);
+    assert.deepEqual(await page.locator('.shop-shelf>.shop-group').evaluateAll(nodes => nodes.slice(0,4).map(node=>node.dataset.edition)), featured.map(b => b.slug));
     assert.equal(await page.locator('#libraryBookshop').count(),1);
-    assert.equal(await page.locator('.shop-shelf>.shop-group').count(),12);
-    assert.equal(await page.locator('#libraryBookshop .shop-book').count(),13);
+    assert.equal(await page.locator('.shop-shelf>.shop-group').count(),16);
+    assert.equal(await page.locator('#libraryBookshop .shop-book').count(),17);
     assert.equal(await page.locator('#libraryBookshop').evaluate(node=>node.classList.contains('compact-bookshop')),width<=1100);
     if (width <= 1100) {
       assert(await page.locator('#libraryBookshop').evaluate(node=>node.previousElementSibling?.classList.contains('intro')));
@@ -129,7 +139,7 @@ try {
     await page.locator('#libraryBookshop').scrollIntoViewIfNeeded();
     await page.screenshot({path:`${out}/reader-${width}x${height}.png`});
     await page.locator('#libraryBookshop').screenshot({path:`${out}/books-${width}x${height}.png`});
-    checks.push({surface:'reader',viewport:[width,height],newCardsFirst:true,bookCount:13,overflow:false});
+    checks.push({surface:'reader',viewport:[width,height],newCardsFirst:true,bookCount:17,overflow:false});
 
     for (const book of sampleBooks) {
       console.log(`Checking sample ${book.slug} ${width}x${height}`);

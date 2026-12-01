@@ -1,5 +1,5 @@
 {
-  "version": "20261103-tzidkas-v1",
+  "version": "20261201",
   "books": [
     {
       "slug": "tzidkas-hatzaddik",
@@ -70,43 +70,18 @@
         "volumes": [
           {
             "volume": "I",
-            "original_file": "Tzidkas_V1_Interior_REVISED.pdf",
-            "original_page_count": 370,
-            "source_sha256": "b13539f9fbdb8f6a96eceaedf8d6f59b4d116ec9340774b7635228a87d0f3325",
-            "selected_source_pages": [
-              1,
-              2,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14
-            ]
+            "original_file": "Tzidkas_V1_Paperback_Interior(2).pdf",
+            "original_page_count": 362,
+            "source_sha256": "9fa7a12d98bb487e05f37aaf4398ee0ca338997d4cd7d9246cbd2e80992cca49"
           },
           {
             "volume": "II",
-            "original_file": "Tzidkas_V2_Interior_REVISED.pdf",
-            "original_page_count": 364,
-            "source_sha256": "d2d4b1648e74252d1d1b9fb63bd310267b940ea0e5375e8442e34b04ee867bb8",
-            "selected_source_pages": [
-              1,
-              2,
-              7,
-              8,
-              9,
-              10,
-              11,
-              12,
-              13,
-              14
-            ]
+            "original_file": "Tzidkas_V2_Paperback_Interior(2).pdf",
+            "original_page_count": 372,
+            "source_sha256": "3d81060c78c867d0e5fff3cdb6039fc37577ac559dd762b517b16171b2b3b11e"
           }
         ],
-        "sample_sha256": "69c4344c03e5845e5a8472f0d18d14db26b435cda728c7a6010526216c31f1ca",
-        "method": "qpdf page extraction; pages unchanged"
+        "sample_sha256": "7e79405c969cd48dfc1ee8efe671242308671b18fbe1688218ef823cce38c71c"
       }
     }
   ]

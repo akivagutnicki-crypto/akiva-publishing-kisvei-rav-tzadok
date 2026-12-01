@@ -62,8 +62,9 @@
   async function initialize() {
     $('sample-error').hidden = true;
     try {
-      const catalogFile = /^(takanas-hashavin-|pri-tzaddik-shemos-)/.test(requested || '') ? 'print-refresh.json' : requested?.startsWith('dover-tzedek-') ? 'dover-tzedek.json' : requested?.startsWith('tzidkas-hatzaddik') ? 'tzidkas-hatzaddik.json' : 'catalog.json';
-      const response = await fetch(assetBase + catalogFile + '?v=20261105-print-refresh-v1');
+      const individual = /^(pri-tzaddik-bereishis-|pri-tzaddik-daled-|resisei-layla-|tzidkas-hatzaddik-volume-)/.test(requested || '');
+      const catalogFile = individual ? 'storefront-editions.json' : /^(takanas-hashavin-|pri-tzaddik-shemos-)/.test(requested || '') ? 'print-refresh.json' : requested?.startsWith('dover-tzedek-') ? 'dover-tzedek.json' : requested?.startsWith('tzidkas-hatzaddik') ? 'tzidkas-hatzaddik.json' : 'catalog.json';
+      const response = await fetch(assetBase + catalogFile + '?v=20261201');
       if (!response.ok) throw Error('Catalog unavailable');
       const catalog = await response.json();
       book = catalog.books.find(item => item.slug === requested) || (!requested ? catalog.books[0] : null);
