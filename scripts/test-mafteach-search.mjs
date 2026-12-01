@@ -111,4 +111,13 @@ check(rows.some(r => /topic=/.test(r.href)) && rows.at(-1).href.includes('q=bita
 // excerpt of a fetched passage
 const x = A.excerpt({ he: ['<b>א</b> ' + 'מלה '.repeat(200)], en: ['word '.repeat(10)], sectionRef: 'X 1' }, 'X 1', 20);
 check(x.he.split(' ').length === 21 && x.he.endsWith('…') && !x.he.includes('<'), 'excerpt');
+// the parsha and Yom Tov builder (scripts/mafteach-parsha.mjs): every school on the parsha, the threads, the shiurim
+{ const ix = JSON.parse(fs.readFileSync(DATA + 'parsha/index.json', 'utf8'));
+  check(ix.length >= 70 && ix.filter(x => x.kind === 'parsha').length === 54, `builder: ${ix.length} parshiyos and Yamim Tovim`);
+  const v = JSON.parse(fs.readFileSync(DATA + 'parsha/vayeishev.json', 'utf8'));
+  const books = v.sefarim.map(b => b.book).join('|');
+  check(['Peri Tzadik', 'Mei HaShiloach', 'Beit Yaakov', 'Torat Emet', "Ne'ot Deshe", 'Sod Yesharim'].every(b => books.includes(b)), `builder: Vayeishev in every school (${books})`);
+  check(v.themes.some(t => t.he === 'יוסף') && v.shiurim.some(x => /Zakutinsky/.test(x.speaker)) && v.shiurim.some(x => x.refs.includes('Peri Tzadik, Vayeshev 8')), 'builder: Vayeishev threads and shiurim');
+  const c = JSON.parse(fs.readFileSync(DATA + 'parsha/chanukah.json', 'utf8'));
+  check(c.sefarim.some(b => /^Peri Tzadik/.test(b.book) && b.passages.length >= 20), 'builder: Chanukah in Pri Tzaddik'); }
 console.log(`PASS Mafteach search: ${passed} checks`);

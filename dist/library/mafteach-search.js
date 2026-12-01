@@ -729,6 +729,54 @@ function phonLatin(s) {
     const lists = await Promise.all(chapters.map(c => loadShard(`source/${fileKey(`${p.book} ${c}`)}.json`)));
     return lists.flat();
   }
+
+  // ------------------------------------------------------------ the parsha / Yom Tov builder (mcp-data/mafteach/parsha/, scripts/mafteach-parsha.mjs):
+  // every sefer's sections on it, the threads across the schools, and the Akiva shiurim on it
+  const lettersKey = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+  let DAYS = null, DAYS_LIST = null;
+  async function builderIndex() { if (!DAYS) DAYS = loadMaf('parsha/index.json').then(l => (DAYS_LIST = l)).catch(() => { DAYS = null; return []; }); return DAYS; }
+  async function builderFor(names) {
+    const ks = names.map(lettersKey), list = await builderIndex();
+    const x = list.find(p => p.key === names[0] || p.names.some(n => ks.includes(lettersKey(n))));
+    return x ? loadMaf(`parsha/${x.key}.json`).catch(() => null) : null;
+  }
+  function dayButton(t) {
+    const ks = [t.en, ...(t.en_alt || []), ...(t.ashk || [])].map(lettersKey).filter(k => k.length >= 3), h = heKey(t.he || '');
+    const d = Array.isArray(DAYS_LIST) && DAYS_LIST.find(x => x.kind === 'moed' && (x.names.some(n => ks.includes(lettersKey(n))) || heKey(x.he) === h));
+    return d ? `<a class="maf-btn ghost" href="${shiurHash({ day: d.key })}">${E(d.en)} in every sefer</a>` : '';
+  }
+  function builderPlan(d, shape) {
+    if (!d) return [];
+    const top = d.themes[0], lab = id => d.terms[id] ? d.terms[id][0] + (d.terms[id][1] ? ` (${d.terms[id][1]})` : '') : '';
+    const pick = re => { for (const b of d.sefarim) if (re.test(b.book)) { const p = b.passages.find(p => top && (p.concepts.some(c => c[0] === top.T) || p.topics.includes(top.T))) || b.passages[0]; if (p) return p.ref; } return ''; };
+    const theme = top ? lab(top.T) : '', core = pick(/^Peri Tzadik/) || pick(/^(Tzidkat|Resisei|Divrei|Kometz|Likkutei|Dover)/);
+    const par = top ? Object.entries(top.schools).filter(([sc]) => !/Tzadok/.test(sc)).map(([sc, r]) => `${r[0]} (${sc.split(' (')[0]})`) : [];
+    const sh = d.shiurim.slice(0, 2).map(x => `${x.speaker}, "${x.title}"`).join('; ');
+    if (shape === 'newsletter') return [`Rav Tzadok dvar Torah (about two pages): ${core || 'a Pri Tzaddik passage'}${theme ? ` — on ${theme}` : ''}, with a true story from history`, `Beis Yaakov (one page): ${pick(/^Beit Yaakov/) || 'a Beis Yaakov passage'}`, `Imrei Emes / Toras Emes (one page): ${pick(/^Imrei Emet/) || pick(/^Torat Emet/) || 'R. Leibele Eiger on the parsha'}`, 'Halacha: from Otzar HaMelech or Tiferes Tzvi, and from a Radziner rebbe', `Stories: the Akiva biographies, and the shiurim${sh ? ` (${sh})` : ''}`];
+    if (shape === 'blog') return [`One idea: ${theme || 'one thread from the list'}`, `Open with a true story or a human moment${sh ? ` (see ${sh})` : ''}`, `Rav Tzadok in his own words: ${core || 'a Pri Tzaddik passage'}`, `Widen it: ${par.slice(0, 2).join('; ') || 'a passage from another school'}`, 'Close with something the reader can carry (1,200–1,800 words, sources as footnotes)'];
+    return [`The question${theme ? ` (the thread: ${theme})` : ''}`, `Core passage: ${core || 'a Pri Tzaddik passage'}`, `Across the schools: ${par.join('; ') || 'the passages listed'}`, sh ? `From the shiurim: ${sh}` : 'Sources he builds on, each checked in the original', 'A true story, the takeaway, and a mareh mekomos'];
+  }
+  function builderText(d, shape) {
+    const L = [`${d.kind === 'parsha' ? 'Parshas ' : ''}${d.en} (${d.he}) — ${shape} outline`, ''];
+    builderPlan(d, shape).forEach((l, i) => L.push(`${i + 1}. ${l}`));
+    L.push('', 'Across the sefarim:');
+    for (const b of d.sefarim) L.push(`   ${b.book}: ${b.passages.map(p => p.ref.split(/,\s*/).pop()).join(', ')}`);
+    if (d.shiurim.length) { L.push('', 'Shiurim:'); for (const x of d.shiurim) L.push(`   • ${x.speaker}, "${x.title}"`); }
+    return L.join('\n');
+  }
+  function builderHTML(d) {
+    if (!d) return '';
+    const lab = id => d.terms[id] ? `<span class="maf-he" lang="he">${E(d.terms[id][0])}</span>${d.terms[id][1] ? ` ${E(d.terms[id][1])}` : ''}` : '';
+    let school = '', html = `<h2 class="sec">Across the sefarim</h2><p class="maf-meta">Every sefer in the library on ${d.kind === 'parsha' ? 'the parsha' : 'this day'}: ${d.sefarim.reduce((a, b) => a + b.passages.length, 0)} passages in ${d.sefarim.length} sefarim, with each passage's opening words and leading concepts (Akiva Publishing's concordance — open each passage to read it).</p>`;
+    for (const b of d.sefarim) {
+      if (b.school !== school) { school = b.school; html += `<h3>${E(school)}</h3>`; }
+      html += `<details class="maf-card maf-build"><summary><b>${E(b.book)}</b> <span class="maf-meta">${b.passages.length} passage${b.passages.length === 1 ? '' : 's'}</span></summary><ul class="maf-list">${b.passages.map(p => `<li><a href="${readLink(p.ref)}">${E(p.ref)}</a>${p.title ? ` <span class="maf-meta">${E(p.title)}</span>` : ''}${p.open ? `<div class="maf-he" lang="he" style="font-size:.95rem">${E(p.open)}…</div>` : ''}${p.concepts.length || p.topics.length ? `<div class="maf-en">${[...new Set([...p.topics.slice(0, 3), ...p.concepts.map(c => c[0])])].slice(0, 5).map(lab).filter(Boolean).join(' · ')}</div>` : ''}${p.shiurim.length ? `<div class="maf-en">🎧 ${p.shiurim.length} shiur${p.shiurim.length > 1 ? 'im' : ''} on this passage</div>` : ''}</li>`).join('')}</ul></details>`;
+    }
+    if (d.themes.length) html += `<h2 class="sec">Threads through the schools</h2><p class="maf-meta">Concepts that several schools take up on ${d.kind === 'parsha' ? 'this parsha' : 'this day'} — a natural spine for a shiur or a newsletter.</p><ul class="maf-list">${d.themes.slice(0, 10).map(t => `<li><a href="${mafHash({ topic: t.T })}"><span class="maf-he" lang="he">${E(t.he || '')}</span>${t.en ? ` · ${E(t.en)}` : ''}</a><div class="maf-refs">${Object.entries(t.schools).map(([sc, r]) => `<span>${E(sc.split(' (')[0])}:</span>${r.slice(0, 2).map(x => `<a href="${readLink(x)}">${E(x)}</a>`).join('')}`).join('')}</div></li>`).join('')}</ul>`;
+    if (d.shiurim.length) html += `<h2 class="sec">Shiurim on ${d.kind === 'parsha' ? 'the parsha' : 'this day'}</h2><ul class="maf-list">${d.shiurim.map((x, i) => `<li${i >= 12 ? ' hidden data-more' : ''}>${E(x.title)} <span class="maf-meta">— ${E(x.speaker)}</span><div class="maf-refs"><a href="${E(x.pdf)}" target="_blank" rel="noopener">Transcript</a>${x.audio ? `<a href="#/audio/shiur/${encodeURIComponent(x.id)}">Listen</a>` : ''}${x.refs.slice(0, 3).map(r => `<a href="${readLink(r)}">${E(r)}</a>`).join('')}</div></li>`).join('')}</ul>${d.shiurim.length > 12 ? `<button class="maf-more" data-show-more>Show all ${d.shiurim.length}</button>` : ''}`;
+    html += `<h2 class="sec maf-noprint">Build from it</h2><div class="maf-actions maf-noprint">${['shiur', 'blog', 'newsletter'].map(x => `<button class="maf-btn ghost" data-act="outline" data-shape="${x}">Copy ${x === 'newsletter' ? 'Weekly Torah' : x} outline</button>`).join('')}</div><ol class="maf-build-plan maf-noprint">${builderPlan(d, 'shiur').map(l => `<li>${E(l)}</li>`).join('')}</ol>`;
+    return html;
+  }
   function shiurText(plan) {
     const L = [];
     if (plan.kind === 'topic') {
@@ -755,6 +803,8 @@ function phonLatin(s) {
       }
       if (plan.themes.length) L.push('Recurring themes: ' + plan.themes.map(t => `${t.en || t.he} (${t.he})`).join(', '));
     }
+    if (plan.kind === 'day') L.push(`${plan.title.en} — ${plan.title.he}`);
+    if (plan.builder) L.push('', builderText(plan.builder, 'shiur'));
     if (plan.ish?.length) { L.push('', 'In the Ishbitz–Radzin works:'); for (const x of plan.ish) L.push(`   • ${x[0]} (${x[1]}) — through ${x[3].slice(0, 2).join(', ')}`); }
     if (plan.out?.length) { L.push('', 'In Chassidus, Kabbalah, Machshava and Mussar:'); for (const x of plan.out) L.push(`   • ${x[0]} (${x[2]}, ${x[3]})`); }
     return L.join('\n');
@@ -886,6 +936,7 @@ function phonLatin(s) {
   }
 
   async function renderSearch(app, params) {
+    await builderIndex().catch(() => {});
     const q = params.get('q') || '', corpus = params.get('corpus') || 'all', topicId = params.get('topic');
     document.title = (q ? q + ' · ' : '') + 'HaMafteach HaShalem · Rav Tzadok Library';
     app.innerHTML = `<div class="page maf-page">${header(q, corpus)}<div data-maf-results><div class="loading">Searching the Mafteach…</div></div></div>`;
@@ -1002,7 +1053,7 @@ function phonLatin(s) {
       <p class="maf-meta">${also.length ? `Also: ${E(also.join(', '))}. ` : ''}In an entry, “-” stands for the heading word.</p>
       <div class="maf-counts"><button data-go="rt"><b>${entries.length}</b> Rav Tzadok entries</button><button data-go="ish"><b>${ish.length}</b> Ishbitz–Radzin</button><button data-go="out"><b>${out.length}</b> Chassidus · Kabbalah · Machshava · Mussar</button></div>
       ${acrossHTML(entries)}
-      <div class="maf-actions" style="margin:0 0 10px"><a class="maf-btn" href="${shiurHash({ topic: t.id, corpus })}">Build a shiur on this topic</a>${show < 60 ? `<a class="maf-btn ghost" href="${mafHash({ topic: t.id, corpus })}">Open this heading</a>` : ''}</div>
+      <div class="maf-actions" style="margin:0 0 10px"><a class="maf-btn" href="${shiurHash({ topic: t.id, corpus })}">Build a shiur on this topic</a>${dayButton(t)}${show < 60 ? `<a class="maf-btn ghost" href="${mafHash({ topic: t.id, corpus })}">Open this heading</a>` : ''}</div>
       ${seeChips}
       ${key.length ? `<section class="maf-sec" data-s="rt"><h3>Key passages · treated at length</h3>${key.map(({ e, ref }) => `<div class="maf-key"><a class="maf-xref" href="${readLink(ref)}">${E(ref)}</a> ${capHTML(e.t, headOf(e))}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}</div>`).join('')}</section>` : ''}
       ${schoolsHTML(ish, out, what)}
@@ -1078,11 +1129,16 @@ function phonLatin(s) {
     let M;
     try { M = await index(); } catch { page.innerHTML = '<div class="maf-card">The Mafteach could not be loaded. Check your connection and try again.</div>'; return; }
     let plan;
-    if (params.get('parsha')) {
+    if (params.get('day')) {
+      const d = await builderFor([params.get('day')]);
+      if (!d) { page.innerHTML = '<div class="maf-card">That Yom Tov was not recognized.</div>'; return; }
+      plan = { kind: 'day', title: { he: d.he, en: d.en }, builder: d };
+    } else if (params.get('parsha')) {
       const p = PARSHIYOS.find(x => x.key === params.get('parsha')) || findParsha(params.get('parsha'));
       if (!p) { page.innerHTML = '<div class="maf-card">That parsha was not recognized.</div>'; return; }
       const [pt, src] = await Promise.all([ptSectionPassages(p), parshaSources(p)]);
       plan = planParshaShiur(p, pt, src);
+      plan.builder = await builderFor([p.ashk, p.key, ...parshaNames(p)]).catch(() => null);
       // the parsha's pesukim lead to the same places in Ishbitz-Radzin and the other sefarim: add them up
       const agg = new Map(), aggOut = new Map();
       for (const v of plan.pesukim) {
@@ -1109,6 +1165,7 @@ function phonLatin(s) {
     page.addEventListener('click', async ev => {
       const b = ev.target.closest('[data-act]'); if (!b) return;
       if (b.dataset.act === 'print') window.print();
+      if (b.dataset.act === 'outline' && plan.builder) { try { await navigator.clipboard.writeText(builderText(plan.builder, b.dataset.shape) + '\n\n' + location.href); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; } }
       if (b.dataset.act === 'copy') { try { await navigator.clipboard.writeText(shiurText(plan) + '\n\n' + location.href); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Copy failed'; } }
       if (b.dataset.act === 'share') {
         const data = { title: `Shiur: ${plan.title.en}`, url: location.href };
@@ -1131,7 +1188,7 @@ function phonLatin(s) {
       + (out ? `<h2 class="sec">In Chassidus, Kabbalah, Machshava and Mussar</h2><ul class="maf-list">${out}</ul>` : '');
   }
   function shiurHTML(plan, corpus) {
-    const actions = `<div class="maf-actions maf-noprint"><button class="maf-btn" data-act="print">Print / save as PDF</button><button class="maf-btn ghost" data-act="copy">Copy as text</button><button class="maf-btn ghost" data-act="share">Share link</button><a class="maf-btn ghost" href="${plan.kind === 'topic' ? mafHash({ q: plan.title.en, corpus }) : mafHash({ q: 'Parshas ' + plan.parsha.ashk })}">Back to search</a></div>`;
+    const actions = `<div class="maf-actions maf-noprint"><button class="maf-btn" data-act="print">Print / save as PDF</button><button class="maf-btn ghost" data-act="copy">Copy as text</button><button class="maf-btn ghost" data-act="share">Share link</button><a class="maf-btn ghost" href="${plan.kind === 'topic' || plan.kind === 'day' ? mafHash({ q: plan.title.en, corpus }) : mafHash({ q: 'Parshas ' + plan.parsha.ashk })}">Back to search</a></div>`;
     if (plan.kind === 'topic') {
       if (!plan.sections.length) return `<h1>${E(plan.title.en)}</h1><div class="maf-card">The Mafteach's entries on this heading are not linked to passages in the library, so a source sheet can't be built. <a href="${mafHash({ q: plan.title.he })}">See the entries</a>.</div>`;
       let n = 0;
@@ -1145,6 +1202,7 @@ function phonLatin(s) {
         ${shiurSchoolsHTML(plan)}
         <p class="maf-note">Captions are the Mafteach's own summary lines (OCR'd from the printed index); texts are excerpts from the library — open each passage to read it whole. <a href="${mafHash({ q: plan.title.he, corpus })}" class="maf-noprint">All entries on this topic</a></p>`;
     }
+    if (plan.kind === 'day') return `<h1>${E(plan.title.en)} · <span class="maf-he" lang="he">${E(plan.title.he)}</span></h1><p class="maf-sub">Material for a shiur, a blog post or the Weekly Torah on ${E(plan.title.en)}, from every sefer in the library.</p>${actions.replace(/<a class="maf-btn ghost" href="[^"]*">Back to search<\/a>/, `<a class="maf-btn ghost" href="${mafHash({ q: plan.title.en })}">Back to search</a>`)}${builderHTML(plan.builder)}`;
     const p = plan.parsha;
     return `<h1>Parshas ${E(p.ashk)} · <span class="maf-he" lang="he">${E(plan.title.he)}</span></h1>
       <p class="maf-sub">Rav Tzadok HaKohen on the parsha (${E(plan.range)}), arranged from HaMafteach HaShalem and the Pri Tzaddik: ${plan.maamarim.length} maamarim in Pri Tzaddik and ${plan.pesukim.length} pesukim of the parsha that his sefarim draw on.</p>${actions}
@@ -1158,6 +1216,7 @@ function phonLatin(s) {
           ${v.items.map(it => `<div class="maf-refs">${it.refs.map(r => r.ref ? `<a href="${readLink(r.ref)}">${E(r.ref)}</a>` : `<span>${E(r.text)}</span>`).join('')}</div>`).join('')}${v.total > v.items.length ? `<div class="maf-meta" style="margin:2px 0 0">+${v.total - v.items.length} more</div>` : ''}</li>`).join('')}</ul>
         ${plan.pesukim.length > 30 ? '<button class="maf-more" data-show-more>Show all ' + plan.pesukim.length + ' pesukim</button>' : ''}` : ''}
       ${!plan.maamarim.length && !plan.pesukim.length ? '<div class="maf-card">The Mafteach has no entries for this parsha yet.</div>' : ''}
+      ${builderHTML(plan.builder)}
       ${shiurSchoolsHTML(plan)}
       <p class="maf-note">Built from HaMafteach HaShalem (OCR'd from the printed index) and the library's Pri Tzaddik. Open each passage to read it whole.</p>`;
   }
@@ -1171,6 +1230,7 @@ function phonLatin(s) {
     if (ps && (ps.addr || ps.kind === 'named')) rows.push({ href: mafHash({ q: s }), label: `${ps.kind === 'named' ? ps.title : ps.title + ' ' + ps.addr} — where Rav Tzadok uses it`, kind: 'Mafteach' });
     const p = findParsha(s);
     if (p) rows.push({ href: shiurHash({ parsha: p.key }), label: `Build a shiur on Parshas ${p.ashk}`, kind: 'Shiur' });
+    else if (Array.isArray(DAYS_LIST)) { const k = lettersKey(s); const d = k.length >= 4 && DAYS_LIST.find(x => x.kind === 'moed' && x.names.some(n => lettersKey(n).startsWith(k) || k.startsWith(lettersKey(n)))); if (d) rows.push({ href: shiurHash({ day: d.key }), label: `Build a shiur on ${d.en}`, kind: 'Shiur' }); }
     const topics = questionTopics(M, s).slice(0, 3);
     for (const x of topics) rows.push({ href: mafHash({ topic: x.t.id }), label: `${x.t.he} — ${x.t.en} (${x.t.n})`, kind: 'Mafteach' });
     rows.push({ href: mafHash({ q: s }), label: `Ask the Mafteach: “${s}”`, kind: 'Mafteach' });
@@ -1192,7 +1252,7 @@ function phonLatin(s) {
         sug.insertAdjacentHTML('beforeend', `<div class="maf-suggest-head" data-maf-row>HaMafteach HaShalem</div>` + rows.map(r => `<a href="${E(r.href)}" data-maf-row><span>${E(r.label)}</span><span class="kind">${E(r.kind)}</span></a>`).join(''));
       };
       new MutationObserver(add).observe(sug, { childList: true, attributes: true, attributeFilter: ['hidden'] });
-      q.addEventListener('focus', () => { index().catch(() => {}); }, { once: true });
+      q.addEventListener('focus', () => { index().catch(() => {}); builderIndex(); }, { once: true });
       if (form) form.addEventListener('submit', ev => {          // no text matched: send the query to the Mafteach
         if (sug.querySelector('.note') && q.value.trim()) { ev.preventDefault(); ev.stopImmediatePropagation(); location.hash = mafHash({ q: q.value.trim() }); q.value = ''; q.blur(); sug.hidden = true; }
       }, true);

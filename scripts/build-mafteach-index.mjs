@@ -16,6 +16,7 @@
 //         <out>/mafteach/text/<part>.txt      search lines: normalized text TAB compact entry JSON
 //
 // Run by scripts/build-mcp-index.mjs (which rebuilds dist/mcp-data from scratch); can also run alone.
+import { writeParshaFiles } from './mafteach-parsha.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -222,6 +223,8 @@ export function buildMafteach(OUT) {
   for (const [v, l] of byPart) {
     fs.writeFileSync(path.join(base, 'text', `${v}.txt`), l.map(e => heNorm(e.t + (e.e ? ' ' + e.e : '')) + '\t' + JSON.stringify(e)).join('\n'));
   }
+  const parshiyos = writeParshaFiles(base, entries, glossary, counts, path.join(SRC, 'shiurim.json'));
+  console.log(`Mafteach parsha builder: ${parshiyos.length} parshiyos and Yamim Tovim, ${parshiyos.reduce((a, p) => a + p.passages, 0)} passages`);
   const passages = {};
   for (const e of entries) for (const r of e.r) if (r[1]) passages[r[1]] = (passages[r[1]] || 0) + 1;
   for (const t of glossary.terms) { t.n = counts.get(t.id) || 0; t.np = printed.get(t.id) || 0; }

@@ -26,7 +26,7 @@ const META = 'io.modelcontextprotocol/';
 const INSTRUCTIONS = `Kisvei Rav Tzadok Library: the writings of R. Tzadok HaKohen of Lublin and works of the Izhbitz-Radzin school, as published in Akiva Publishing's online library. Akiva Publishing interlinear editions give vocalized Hebrew phrase by phrase with English and source notes (© Akiva Publishing); the other works are the original Hebrew of public-domain printings.
 How to use: kisvei_search finds passages (Hebrew is matched without nikkud, prefixes included; spelling "loose" also ignores ו/י spelling differences); kisvei_get_text returns the exact text of a ref; kisvei_get_contents browses a book; kisvei_find_citing_passages lists every passage citing a source such as "Berakhot 6b" or "Genesis 1:1"; kisvei_get_cited_sources lists what a passage cites; kisvei_find_parallels lists the passages in Kisvei Rav Tzadok and the Ishbitz-Radzin works that share a passage's sources.
 Quote the text exactly as returned and give its ref. Refs follow the reader, e.g. "Resisei Layla 5:2", "Tzidkat HaTzadik 100", "Peri Tzadik, Bereshit 1:3". Ashkenazi spellings (Tzidkas HaTzaddik, Pri Tzaddik, Bereishis, Berachos) are accepted.
-HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes. The Akiva Publishing shiur transcripts (657 shiurim by Rabbi Akiva Gutnicki, Rabbi Yaacov Haber, Rabbi Moshe Teitelbaum, Rabbi Binyomin Weinrib, Rabbi Moshe Weinberger, Rabbi Noach Isaac Oelbaum, Rabbi Moshe Tzvi Weinberg, Rabbi Yussie Zakutinsky, Rabbi Moshe Tuvia Lieff, Rabbi Ahron Lopiansky and Rabbi Yosef Gavriel Bechhofer) are indexed too, marked as shiur transcripts with a link to the transcript PDF and the recording: mafteach_lookup_passage lists the shiurim that teach a passage, mafteach_lookup_source the shiurim whose footnotes cite a source, mafteach_find_topic the shiur sections filed under a heading ("Stories of tzaddikim" holds Rabbi Lieff's stories), and mafteach_search finds words in them, in English too; corpus "shiurim" shows only them. Beyond the printed index, Akiva Publishing's concordance covers every sefer in the library from top to bottom (R. Tzadok's sefarim and Pri Tzaddik, Mei HaShiloach I-II, Beis Yaakov, Sod Yesharim, Ein HaTecheiles and the other works of R. Gershon Henoch, Tiferes Yosef, Ne'os Deshe, Tiferes HaChanochi, Orchos Chaim, Toras Emes and Imrei Emes, Sidrei Taharos, Otzar HaMelech, Tiferes Tzvi): every os, siman, seif and paragraph with its opening words under the sefer's own table of contents, the sefer's headings filed under the index's topics, the index's concepts found in each passage, and the recurring phrases and concepts of these sefarim as headings of their own (for example ברוב חכמה רב כעס, מגו חשוכא נהורא, ידיעה ובחירה, שם הוי"ה ושם אלקים, עתיקא, כתר עליון, אבא ואמא, זעיר אנפין, תפיסת האדם, and the Tannaim and Amoraim). These lines are marked "Akiva Publishing concordance" and are not lines of the printed index; always open the passage with kisvei_get_text before relying on one.`;
+HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes. The Akiva Publishing shiur transcripts (657 shiurim by Rabbi Akiva Gutnicki, Rabbi Yaacov Haber, Rabbi Moshe Teitelbaum, Rabbi Binyomin Weinrib, Rabbi Moshe Weinberger, Rabbi Noach Isaac Oelbaum, Rabbi Moshe Tzvi Weinberg, Rabbi Yussie Zakutinsky, Rabbi Moshe Tuvia Lieff, Rabbi Ahron Lopiansky and Rabbi Yosef Gavriel Bechhofer) are indexed too, marked as shiur transcripts with a link to the transcript PDF and the recording: mafteach_lookup_passage lists the shiurim that teach a passage, mafteach_lookup_source the shiurim whose footnotes cite a source, mafteach_find_topic the shiur sections filed under a heading ("Stories of tzaddikim" holds Rabbi Lieff's stories), and mafteach_search finds words in them, in English too; corpus "shiurim" shows only them. Beyond the printed index, Akiva Publishing's concordance covers every sefer in the library from top to bottom (R. Tzadok's sefarim and Pri Tzaddik, Mei HaShiloach I-II, Beis Yaakov, Sod Yesharim, Ein HaTecheiles and the other works of R. Gershon Henoch, Tiferes Yosef, Ne'os Deshe, Tiferes HaChanochi, Orchos Chaim, Toras Emes and Imrei Emes, Sidrei Taharos, Otzar HaMelech, Tiferes Tzvi): every os, siman, seif and paragraph with its opening words under the sefer's own table of contents, the sefer's headings filed under the index's topics, the index's concepts found in each passage, and the recurring phrases and concepts of these sefarim as headings of their own (for example ברוב חכמה רב כעס, מגו חשוכא נהורא, ידיעה ובחירה, שם הוי"ה ושם אלקים, עתיקא, כתר עליון, אבא ואמא, זעיר אנפין, תפיסת האדם, and the Tannaim and Amoraim). mafteach_build gathers the material for a shiur, a blog post or the Weekly Torah newsletter: for a parsha or Yom Tov, every section of every sefer on it (Pri Tzaddik, Mei HaShiloach, Beis Yaakov, Sod Yesharim, Ne'os Deshe, Tiferes HaChanochi, Toras Emes, Imrei Emes...) with opening words and leading concepts, the concepts that run through several schools, and the Akiva shiurim on it; for a topic, the passages treated at length, the strongest passages per school and the shiurim; with a suggested plan for the shape asked for. These lines are marked "Akiva Publishing concordance" and are not lines of the printed index; always open the passage with kisvei_get_text before relying on one.`;
 
 // ---------------------------------------------------------------- data
 
@@ -656,6 +656,23 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'HaMafteach search', ...RO },
+  },
+  {
+    name: 'mafteach_build',
+    title: 'Build a shiur, blog post or parsha sheet',
+    description: 'Gather the material for a shiur, a blog post or a Weekly Torah newsletter on a parsha, a Yom Tov or a topic, across every sefer in the library. For a parsha or Yom Tov ("Vayeishev", "פרשת וישב", "Chanukah"): every section of Pri Tzaddik, Mei HaShiloach, Beis Yaakov, Sod Yesharim, Ne\'os Deshe, Tiferes HaChanochi, Toras Emes, Imrei Emes and R. Tzadok\'s other sefarim on it, passage by passage with opening words and leading concepts; the concepts that run through several schools on it; and the Akiva shiurim given on it. For a topic ("emunah", "ידיעה ובחירה"): the printed index\'s passages treated at length, the strongest passages per school from the concordance, and the shiurim on it. Ends with a suggested plan for the shape asked for. Always open each passage with kisvei_get_text before quoting or relying on it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        parsha: { type: 'string', description: 'A parsha or Yom Tov in any spelling: Vayeishev, Vayeshev, פרשת וישב, Chanukah, Rosh Hashanah, Shabbos HaGadol.' },
+        topic: { type: 'string', description: 'A topic, concept or person in Hebrew, English or transliteration (used when parsha is not given).' },
+        shape: { type: 'string', enum: ['outline', 'shiur', 'blog', 'newsletter'], default: 'outline', description: 'outline: the material only; shiur, blog or newsletter: the material and a suggested plan for that shape.' },
+        per_sefer: { type: 'integer', minimum: 1, maximum: 60, default: 4, description: 'Passages shown per sefer (parsha) or per school (topic).' },
+        response_format: FORMAT,
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: 'Shiur, blog and parsha builder', ...RO },
   },
 ];
 
@@ -1814,7 +1831,81 @@ async function mafSearch({ query, corpus, offset, limit, response_format }) {
   return out.join('\n');
 }
 
+// ---- mafteach_build: the material for a shiur, blog post or newsletter, by parsha / Yom Tov (mafteach/parsha/, built by
+// scripts/mafteach-parsha.mjs) or by topic (the topic's entries: printed index, concordance, shiurim)
+const lettersKey = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+async function mafBuildFindParsha(M, q) {
+  const list = await load('mafteach/parsha/index.json').catch(() => []);
+  const bare = String(q).trim().replace(/^(?:parsh[ai]?[st]h?|parashat|parshat|sedra|פרשת|for)\s+/i, '');
+  const k = lettersKey(bare);
+  if (k) { const x = list.find(p => p.names.some(n => lettersKey(n) === k)); if (x) return x; }
+  if (/[א-ת]/.test(bare)) { const h = heKey(bare); const x = list.find(p => heKey(p.he) === h || heKey(p.he.replace(/^פרשת\s+/, '')) === h); if (x) return x; }
+  const sec = mafSection(M, bare);
+  if (sec) { const ks = [sec.en, ...(sec.variants || [])].map(lettersKey); const x = list.find(p => p.names.some(n => ks.includes(lettersKey(n)))); if (x) return x; }
+  return null;
+}
+const MB_PLAN = {
+  shiur: d => [`Open with a question the passages answer${d.theme ? ` (the parsha's thread: ${d.theme})` : ''}.`, `Core passage: ${d.core || 'the strongest Pri Tzaddik passage above'}; read it with kisvei_get_text and teach it phrase by phrase.`, `Develop it across the schools: ${d.parallels.join('; ') || 'the passages above from other sefarim'}. Say what each adds.`, 'Sources he builds on: kisvei_get_cited_sources on the core passage; verify each (Gemara from the Oz Vehadar print, Zohar from Matok MiDvash).', d.shiur ? `Quote from a shiur already given: ${d.shiur}.` : 'No Akiva shiur is linked here yet.', 'A true story only from the shiur transcripts or the Akiva biographies; then the takeaway, and a mareh mekomos.'],
+  blog: d => [`One idea: ${d.theme || 'choose one thread from the themes above'}.`, `Open with a true story or a human moment${d.shiur ? ` (the shiurim listed may have one: ${d.shiur})` : ''}.`, `Bring Rav Tzadok in his own words: ${d.core || 'a Pri Tzaddik passage above'}, short Hebrew phrases translated.`, `Widen it with one or two other voices: ${d.parallels.slice(0, 2).join('; ') || 'a passage from another school above'}.`, 'Close with something the reader can carry. 1,200–1,800 words; sources as footnotes.'],
+  newsletter: d => [`Rav Tzadok dvar Torah (about two pages): ${d.core || 'a Pri Tzaddik passage above'}${d.theme ? ` on ${d.theme}` : ''}, with a true story from history.`, `Beis Yaakov (one page): ${d.by || 'a Beit Yaakov passage above'}.`, `Imrei Emes / Toras Emes (one page): ${d.ie || 'an Imrei Emet or Torat Emet passage above'}.`, 'Halacha: from Otzar HaMelech or Tiferes Tzvi, and from a Radziner rebbe (Sidrei Taharos, Ein HaTecheiles); find them with mafteach_lookup_source on a mitzvah or pasuk of the parsha.', 'Stories: from the Akiva biographies of the Radzin rebbes and R. Leibele Eiger, and the stories in the shiurim (mafteach_find_topic "סיפורי צדיקים").'],
+};
+async function mafBuild({ parsha, topic, shape = 'outline', per_sefer = 4, response_format }) {
+  const M = await mafteach();
+  const q = parsha || topic;
+  if (!q) throw new ToolError('give a parsha or Yom Tov (parsha) or a topic (topic).');
+  const P = await mafBuildFindParsha(M, q);
+  if (P && (parsha || !mafFindTerms(M, q, ['topic']).some(x => x.s >= 150))) {
+    const d = await load(`mafteach/parsha/${P.key}.json`);
+    const label = id => d.terms[id] ? `${d.terms[id][0]}${d.terms[id][1] ? ' (' + d.terms[id][1] + ')' : ''}` : '';
+    const top = d.themes[0];
+    const pick = re => { for (const b of d.sefarim) if (re.test(b.book)) { const p = b.passages.find(p => top && (p.concepts.some(c => c[0] === top.T) || p.topics.includes(top.T))) || b.passages[0]; if (p) return p.ref; } return null; };
+    const plan = { theme: top ? label(top.T) : '', core: pick(/^Peri Tzadik/) || pick(/^(Tzidkat|Resisei|Divrei|Kometz|Likkutei|Dover)/), by: pick(/^Beit Yaakov/), ie: pick(/^Imrei Emet/) || pick(/^Torat Emet/),
+      parallels: top ? Object.entries(top.schools).filter(([sc]) => !/Tzadok/.test(sc)).map(([sc, refs]) => `${refs[0]} (${sc.split(' (')[0]})`) : [],
+      shiur: d.shiurim.slice(0, 2).map(s => `${s.speaker}, "${s.title}"`).join('; ') };
+    if (response_format === 'json') return json({ parsha: { en: d.en, he: d.he, kind: d.kind }, sefarim: d.sefarim.map(b => ({ ...b, passages: b.passages.map(p => ({ ...p, concepts: p.concepts.map(([id, n]) => ({ term: label(id), n })), topics: p.topics.map(label) })) })), themes: d.themes, shiurim: d.shiurim.map(s => ({ ...s, transcript_url: SITE_LIB + s.pdf, listen_url: SITE_LIB + '#/audio/shiur/' + s.id })), plan: MB_PLAN[shape] ? MB_PLAN[shape](plan) : undefined, note: d.note });
+    const out = [`# ${d.kind === 'parsha' ? 'Parshas ' : ''}${d.en} (${d.he}): the material across the sefarim`, `${d.sefarim.reduce((a, b) => a + b.passages.length, 0)} passages in ${d.sefarim.length} sefarim; ${d.shiurim.length} Akiva shiurim. Akiva Publishing's arrangement (concordance opening words and concepts, Mafteach topics), not lines of the printed index: read each passage with kisvei_get_text before using it.`, ''];
+    let school = '';
+    for (const b of d.sefarim) {
+      if (b.school !== school) { school = b.school; out.push(`## ${school}`); }
+      out.push(`### ${b.book} (${b.passages.length})`);
+      for (const p of b.passages.slice(0, per_sefer)) out.push(`- ${p.ref}${p.title ? ` — ${p.title}` : ''}${p.open ? `: ${p.open}…` : ''}${p.concepts.length || p.topics.length ? `\n  concepts: ${[...new Set([...p.topics.slice(0, 3), ...p.concepts.map(c => c[0])])].slice(0, 5).map(label).filter(Boolean).join(' · ')}` : ''}${p.shiurim.length ? `\n  shiurim on it: ${p.shiurim.length}` : ''}`);
+      if (b.passages.length > per_sefer) out.push(`- … ${b.passages.length - per_sefer} more: ${b.passages.slice(per_sefer).map(p => p.ref.split(/,\s*/).pop()).join(', ').slice(0, 300)}`);
+    }
+    if (d.themes.length) { out.push('', '## Threads running through several schools on it'); for (const t of d.themes.slice(0, 8)) out.push(`- ${t.he}${t.en ? ' — ' + t.en : ''}: ${Object.entries(t.schools).map(([sc, r]) => `${sc.split(' (')[0]}: ${r.slice(0, 2).join(', ')}`).join(' · ')}`); }
+    if (d.shiurim.length) { out.push('', '## Akiva shiurim on it'); for (const s of d.shiurim.slice(0, 12)) out.push(`- ${s.speaker}, "${s.title}"${s.refs.length ? ` (on ${s.refs.slice(0, 3).join(', ')})` : ''}: transcript ${SITE_LIB}${s.pdf}${s.audio ? `; listen ${SITE_LIB}#/audio/shiur/${s.id}` : ''}`); if (d.shiurim.length > 12) out.push(`- … ${d.shiurim.length - 12} more (response_format json lists them all)`); }
+    if (MB_PLAN[shape]) { out.push('', `## Suggested plan: ${shape}`); MB_PLAN[shape](plan).forEach((l, i) => out.push(`${i + 1}. ${l}`)); }
+    return out.join('\n');
+  }
+  const found = mafFindTerms(M, q, ['topic']).filter(x => x.t.n > 0);
+  if (!found.length) throw new ToolError(`no parsha, Yom Tov or Mafteach heading matches "${q}". Try the Hebrew term or another spelling.`);
+  const t = found[0].t;
+  const entries = await mafShard(`topic/${t.id}.json`);
+  const printedLong = entries.filter(e => !e.ax && !e.sh && !e.ed && e.r.some(r => r[1] && String(r[r.length - 1]).includes('*')));
+  const printed = entries.filter(e => !e.ax && !e.sh && !e.ed && e.r.some(r => r[1]));
+  const bySchool = new Map();
+  for (const e of entries.filter(e => e.ax && e.r[0]?.[1]).sort((a, b) => (b.hd || 0) - (a.hd || 0) || (b.n || 1) - (a.n || 1))) {
+    const ref = e.r[0][1], sc = (MAF_SCHOOLS.find(([, re]) => re.test(ref)) || ['Other'])[0];
+    const l = bySchool.get(sc) || []; if (!l.some(x => x.ref === ref)) l.push({ ref, n: e.n || 1, hd: !!e.hd, t: e.t }); bySchool.set(sc, l);
+  }
+  const shs = new Map(); for (const e of entries.filter(e => e.sh)) { const x = shs.get(e.sh.id) || { ...e.sh, heads: [] }; if (x.heads.length < 3) x.heads.push(e.t); shs.set(e.sh.id, x); }
+  const firstRef = l => l.map(e => e.r.find(r => r[1])?.[1]).filter(Boolean);
+  const core = [...new Set(firstRef(printedLong))].slice(0, per_sefer * 2);
+  const plan = { theme: `${t.he} (${t.en || ''})`, core: core[0] || firstRef(printed)[0], by: bySchool.get(MAF_SCHOOLS[2][0])?.find(x => /^Beit Yaakov/.test(x.ref))?.ref, ie: bySchool.get(MAF_SCHOOLS[4][0])?.[0]?.ref,
+    parallels: [...bySchool].filter(([sc]) => !/Tzadok/.test(sc)).map(([sc, l]) => `${l[0].ref} (${sc.split(' (')[0]})`), shiur: [...shs.values()].slice(0, 2).map(s => `${s.speaker}, "${s.title}"`).join('; ') };
+  if (response_format === 'json') return json({ topic: { id: t.id, he: t.he, en: t.en }, treated_at_length: core, printed_passages: [...new Set(firstRef(printed))].slice(0, 40), across_the_sefarim: Object.fromEntries([...bySchool].map(([sc, l]) => [sc, l.slice(0, per_sefer)])), shiurim: [...shs.values()].map(s => ({ ...s, transcript_url: SITE_LIB + s.pdf })), plan: MB_PLAN[shape] ? MB_PLAN[shape](plan) : undefined });
+  const out = [`# ${t.he} — ${t.en || ''}: the material across the sefarim`, `HaMafteach HaShalem: ${printed.length} entries linked to passages${printedLong.length ? `, ${printedLong.length} marked as treated at length` : ''}; the concordance in ${bySchool.size} schools; ${shs.size} Akiva shiurim. Read each passage with kisvei_get_text before using it.`, ''];
+  if (core.length) out.push('## Treated at length (printed index)', ...core.map(r => `- ${r}`), '');
+  const more = [...new Set(firstRef(printed))].filter(r => !core.includes(r));
+  if (more.length) out.push(`## Other passages in the printed index (${more.length})`, more.slice(0, per_sefer * 3).join(', ') + (more.length > per_sefer * 3 ? ', …' : ''), '');
+  if (bySchool.size) { out.push('## Across the sefarim (Akiva Publishing concordance)'); for (const [sc, l] of bySchool) out.push(`- ${sc} (${l.length}): ${l.slice(0, per_sefer).map(x => `${x.ref}${x.hd ? ' [heading]' : x.n > 1 ? ` [${x.n}×]` : ''}`).join('; ')}`); out.push(''); }
+  if (shs.size) { out.push('## Akiva shiurim on it'); for (const s of [...shs.values()].slice(0, 20)) out.push(`- ${s.speaker}, "${s.title}" — ${s.heads.join(' / ').slice(0, 160)}: transcript ${SITE_LIB}${s.pdf}`); out.push(''); }
+  if (found.length > 1) out.push(`Other headings: ${found.slice(1, 8).map(x => `${x.t.he} (${x.t.en || ''})`).join('; ')}.`, '');
+  if (MB_PLAN[shape]) { out.push(`## Suggested plan: ${shape}`); MB_PLAN[shape](plan).forEach((l, i) => out.push(`${i + 1}. ${l}`)); }
+  return out.join('\n');
+}
+
 const HANDLERS = {
+  mafteach_build: mafBuild,
   mafteach_find_topic: mafFindTopic,
   mafteach_lookup_source: mafLookupSource,
   mafteach_lookup_passage: mafLookupPassage,
