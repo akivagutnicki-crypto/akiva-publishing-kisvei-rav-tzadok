@@ -194,9 +194,10 @@ export function buildMafteach(OUT) {
   const byTopic = new Map(), bySource = new Map(), byPassage = new Map(), byPart = new Map();
   const push = (m, k, e) => { const l = m.get(k); l ? l.push(e) : m.set(k, [e]); };
   const counts = new Map();                         // term id -> entries
+  const printed = new Map();                        // term id -> entries of the printed index and the editions (not the concordance or shiurim): ranks headings
   const sourceTitles = new Map();                   // title -> {chapters:Set, n}
   for (const e of entries) {
-    if (e.T != null) { push(byTopic, e.T, e); counts.set(e.T, (counts.get(e.T) || 0) + 1); }
+    if (e.T != null) { push(byTopic, e.T, e); counts.set(e.T, (counts.get(e.T) || 0) + 1); if (!e.ax && !e.sh) printed.set(e.T, (printed.get(e.T) || 0) + 1); }
     if (e.U != null && e.U !== e.T) { push(byTopic, e.U, e); counts.set(e.U, (counts.get(e.U) || 0) + 1); }
     if (e.k) {
       const [title, ch] = sourceShard(e.k);
@@ -223,7 +224,7 @@ export function buildMafteach(OUT) {
   }
   const passages = {};
   for (const e of entries) for (const r of e.r) if (r[1]) passages[r[1]] = (passages[r[1]] || 0) + 1;
-  for (const t of glossary.terms) t.n = counts.get(t.id) || 0;
+  for (const t of glossary.terms) { t.n = counts.get(t.id) || 0; t.np = printed.get(t.id) || 0; }
   write('glossary.json', {
     ...glossary,
     parts: [...byPart.keys()],

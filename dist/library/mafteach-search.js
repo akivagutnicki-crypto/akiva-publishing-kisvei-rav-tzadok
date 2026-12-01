@@ -203,7 +203,7 @@ function phonLatin(s) {
       }
     }
     // A Latin query that only grazes a heading (a shared fragment of letters) is no answer: say so instead of guessing.
-    const ranked = [...scores].sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+    const ranked = [...scores].sort((a, b) => b[1] - a[1] || (b[0].np ?? b[0].n) - (a[0].np ?? a[0].n)).map(([t, s]) => ({ t, s }));
     return /[א-ת]/.test(q) ? ranked : ranked.filter(x => x.s >= 45);
   }
 
@@ -396,7 +396,7 @@ function phonLatin(s) {
         for (const { t, s } of found.slice(0, 6)) if (s >= min && s >= top - 35) note(t, s + 15 * (n - 1), i, i + n);
       }
     }
-    for (const v of out.values()) v.score = v.best + 40 * (v.words.size - 1) + Math.log2(1 + v.t.n) * 3;
+    for (const v of out.values()) v.score = v.best + 40 * (v.words.size - 1) + Math.log2(1 + (v.t.np ?? v.t.n)) * 3;   // ranked by the printed index's own weight, not the concordance's counts
     return [...out.values()].sort((a, b) => b.score - a.score);
   }
   // A pasuk/daf/midrash anywhere in the query: "what does Rav Tzadok say on Bereishis 2:7?"

@@ -1507,7 +1507,7 @@ function mafFindTerms(M, query, kinds = ['topic']) {
     }
   }
   // A Latin query that only grazes a heading (a shared fragment of letters) is no answer: say so instead of guessing.
-  const ranked = [...scores].sort((a, b) => b[1] - a[1] || a[0].he.length - b[0].he.length || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+  const ranked = [...scores].sort((a, b) => b[1] - a[1] || a[0].he.length - b[0].he.length || (b[0].np ?? b[0].n) - (a[0].np ?? a[0].n)).map(([t, s]) => ({ t, s }));
   return /[א-ת]/.test(q) ? ranked : ranked.filter(x => x.s >= 45);
 }
 
