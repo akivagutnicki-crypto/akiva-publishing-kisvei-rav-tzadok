@@ -34,3 +34,12 @@
 .al-player audio{width:100%;margin:16px 0}.al-pdf canvas{display:block;margin:0 auto 12px;box-shadow:0 1px 4px rgba(0,0,0,.2);background:#fff}
 .al-pdf iframe{width:100%;height:80vh;border:0}.al-pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}.al-back{font-weight:600;color:var(--brass,#b28b55)}
 @media (max-width:600px){.al-pn{grid-template-columns:1fr}.al-list{grid-template-columns:1fr}}
+/* Shiurim on a passage (inside the sefarim) */
+.sefer-shiurim{margin:12px 0 14px}
+.sefer-shiurim-title{font:700 .78rem/1.3 var(--ui,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.sefer-shiurim .sefer-shiur{margin:0 0 10px}
+.sefer-shiur-pdf{margin-top:8px}
+.sefer-shiur-pdf summary{cursor:pointer;font:600 .9rem var(--ui,system-ui);padding:6px 0}
+.sefer-shiur-pages{max-height:75vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:6px 0}
+.sefer-shiur-pages canvas{display:block;border-bottom:1px solid var(--line)}
+.sefer-shiur-pages iframe{width:100%;height:70vh;border:0}

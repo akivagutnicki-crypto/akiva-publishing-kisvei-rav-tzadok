@@ -212,5 +212,5 @@
     if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => t.sefer === s[0]), '#/audio/sefarim'); }
     return home(app, D, what);
   }
-  window.AkivaAudioLibrary = {render, load};
+  window.AkivaAudioLibrary = {render, load, showPdf};
 })();
