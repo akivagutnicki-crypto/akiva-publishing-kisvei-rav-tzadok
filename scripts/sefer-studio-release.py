@@ -55,8 +55,15 @@ def api(route):
         headers['Authorization'] = 'Bearer ' + token
     request = urllib.request.Request('https://api.github.com/repos/' + REPO + route,
                                      headers=headers)
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
+            # A GitHub hiccup (5xx, timeout) is retried; a real refusal is not.
+            if isinstance(error, urllib.error.HTTPError) and error.code < 500 or attempt == 5:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def publishers():
@@ -80,7 +87,7 @@ def latest_publication():
     # (audits, exports) on main never push the last deployment out of view.
     runs = []
     for path in known:
-        for page in range(1, 4):
+        for page in range(1, 2):
             batch = api('/actions/workflows/' + Path(path).name +
                         '/runs?branch=main&status=completed&per_page=100&page=' +
                         str(page))['workflow_runs']
@@ -89,7 +96,10 @@ def latest_publication():
                 break
     candidates = []
     current_run = str(os.environ.get('GITHUB_RUN_ID', ''))
+    runs.sort(key=lambda r: r['updated_at'], reverse=True)
     for run in runs:
+        if candidates and run['updated_at'] < max(c[0] for c in candidates):
+            break  # a run that ended before the best deployment cannot be newer
         if (str(run['id']) == current_run or run['path'] not in known or
                 run['status'] != 'completed' or run.get('conclusion') == 'skipped'):
             continue
