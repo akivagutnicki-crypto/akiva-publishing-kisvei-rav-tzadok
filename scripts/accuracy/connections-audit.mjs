@@ -76,16 +76,16 @@ const segIndex = ref => { const m = ref.replace(/-.*$/, '').match(/:(\d+)$/); re
 const rangeEnd = ref => { const m = ref.match(/-(?:.*:)?(\d+)$/); return m ? +m[1] : null; };
 const flat = x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.flat(Infinity).join(' ') : y) : [x];
 const CH = new Map();
+const verses = r => { const m = r.match(/(\d+):(\d+)-(\d+):(\d+)$/); return m ? (+m[3] - +m[1]) * 30 + (+m[4] - +m[2]) : 0; };
+// the exact source passage (ranges included), never a slice of a chapter by position
 async function sourceSegment(ref) {
-  const ch = chapterOf(ref);
-  if (!CH.has(ch)) CH.set(ch, get(`${API}/api/texts/${encodeURIComponent(ch)}?context=0&commentary=0&pad=0`));
-  const d = await CH.get(ch);
+  if (verses(ref) > 40) return { general: true };      // a whole parsha or a long stretch: a general link, not a quote
+  if (!CH.has(ref)) CH.set(ref, get(`${API}/api/texts/${encodeURIComponent(ref)}?context=0&commentary=0&pad=0`));
+  const d = await CH.get(ref);
   if (!d) return null;
   const he = flat(d.he || []), en = flat(d.text || []);
-  const i = segIndex(ref), e = rangeEnd(ref) || i;
-  const pick = a => i ? a.slice(i - 1, (e || i)) : a;
-  const H = pick(he).join(' '), Ee = pick(en).join(' ');
-  return { he: H, en: strip(Ee).trim(), heRef: d.heRef || '', hasEn: !!strip(Ee).trim(), versionEn: d.versionTitle || '' };
+  const H = he.join(' '), Ee = strip(en.join(' ')).trim();
+  return { he: H, en: Ee, heRef: d.heRef || '', hasEn: !!Ee };
 }
 const catalog = JSON.parse(fs.readFileSync(path.join(LIB, 'data/catalog.json'), 'utf8'));
 const LIBTITLES = catalog.map(b => b.title);
@@ -122,14 +122,19 @@ for (const book of catalog) {
       const src = await sourceSegment(ref);
       const sw = src ? norm(src.he) : [];
       let placed = false;
-      for (const p of paras) {
+      if (src && src.general) { st.general = (st.general || 0) + 1; continue; }
+      const scored = paras.map(p => {
         const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), p.words);
         const run = sw.length ? bestRun(sw, p.words) : { len: 0, content: 0 };
-        const quoted = run.content >= 3 || (run.content >= 2 && sw.length <= 8);
-        if (!cited && !quoted) continue;
+        return { p, cited, run, quoted: run.content >= 3 || (run.content >= 2 && sw.length <= 8) };
+      });
+      const top = Math.max(0, ...scored.filter(x => x.quoted).map(x => x.run.content));
+      for (const x of scored) {
+        const best = x.quoted && x.run.content === top;
+        if (!x.cited && !best) continue;
         placed = true;
-        (sec[p.n] ||= []).push([ref, quoted ? strip(src.he).split(/\s+/).filter(Boolean).slice(run.at, run.at + run.len).join(' ') : '', cited ? 'cited' : 'quoted', l.category || '']);
-        if (quoted) st.quoted++; else st.cited++;
+        (sec[x.p.n] ||= []).push([ref, best ? norm0(src.he).slice(x.run.at, x.run.at + x.run.len).join(' ') : '', best ? 'quoted' : 'cited', l.category || '']);
+        if (best) st.quoted++; else st.cited++;
       }
       if (!placed) { st.dropped++; if (report.dropped_samples.length < 300) report.dropped_samples.push([n.ref, ref, l.category || '', l.type || '']); }
       else if (src && !src.hasEn && sw.length) needs.set(ref, { ref, he: strip(src.he).trim(), heRef: src.heRef, book: book.slug });
