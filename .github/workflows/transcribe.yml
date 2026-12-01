@@ -1,0 +1,37 @@
+name: Transcribe a shiur recording
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio:
+        description: Path of the recording on the gemini-edit branch
+        required: true
+      out:
+        description: Path of the transcript draft to write on the gemini-edit branch
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  transcribe:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/transcribe.py
+      - name: Get the recording
+        run: git clone -q --depth 1 -b gemini-edit "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/w
+      - name: Install
+        run: pip install -q faster-whisper huggingface_hub
+      - name: Transcribe
+        run: python3 scripts/transcribe.py "/tmp/w/${{ inputs.audio }}" "/tmp/w/${{ inputs.out }}"
+      - name: Save the draft on the gemini-edit branch
+        run: |
+          cd /tmp/w
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "${{ inputs.out }}" "${{ inputs.out }}.accuracy.json" && git commit -q -m "Transcript draft: ${{ inputs.out }}"
+          git pull -q --rebase origin gemini-edit || true
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gemini-edit

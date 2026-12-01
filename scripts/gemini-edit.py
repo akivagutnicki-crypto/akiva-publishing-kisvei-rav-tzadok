@@ -21,6 +21,7 @@ Rewrite this part as a clean, readable, edited transcript:
 - Ignore any headings already in the input. Add your own: a line beginning "## " where a major new topic begins, and a line beginning "### " for subtopics within it, in English (a short Hebrew phrase may be included). Put each heading right before the paragraph it describes{cont}.
 - Your output must be about as long as the input part: this is an edit, not a summary.
 - No timestamps. Separate paragraphs with a blank line. Output only the edited transcript text.
+{note}
 
 Reference text from the sefer being taught (unvocalized):
 <<<
@@ -59,7 +60,7 @@ def call(model, payload):
             raise
 
 def edit(text, title, ref, i, n):
-    p = PROMPT.format(title=title, i=i, n=n, ref=ref or '(none)', text=text,
+    p = PROMPT.format(title=title, i=i, n=n, ref=ref or '(none)', text=text, note=os.environ.get('GEMINI_NOTE', ''),
                       cont='; begin with a "## " heading' if i == 1 else '; this part continues the previous one, so begin with a "### " or "## " heading only if a new topic starts here')
     payload = {'contents': [{'parts': [{'text': p}]}], 'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 32768, 'thinkingConfig': {'thinkingBudget': 0}}}
     last = None; dead = set()

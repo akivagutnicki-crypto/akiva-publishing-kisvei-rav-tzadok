@@ -14,6 +14,10 @@ on:
         description: Words per part
         required: false
         default: '900'
+      note:
+        description: Extra instruction added to the editing prompt
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -32,6 +36,7 @@ jobs:
       BATCH: ${{ inputs.batch }}
       GEMINI_MODELS: ${{ inputs.models }}
       GEMINI_CHUNK: ${{ inputs.chunk }}
+      GEMINI_NOTE: ${{ inputs.note }}
     steps:
       - uses: actions/checkout@v6
         with:
