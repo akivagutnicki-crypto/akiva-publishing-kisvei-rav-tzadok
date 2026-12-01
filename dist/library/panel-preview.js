@@ -4,7 +4,7 @@
    - The panel title always names what the panel shows: the passage on its own tabs, the source in a source view. */
 (() => {
   'use strict';
-  const V = 'panel-preview-20261201b';
+  const V = 'panel-preview-20261201c';
   if (typeof openPanel !== 'function' || typeof showLinkList !== 'function' || typeof showTab !== 'function') return;
   const head = () => document.querySelector('#panel .panel-head .ttl');
   const setTitle = ref => { const t = head(); if (t && ref) t.textContent = ref; };
@@ -57,6 +57,13 @@
   const ACC = new Map(), MATCH = new Map();
   const accFor = slug => { if (!ACC.has(slug)) ACC.set(slug, fetch('accuracy/connections/' + slug + '.json?v=' + V).then(r => r.ok ? r.json() : null).catch(() => null)); return ACC.get(slug); };
   const isSefaria = l => l && Object.prototype.hasOwnProperty.call(l, '_id') && !l.local && !l.reviewedRecord;
+  // connections we built where Sefaria has none (dist/library/accuracy/created/, scripts/accuracy/create-connections.mjs):
+  // Sefaria's Linker found the citation, and each was checked on its paragraph like the rest.
+  const CRE = new Map();
+  const createdFor = slug => { if (!CRE.has(slug)) CRE.set(slug, fetch('accuracy/created/' + slug + '.json?v=' + V).then(r => r.ok ? r.json() : null).catch(() => null)); return CRE.get(slug); };
+  const titleOf = r => r.replace(/[ ,]+\d+[ab]?(?::\d+)*$/, '') || r;
+  const CATS = { Tanakh: 'Tanakh', Talmud: 'Talmud', Mishnah: 'Mishnah', Halakhah: 'Halakhah', Midrash: 'Midrash', Commentary: 'Commentary', Kabbalah: 'Kabbalah', Chasidut: 'Chasidut', Musar: 'Musar', Tosefta: 'Tosefta', Responsa: 'Responsa', 'Jewish Thought': 'Jewish Thought', 'Second Temple': 'Second Temple', Liturgy: 'Liturgy' };
+  const madeLink = (x, anchor) => { const t = titleOf(x[0]); return { _id: 'akiva:' + anchor + ':' + x[0], created: true, ref: x[0], sourceRef: x[0], sourceHeRef: x[4] || '', anchorRef: anchor, category: CATS[x[3]] || 'Other', type: x[2] === 'quoted' ? 'quotation' : 'reference', index_title: t, collectiveTitle: { en: t } }; };
   if (typeof linksFor === 'function') {
     const baseLinks = linksFor;
     linksFor = async function (ref) {
@@ -64,20 +71,31 @@
       try {
         const sec = R.sections.filter(s => ref === s.sectionRef || ref.startsWith(s.sectionRef + ':') || ref.startsWith(s.sectionRef + ' ')).sort((a, b) => b.sectionRef.length - a.sectionRef.length)[0];
         const slug = sec && typeof localBook === 'function' && localBook(sec.book)?.slug;
-        const acc = slug && await accFor(slug);
-        if (!acc) return all;
-        if (!(sec.sectionRef in acc)) return all;          // a section the check could not read stays as it was
-        const placed = acc[sec.sectionRef];
-        const unjudged = new Set(placed['?'] || []);
+        if (!slug) return all;
         const n = ref === sec.sectionRef ? null : ref.slice(sec.sectionRef.length + 1);
-        const here = n == null ? Object.entries(placed).filter(([k]) => k !== '?').flatMap(([, v]) => v) : (placed[n] || []);
-        const ok = new Map(here.map(x => [x[0], x]));
-        return all.filter(l => {
-          if (!isSefaria(l)) return true;
-          const x = ok.get(l.sourceRef || l.ref); if (!x) return unjudged.has(l.sourceRef || l.ref);
-          MATCH.set(l.sourceRef || l.ref, { words: x[1], how: x[2] });
-          return true;
-        });
+        const pick = placed => n == null ? Object.entries(placed).filter(([k]) => k !== '?').flatMap(([, v]) => v) : (placed[n] || []);
+        const [acc, made] = await Promise.all([accFor(slug), createdFor(slug)]);
+        let out = all;
+        if (acc && sec.sectionRef in acc) {                    // a section the check could not read stays as it was
+          const placed = acc[sec.sectionRef];
+          const unjudged = new Set(placed['?'] || []);
+          const ok = new Map(pick(placed).map(x => [x[0], x]));
+          out = all.filter(l => {
+            if (!isSefaria(l)) return true;
+            const x = ok.get(l.sourceRef || l.ref); if (!x) return unjudged.has(l.sourceRef || l.ref);
+            MATCH.set(l.sourceRef || l.ref, { words: x[1], how: x[2] });
+            return true;
+          });
+        }
+        if (made && made[sec.sectionRef]) {
+          const have = new Set(out.map(l => l.sourceRef || l.ref));
+          for (const x of pick(made[sec.sectionRef])) {
+            if (have.has(x[0])) continue; have.add(x[0]);
+            MATCH.set(x[0], { words: x[1], how: x[2] });
+            out.push(madeLink(x, ref));
+          }
+        }
+        return out;
       } catch { return all; }
     };
   }
