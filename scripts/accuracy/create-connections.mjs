@@ -124,9 +124,9 @@ async function findRefs(body) {
   }
   FAILED.push('find-refs ' + key); return undefined;
 }
-const FORMULA = new Set(['אמר', 'אמרו', 'ואמר', 'רב', 'רבי', 'תניא', 'דתניא', 'תנו', 'רבנ', 'אמרינ', 'דאמר', 'כדאמר', 'שנאמר', 'דכתיב', 'וכתיב', 'כתיב', 'הכי', 'נמי', 'היינו', 'דהא', 'אלא', 'מאי', 'טעמא', 'קמ', 'קא', 'הוה', 'הוי', 'הלא', 'דלא', 'בהו', 'ליה', 'להו', 'ביה', 'אית', 'לית', 'איכא', 'אי', 'מי', 'הוא', 'היא', 'כי', 'אבל', 'ודאי', 'לה', 'לו', 'בו', 'בה', 'אינ', 'יש', 'שמ', 'כמו', 'דבר', 'כנ', 'ואמרי']);
+const FORMULA = new Set(['אמר', 'אמרו', 'ואמר', 'רב', 'רבי', 'תניא', 'דתניא', 'תנו', 'רבנ', 'אמרינ', 'דאמר', 'כדאמר', 'שנאמר', 'דכתיב', 'וכתיב', 'כתיב', 'הכי', 'נמי', 'היינו', 'דהא', 'אלא', 'מאי', 'טעמא', 'קמ', 'קא', 'הוה', 'הוי', 'הלא', 'דלא', 'בהו', 'ליה', 'להו', 'ביה', 'אית', 'לית', 'איכא', 'אי', 'מי', 'הוא', 'היא', 'כי', 'אבל', 'ודאי', 'לה', 'לו', 'בו', 'בה', 'אינ', 'יש', 'שמ', 'כמו', 'דבר', 'כנ', 'ואמרי', 'דפ', 'דף', 'פרק', 'פ', 'עמוד', 'קמא', 'בתרא', 'סימנ', 'סי', 'סעיפ', 'הלכה', 'הלכות', 'עיינ', 'ועיינ', 'שמ']);
 // the real words of a matched run: no formula or function words, each counted once
-const real = (sw, run) => [...new Set(sw.slice(run.at, run.at + run.len).filter(w => !base(w).some(b => FORMULA.has(b) || STOP.has(b))).map(sk))];
+const real = (sw, run) => [...new Set(sw.slice(run.at, run.at + run.len).filter(w => w.length > 2 && !base(w).some(b => FORMULA.has(b) || STOP.has(b))).map(sk))];
 const strong = (sw, run) => { const words = real(sw, run); return words.length >= 3 || (words.length >= 2 && sw.length <= 4 && run.len === sw.length); };
 const precise = r => !r.includes('-') && (/:\d+$/.test(r) || /\d+[ab]$/.test(r));
 // the single segment (verse, line of Gemara, piece of midrash) of a cited ref that the paragraph actually quotes

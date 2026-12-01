@@ -1,0 +1,103 @@
+name: Create Sefaria-style connections for every sefer (parallel)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: create-connections
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - "torat-emet imrei-emet"
+          - "beit-yaakov-shemos beit-yaakov-vayikra beit-yaakov-bamidbar beit-yaakov-devarim beit-yaakov-moadim"
+          - "ne-ot-deshe sod-yesharim orchot-chaim-and-eser-milin tiferet-hachanokhi ptil-tekhelet sefunei-temunei-chol ein-hatekhelet sha-ar-haemunah-veyesod-hachasidut tiferet-yosef beit-yaakov-on-torah"
+          - "otzar-hamelekh tiferet-tzvi-part-i tiferet-tzvi-part-ii levushei-tzedakah meshiv-tzedek"
+          - "sidrei-taharot-ohalot sidrei-taharot-kelim"
+          - "sefer-hazikhronot toldos-hakohen meshiv-hata-anah dover-tzedek likkutei-maamarim yisrael-kedoshim sichat-malakhei-hasharet sichat-shedim machshavot-charutz kometz-haminchah divrei-soferim divrei-chalomot et-haochel poked-akarim ohr-zarua-latzadik resisei-layla takanat-hashavin tzidkat-hatzadik"
+          - "peri-tzadik mei-hashiloach-yahrzeit-supplement rabbi-yehuda-leib-eiger-biography gibor-bashtikah tekhelet-min-hayam beshuvah-vanachat omed-baperetz vayita-eshel"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts/accuracy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract the reader's data from the latest published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=github-pages&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > site.zip
+          unzip -q site.zip artifact.tar && rm site.zip
+          mkdir -p site
+          tar -xf artifact.tar -C site --wildcards './library/data/*' 2>/dev/null || tar -xf artifact.tar -C site --wildcards 'library/data/*'
+          rm artifact.tar
+      - name: Restore the Sefaria caches and the audit's sections
+        run: |
+          mkdir -p out out/aud
+          for b in accuracy-data created-data; do
+            if git fetch -q origin $b 2>/dev/null; then git archive origin/$b cache.tar.gz 2>/dev/null | tar -x 2>/dev/null && tar -xzf cache.tar.gz -C out && rm -f cache.tar.gz || true; fi
+          done
+          (git archive origin/accuracy-data connections | tar -x -C out/aud) || true
+      - name: Create
+        run: node scripts/accuracy/create-connections.mjs site/library out ${{ matrix.group }}
+      - name: Name
+        run: echo "G=$(echo '${{ matrix.group }}' | cut -d' ' -f1)" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: created-${{ env.G }}
+          path: |
+            out/created
+            out/created-report.json
+            out/created-needs-translation.json
+            out/.cache
+          include-hidden-files: true
+          retention-days: 7
+  merge:
+    needs: create
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts/accuracy
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Merge and push
+        run: |
+          mkdir -p pub/created all/.cache
+          python3 - <<'PY'
+          import json, glob, os, shutil
+          rep, needs = {'books': {}}, {}
+          for d in sorted(glob.glob('parts/*')):
+              for f in glob.glob(d + '/created/*.json'): shutil.copy(f, 'pub/created/')
+              if os.path.exists(d + '/created-report.json'): rep['books'].update(json.load(open(d + '/created-report.json'))['books'])
+              if os.path.exists(d + '/created-needs-translation.json'):
+                  for x in json.load(open(d + '/created-needs-translation.json')): needs[x['ref']] = x
+              if os.path.isdir(d + '/.cache'):
+                  for f in os.listdir(d + '/.cache'): shutil.copy(os.path.join(d, '.cache', f), 'all/.cache/')
+          json.dump(rep, open('pub/created-report.json', 'w'), indent=1)
+          json.dump(list(needs.values()), open('pub/created-needs-translation.json', 'w'))
+          print(json.dumps(rep), len(needs))
+          PY
+          tar -czf pub/cache.tar.gz -C all .cache
+          if git fetch -q origin created-data; then git worktree add -q prev origin/created-data && cp -rn prev/created/* pub/created/ 2>/dev/null || true; fi
+          cd pub
+          git init -q -b created-data
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A && git commit -qm "Created connections (every sefer)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" created-data
