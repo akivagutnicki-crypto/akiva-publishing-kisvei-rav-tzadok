@@ -666,7 +666,7 @@ section.weekly-study[data-ref^="Akiva Publishing Weekly Torah, Chayei Sarah"] .r
 </style>
 <script src="chayei-sarah-study.js?v=20261101-chayei-sarah-native-v1"></script>
 <link rel="stylesheet" href="../editions/print-refresh.css?v=20261111-shemos-amazon-live">
-<link rel="stylesheet" href="audio-library.css?v=audio-library-20261129">
+<link rel="stylesheet" href="audio-library.css?v=audio-library-20261201">
 </head>
 <body>
 <header class="top">
@@ -686,7 +686,7 @@ section.weekly-study[data-ref^="Akiva Publishing Weekly Torah, Chayei Sarah"] .r
 <div class="offline-pill" id="offlinePill" hidden>Offline · reading saved texts</div>
 
 <script src="shiur-player.js?v=20261022-divrei16-media"></script>
-<script src="audio-library.js?v=audio-library-20261129"></script>
+<script src="audio-library.js?v=audio-library-20261201"></script>
 <script src="divrei16-preview.js?v=20261022-divrei16-transcript-v2"></script>
 <script src="sefaria-packs.js?v=20261019-preferred-edition-cache-v4"></script>
 <script src="source-connections.js?v=20261022-reviewed-connections-v5"></script>
@@ -1617,7 +1617,7 @@ function route() {
   const [kind, ...rest] = h.split('/');
   const arg = fromHash(rest.join('/').split('?')[0]);
   { const k0 = kind.split('?')[0]; if ((k0 === 'mafteach' || k0 === 'shiur') && window.AkivaMafteachSearch) return window.AkivaMafteachSearch.render(app, k0, new URLSearchParams(h.split('?').slice(1).join('?')), {fetchText, toHash, esc}); }   // HaMafteach search and shiur builder
-  if(kind==='audio' && window.AkivaAudioLibrary) return window.AkivaAudioLibrary.render(app,cleanupFns);
+  if(kind==='audio' && window.AkivaAudioLibrary) return window.AkivaAudioLibrary.render(app,cleanupFns,rest);
   if (kind === 'book') return renderBook(arg);
   if (kind === 'read') return renderReader(arg, new URLSearchParams(rest.join('/').split('?').slice(1).join('?')));
   if (kind === 'install') return renderInstall();

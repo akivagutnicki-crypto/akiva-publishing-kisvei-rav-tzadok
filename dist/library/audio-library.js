@@ -1,60 +1,216 @@
-/* Audio shiurim and their source-annotated transcript PDFs. */
+/* Audio shiurim: browse by parsha, Yom Tov, sefer and speaker; each shiur with its recording and transcript. */
 (() => {
   'use strict';
-  const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const speeds = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
-  function card(track) {
-    const date = track.date ? new Intl.DateTimeFormat('en-US', {dateStyle:'long',timeZone:'UTC'}).format(new Date(track.date + 'T12:00:00Z')) : '';
-    return `<article class="audio-library-card" id="${escape(track.id)}" data-audio-id="${escape(track.id)}">
-      <p class="audio-library-meta">${[track.series,date,track.duration].filter(Boolean).map(escape).join(' · ')}</p>
-      <h2>${escape(track.title)}</h2><p class="audio-library-he" lang="he" dir="rtl">${escape(track.hebrewTitle)}</p>
-      <p>${escape(track.description)}</p><p class="audio-library-speaker">${escape(track.speaker)}</p>
-      <audio controls preload="none" src="${escape(track.audio)}" aria-label="Listen to ${escape(track.title)}"></audio>
-      <div class="audio-library-controls"><label>Playback speed <select aria-label="Playback speed for ${escape(track.title)}">${speeds.map(n=>`<option value="${n}"${n===1?' selected':''}>${n}×</option>`).join('')}</select></label>
-      <button type="button" class="btn audio-library-resume" hidden>Resume</button></div>
-      <p class="audio-library-status" role="status" aria-live="polite">Your listening place is saved in this browser.</p>
-      <div class="audio-library-actions"><a class="btn" href="${escape(track.audio)}" download>Download audio</a><a class="btn" href="${escape(track.pdf)}" download>Download transcript PDF</a>${track.docx?`<a class="btn" href="${escape(track.docx)}" download>Download Word transcript</a>`:''}<a class="btn" href="${escape(track.pdf)}" target="_blank" rel="noopener">Open PDF</a></div>
-      ${track.sources?.length?`<p class="audio-library-sources">Study the source: ${track.sources.map(s=>`<a href="${escape(s.url)}">${escape(s.ref)}</a>`).join(' · ')}</p>`:''}
-      <details class="audio-library-transcript"><summary>Read the transcript · ${track.pdfPages} pages</summary><div class="audio-library-pdf" data-pdf="${escape(track.pdf)}"><p>Open or download the PDF if your browser does not support inline PDF reading.</p></div></details>
-    </article>`;
+  const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
+
+  const CHUMASH = {
+    Bereishis: ['Bereishis','Noach','Lech Lecha','Vayeira','Chayei Sarah','Toldos','Vayeitzei','Vayishlach','Vayeishev','Mikeitz','Vayigash','Vayechi'],
+    Shemos: ['Shemos',"Va'eira",'Bo','Beshalach','Yisro','Mishpatim','Terumah','Tetzaveh','Ki Sisa','Vayakhel','Pikudei'],
+    Vayikra: ['Vayikra','Tzav','Shemini','Tazria','Metzora','Acharei Mos','Kedoshim','Emor','Behar','Bechukosai'],
+    Bamidbar: ['Bamidbar','Naso','Behaalosecha','Shelach','Korach','Chukas','Balak','Pinchas','Mattos','Masei'],
+    Devarim: ['Devarim','Vaeschanan','Eikev',"Re'eh",'Shoftim','Ki Seitzei','Ki Savo','Nitzavim','Vayeilech',"Ha'azinu",'Vezos HaBracha']
+  };
+  // spellings found in titles -> parsha name
+  const VAR = {'vayera':'Vayeira','vayeira':'Vayeira','vayetzei':'Vayeitzei','vayeitzei':'Vayeitzei','vayeshev':'Vayeishev','vayeishev':'Vayeishev','miketz':'Mikeitz','mikeitz':'Mikeitz','vayechei':'Vayechi','vaera':"Va'eira",'vaeira':"Va'eira",'vaeyra':"Va'eira",'yitro':'Yisro','yisro':'Yisro','pekudei':'Pikudei','pikudei':'Pikudei','shmini':'Shemini','metzorah':'Metzora','achrei':'Acharei Mos','acharei':'Acharei Mos','behaloscha':'Behaalosecha','behaaloscha':'Behaalosecha','behaalosecha':'Behaalosecha','behaalotecha':'Behaalosecha','chukat':'Chukas','chukas':'Chukas','matos':'Mattos','mattos':'Mattos','vaetchanan':'Vaeschanan','vaeschanan':'Vaeschanan','reeh':"Re'eh",'setzei':'Ki Seitzei','seitzei':'Ki Seitzei','savo':'Ki Savo','sisa':'Ki Sisa','tisa':'Ki Sisa','lecha':'Lech Lecha','lcha':'Lech Lecha','chayei':'Chayei Sarah','toldot':'Toldos','toldos':'Toldos','tolodos':'Toldos','shemos':'Shemos','shemot':'Shemos','teruma':'Terumah','terumah':'Terumah'};
+  const MOADIM = [
+    ['Elul', /\belul\b/i], ['Rosh Hashanah', /rosh hashan/i], ['Yom Kippur', /yom kippur/i], ['Sukkos', /sukk/i],
+    ['Chanukah', /chanuk|kislev/i], ['Purim', /purim|zachor|\bparah\b/i], ['Shabbos HaGadol', /shabbos hagadol/i],
+    ['Pesach Sheini', /pesach sheini/i], ['Pesach', /pesach/i], ['Sefiras HaOmer', /sefiras|omer/i], ['Lag BaOmer', /lag b.?omer/i],
+    ['Shavuos', /shavuos|shavuot/i], ['Three Weeks', /three weeks|3 weeks|tisha b|menachem av/i], ["Tu B'Av", /tu b.?av/i],
+    ['Rosh Chodesh', /rosh chodesh/i]
+  ];
+  const SEFARIM = [['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i]];
+
+  function parshaOf(t) {
+    const words = t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/);
+    for (const names of Object.values(CHUMASH)) for (const p of names) if (new RegExp('(^|[^a-z])' + p.toLowerCase().replace(/'/g, "'?") + '([^a-z]|$)').test(t.toLowerCase().replace(/’/g, "'"))) return p;
+    for (const w of words) if (VAR[w]) return VAR[w];
+    return null;
   }
-  async function render(app, cleanupFns) {
-    document.title = 'Audio Shiurim · Akiva Publishing';
-    let disposed = false;
-    const disposers = [];
-    cleanupFns.push(() => {disposed=true;disposers.forEach(f=>f());});
-    app.innerHTML = '<section class="audio-library"><h1>Audio Shiurim</h1><p role="status">Loading shiurim…</p></section>';
+  const chumashOf = p => Object.keys(CHUMASH).find(c => CHUMASH[c].includes(p)) || null;
+  function classify(tr) {
+    const t = tr.title; const parsha = parshaOf(t); const moed = (MOADIM.find(([, re]) => re.test(t)) || [])[0] || null;
+    const sefer = (SEFARIM.find(([, re]) => re.test(t + ' ' + tr.series)) || [])[0] || null;
+    return {...tr, parsha, chumash: parsha ? chumashOf(parsha) : null, moed, sefer};
+  }
+
+  let DATA = null;
+  async function load() {
+    if (DATA) return DATA;
+    const [a, b] = await Promise.all([
+      fetch('audio/shiurim-transcripts.json?v=20261201').then(r => r.ok ? r.json() : []),
+      fetch('audio/catalog.json?v=20261201').then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
+    ]);
+    const tracks = [];
+    for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
+      audio: t.audio ? R2 + t.audio : null, pdf: t.pdf, docx: t.docx}));
+    for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx}));
+    const series = new Map();
+    for (const t of tracks) {
+      const k = slug(t.speaker + ' ' + t.series);
+      if (!series.has(k)) series.set(k, {key: k, speaker: t.speaker, title: t.series, tracks: []});
+      series.get(k).tracks.push(t);
+    }
+    DATA = {tracks, series: [...series.values()], byId: new Map(tracks.map(t => [t.id, t]))};
+    return DATA;
+  }
+
+  const DESC = {
+    'Rav Tzadok Shiurim': 'Rabbi Akiva Gutnicki’s chabura on Pri Tzaddik, Tzidkas HaTzaddik, Divrei Sofrim, Dover Tzedek, Resisei Laylah and more.',
+    'Shabbos in Ishbitz': 'The weekly parsha and the Yamim Tovim through the Mei HaShiloach, Beis Yaakov and the Ishbitz–Radzin seforim.',
+    'Pri Tzadik': 'Reb Tzadok HaKohen of Lublin’s Pri Tzaddik on the weekly parsha and the Moadim.',
+    'Mei HaShiloach': 'The Ishbitzer’s Mei HaShiloach, parsha by parsha.',
+    'Reb Leibele Eiger': 'The life, Torah and stories of Reb Leibele Eiger of Lublin.',
+    'Rav Tzadok on Chanukah': 'Rav Tzadok HaKohen on Chanukah, with stories of tzaddikim.',
+    'Rav Tzadok HaKohen': 'Shiurim on the writings of Rav Tzadok HaKohen.'
+  };
+  const TABS = [['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];
+
+  function seriesCard(s, filterLabel, href) {
+    return `<a class="al-card" href="${esc(href || '#/audio/series/' + s.key)}"><h3>${esc(filterLabel || s.title)}</h3><p class="al-card-who">${esc(s.speaker)}</p>
+      <p class="al-card-desc">${esc(DESC[s.title] || '')}</p><p class="al-card-foot"><span>${s.tracks.length} Shiurim</span><span>View All ›</span></p></a>`;
+  }
+  function row(t) {
+    return `<a class="al-row" href="#/audio/shiur/${esc(t.id)}"><span class="al-play" aria-hidden="true">▶</span><span class="al-row-main"><strong>${esc(t.title)}</strong>
+      <span class="al-row-meta">${[t.speaker, t.duration].filter(Boolean).map(esc).join(' · ')}</span></span></a>`;
+  }
+
+  function home(app, D, tab) {
+    tab = TABS.some(([k]) => k === tab) ? tab : 'parsha';
+    let body = '';
+    if (tab === 'parsha') {
+      body = Object.keys(CHUMASH).map(c => {
+        const ps = CHUMASH[c].filter(p => D.tracks.some(t => t.parsha === p));
+        if (!ps.length) return '';
+        return `<h3 class="al-h3">${esc(c)}</h3><div class="al-chips">${ps.map(p => `<a class="al-chip" href="#/audio/parsha/${esc(slug(p))}">${esc(p)} <span>${D.tracks.filter(t => t.parsha === p).length}</span></a>`).join('')}</div>`;
+      }).join('') + `<h3 class="al-h3">Series on the Parsha</h3><div class="al-grid">${D.series.filter(s => s.tracks.some(t => t.parsha)).map(s => seriesCard(s)).join('')}</div>`;
+    } else if (tab === 'moadim') {
+      body = `<div class="al-grid">${MOADIM.map(([m]) => m).filter(m => D.tracks.some(t => t.moed === m)).map(m => {
+        const n = D.tracks.filter(t => t.moed === m); const sp = [...new Set(n.map(t => t.speaker))];
+        return `<a class="al-card" href="#/audio/moed/${esc(slug(m))}"><h3>${esc(m)}</h3><p class="al-card-desc">${esc(sp.join(', '))}</p><p class="al-card-foot"><span>${n.length} Shiurim</span><span>View All ›</span></p></a>`;
+      }).join('')}</div>`;
+    } else if (tab === 'sefarim') {
+      body = `<div class="al-grid">${SEFARIM.map(([s]) => s).filter(s => D.tracks.some(t => t.sefer === s)).map(s => {
+        const n = D.tracks.filter(t => t.sefer === s);
+        return `<a class="al-card" href="#/audio/sefer/${esc(slug(s))}"><h3>${esc(s)}</h3><p class="al-card-desc">${esc([...new Set(n.map(t => t.speaker))].join(', '))}</p><p class="al-card-foot"><span>${n.length} Shiurim</span><span>View All ›</span></p></a>`;
+      }).join('')}</div>`;
+    } else {
+      body = `<div class="al-grid">${D.series.map(s => seriesCard(s)).join('')}</div>`;
+    }
+    app.innerHTML = `<section class="audio-library al"><p class="audio-library-eyebrow">AKIVA PUBLISHING</p><h1>Audio Shiurim</h1>
+      <p class="audio-library-intro">${D.tracks.length} shiurim on Rav Tzadok HaKohen and Ishbitz–Radzin, each with its Hebrew–English transcript, headings and source footnotes.</p>
+      <label class="al-search"><span class="sr-only">Search shiurim</span><input type="search" placeholder="Search by title, parsha, Yom Tov or speaker…" id="alSearch"></label>
+      <nav class="al-tabs" role="tablist">${TABS.map(([k, l]) => `<a role="tab" class="al-tab" href="#/audio/${k}" aria-selected="${k === tab}">${esc(l)}</a>`).join('')}</nav>
+      <div id="alBody">${body}</div></section>`;
+    const input = app.querySelector('#alSearch'), box = app.querySelector('#alBody');
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) { box.innerHTML = body; return; }
+      const hits = D.tracks.filter(t => [t.title, t.speaker, t.series, t.parsha, t.moed, t.sefer].join(' ').toLowerCase().includes(q));
+      box.innerHTML = `<p class="al-count">${hits.length} Shiurim</p><div class="al-list">${hits.slice(0, 200).map(row).join('')}</div>`;
+    });
+  }
+
+  function listPage(app, D, title, sub, tracks, back) {
+    const chums = Object.keys(CHUMASH).filter(c => tracks.some(t => t.chumash === c));
+    const draw = (chip, q, sort) => {
+      let L = tracks.filter(t => (!chip || t.chumash === chip) && (!q || (t.title + ' ' + t.speaker).toLowerCase().includes(q)));
+      L = [...L].sort((a, b) => (a.num || a.title).localeCompare(b.num || b.title, undefined, {numeric: true}) * (sort === 'old' ? 1 : -1));
+      return `<p class="al-count">${L.length} Shiurim</p><div class="al-list">${L.map(row).join('')}</div>`;
+    };
+    app.innerHTML = `<section class="audio-library al"><nav class="al-crumbs"><a href="#/audio">Shiurim</a> / <span>${esc(title)}</span></nav><h1>${esc(title)}</h1>${sub ? `<p class="audio-library-intro">${esc(sub)}</p>` : ''}
+      ${chums.length > 1 ? `<div class="al-chips" id="alChips"><button class="al-chip" aria-pressed="true" data-c="">All</button>${chums.map(c => `<button class="al-chip" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <label class="al-search"><span class="sr-only">Search</span><input type="search" id="alQ" placeholder="Search ${esc(title)}…"></label>
+      <div class="al-sort">Sort: <button class="al-chip" data-s="new" aria-pressed="false">Newest</button><button class="al-chip" data-s="old" aria-pressed="true">Oldest</button></div>
+      <div id="alL"></div><p><a class="al-back" href="${esc(back || '#/audio')}">← Back to Shiurim</a></p></section>`;
+    let chip = '', sort = 'old'; const q = app.querySelector('#alQ'), L = app.querySelector('#alL');
+    const redraw = () => { L.innerHTML = draw(chip, q.value.trim().toLowerCase(), sort); };
+    app.querySelectorAll('#alChips [data-c]').forEach(b => b.addEventListener('click', () => { chip = b.dataset.c; app.querySelectorAll('#alChips [data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); redraw(); }));
+    app.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { sort = b.dataset.s; app.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); redraw(); }));
+    q.addEventListener('input', redraw); redraw();
+  }
+
+  // PDF pages drawn with PDF.js, so the transcript shows inline on Android and iOS too.
+  let pdfjs = null;
+  async function loadPdfJs() {
+    if (pdfjs) return pdfjs;
+    pdfjs = await import(new URL('vendor/pdfjs/pdf.min.mjs', location.href).href);
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', location.href).href;
+    return pdfjs;
+  }
+  async function showPdf(box, url, isDisposed) {
+    box.innerHTML = '<p class="audio-library-status">Loading the transcript…</p>';
     try {
-      const response = await fetch('audio/catalog.json?v=20261129-zakutinsky');
-      if (!response.ok) throw new Error('catalog');
-      const catalog = await response.json();
-      if (disposed) return;
-      const nav = document.querySelector('.topnav a[href="#/audio"]');
-      if (nav) {nav.setAttribute('aria-current','page');disposers.push(()=>nav.removeAttribute('aria-current'));}
-      app.innerHTML = `<section class="audio-library"><a class="audio-library-back" href="#/">Back to the library</a><p class="audio-library-eyebrow">AKIVA PUBLISHING</p><h1>Audio Shiurim</h1><p class="audio-library-intro">Listen to shiurim on Rav Tzadok HaKohen and Ishbitz–Radzin, with accompanying Hebrew–English transcripts, headings and source footnotes.</p><p class="audio-library-note">The transcripts have not been fully checked against the recordings.</p>${(catalog.collections||[]).map(c=>`<p class="audio-library-collection"><strong>${escape(c.title)}</strong>: <a href="${escape(c.pdf)}" download>Download complete PDF</a> · <a href="${escape(c.docx)}" download>Download complete Word volume</a></p>`).join('')}<div class="audio-library-list">${catalog.tracks.map(card).join('')}</div></section>`;
-      for (const el of app.querySelectorAll('[data-audio-id]')) {
-        const audio=el.querySelector('audio'), speed=el.querySelector('select'), resume=el.querySelector('.audio-library-resume'), status=el.querySelector('.audio-library-status'), details=el.querySelector('details');
-        const key='akiva.shiur.'+el.dataset.audioId;
-        let position=0;
-        try {const saved=JSON.parse(localStorage.getItem(key)||'{}');position=Number.isFinite(saved.position)?saved.position:0;speed.value=speeds.includes(saved.speed)?String(saved.speed):'1';} catch {}
-        const showResume=()=>{resume.hidden=position<1;resume.textContent='Resume from '+clock(position);};showResume();
-        audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);
-        let lastSave=0, started=false, released=false;
-        const save=()=>{if(!started||released)return;try {localStorage.setItem(key,JSON.stringify({position:audio.ended?0:audio.currentTime,speed:Number(speed.value)}));}catch{status.textContent='Your browser could not save the listening position.';}};
-        speed.addEventListener('change',()=>{audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value);save();});
-        audio.addEventListener('play',()=>{started=true;for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();});
-        audio.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>5000){save();lastSave=Date.now();}});
-        audio.addEventListener('pause',save);audio.addEventListener('ended',save);audio.addEventListener('error',()=>{status.textContent='Audio could not load. Please retry or use Download audio.';});
-        resume.addEventListener('click',async()=>{const seek=()=>{audio.currentTime=Math.min(position,Math.max(0,audio.duration-1));};if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});try {await audio.play();resume.hidden=true;}catch{status.textContent='Press play to resume listening.';}});
-        details.addEventListener('toggle',()=>{const box=details.querySelector('[data-pdf]');if(details.open&&!box.querySelector('iframe')){const frame=document.createElement('iframe');frame.src=box.dataset.pdf+'#view=FitH';frame.title='Transcript PDF';frame.loading='lazy';box.prepend(frame);}});
-        const pagehide=()=>save();window.addEventListener('pagehide',pagehide);
-        disposers.push(()=>{save();released=true;audio.pause();audio.removeAttribute('src');audio.load();window.removeEventListener('pagehide',pagehide);});
+      const lib = await loadPdfJs(); const doc = await lib.getDocument(url).promise; if (isDisposed()) return;
+      box.innerHTML = '';
+      const width = Math.min(box.clientWidth || 800, 900);
+      for (let i = 1; i <= doc.numPages; i++) {
+        const page = await doc.getPage(i); if (isDisposed()) return;
+        const v1 = page.getViewport({scale: 1}); const scale = width / v1.width; const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = page.getViewport({scale: scale * dpr}); const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height; c.style.width = '100%'; c.setAttribute('aria-label', 'Transcript page ' + i);
+        box.appendChild(c); await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
       }
     } catch {
-      if(!disposed)app.innerHTML='<section class="audio-library"><h1>Audio Shiurim</h1><p>The recordings could not load. Please check your connection.</p><button class="btn" id="audioLibraryRetry" type="button">Try again</button></section>';
-      app.querySelector('#audioLibraryRetry')?.addEventListener('click',()=>{cleanupFns.forEach(f=>f());cleanupFns.length=0;render(app,cleanupFns);});
+      box.innerHTML = `<iframe src="${esc(url)}#view=FitH" title="Transcript PDF" loading="lazy"></iframe>`;
     }
   }
-  window.AkivaAudioLibrary={render};
+
+  function shiurPage(app, D, id, cleanup) {
+    const t = D.byId.get(id);
+    if (!t) { app.innerHTML = '<section class="audio-library al"><h1>Shiur not found</h1><p><a href="#/audio">Back to Shiurim</a></p></section>'; return; }
+    const S = D.series.find(s => s.tracks.includes(t)); const L = S ? S.tracks : [t];
+    const i = L.indexOf(t), prev = L[i - 1], next = L[i + 1];
+    app.innerHTML = `<section class="audio-library al"><nav class="al-crumbs"><a href="#/audio">Shiurim</a> / <a href="#/audio/series/${esc(S?.key || '')}">${esc(t.series)}</a></nav>
+      <h1 class="al-title">${esc(t.title)}</h1><p class="al-row-meta">${[t.speaker, t.parsha && 'Parshas ' + t.parsha, t.moed, t.duration].filter(Boolean).map(esc).join(' · ')}</p>
+      ${t.audio ? `<div class="al-player" data-audio-id="${esc(t.id)}"><audio controls preload="none" src="${esc(t.audio)}"></audio>
+        <div class="audio-library-controls"><label>Speed <select>${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
+        <button type="button" class="btn al-resume" hidden>Resume</button><a class="btn" href="${esc(t.audio)}?download">↓ Download audio</a></div>
+        <p class="audio-library-status" role="status">Your place is saved automatically in this browser.</p></div>` : '<p class="audio-library-status">No recording for this shiur; the transcript is below.</p>'}
+      <div class="audio-library-actions">${t.pdf ? `<a class="btn" href="${esc(t.pdf)}" download>↓ Transcript PDF</a>` : ''}${t.docx ? `<a class="btn" href="${esc(t.docx)}" download>↓ Word transcript</a>` : ''}<button type="button" class="btn" id="alShare">Share</button></div>
+      ${t.pdf ? `<details class="audio-library-transcript" open><summary>Read the transcript</summary><div class="al-pdf" id="alPdf"></div></details>` : ''}
+      <div class="al-pn">${prev ? `<a class="al-card" href="#/audio/shiur/${esc(prev.id)}"><p class="al-card-who">PREVIOUS</p><h3>${esc(prev.title)}</h3></a>` : '<span></span>'}${next ? `<a class="al-card" href="#/audio/shiur/${esc(next.id)}"><p class="al-card-who">NEXT</p><h3>${esc(next.title)}</h3></a>` : ''}</div>
+      <p><a class="al-back" href="#/audio/series/${esc(S?.key || '')}">← Back to ${esc(t.series)}</a></p></section>`;
+    let gone = false; cleanup.push(() => { gone = true; });
+    app.querySelector('#alShare')?.addEventListener('click', async () => { const url = location.href; try { if (navigator.share) await navigator.share({title: t.title, url}); else { await navigator.clipboard.writeText(url); app.querySelector('#alShare').textContent = 'Link copied'; } } catch {} });
+    const box = app.querySelector('#alPdf'); if (box) showPdf(box, t.pdf, () => gone);
+    const el = app.querySelector('.al-player'); if (!el) return;
+    const audio = el.querySelector('audio'), speed = el.querySelector('select'), resume = el.querySelector('.al-resume'), status = el.querySelector('.audio-library-status');
+    const key = 'akiva.shiur.' + t.id; let pos = 0;
+    try { const s = JSON.parse(localStorage.getItem(key) || '{}'); pos = Number.isFinite(s.position) ? s.position : 0; if (SPEEDS.includes(s.speed)) speed.value = String(s.speed); } catch {}
+    resume.hidden = pos < 1; resume.textContent = 'Resume from ' + clock(pos);
+    audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
+    let last = 0, started = false;
+    const save = () => { if (!started) return; try { localStorage.setItem(key, JSON.stringify({position: audio.ended ? 0 : audio.currentTime, speed: Number(speed.value)})); } catch {} };
+    speed.addEventListener('change', () => { audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value); save(); });
+    audio.addEventListener('play', () => { started = true; resume.hidden = true; });
+    audio.addEventListener('timeupdate', () => { if (Date.now() - last > 5000) { save(); last = Date.now(); } });
+    audio.addEventListener('pause', save); audio.addEventListener('error', () => { status.textContent = 'The recording could not load. Please retry or download it.'; });
+    resume.addEventListener('click', async () => { const seek = () => { audio.currentTime = pos; }; if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', seek, {once: true}); try { await audio.play(); } catch {} });
+    const ph = () => save(); window.addEventListener('pagehide', ph);
+    cleanup.push(() => { save(); audio.pause(); window.removeEventListener('pagehide', ph); });
+  }
+
+  async function render(app, cleanupFns, rest) {
+    document.title = 'Audio Shiurim · Akiva Publishing';
+    const nav = document.querySelector('.topnav a[href="#/audio"]');
+    if (nav) { nav.setAttribute('aria-current', 'page'); cleanupFns.push(() => nav.removeAttribute('aria-current')); }
+    app.innerHTML = '<section class="audio-library"><h1>Audio Shiurim</h1><p role="status">Loading shiurim…</p></section>';
+    let D;
+    try { D = await load(); } catch {
+      app.innerHTML = '<section class="audio-library"><h1>Audio Shiurim</h1><p>The shiurim could not load. Please check your connection.</p></section>'; return;
+    }
+    const [what, arg] = (rest || []).map(decodeURIComponent);
+    if (what === 'shiur') return shiurPage(app, D, arg, cleanupFns);
+    if (what === 'series') { const s = D.series.find(x => x.key === arg); if (s) return listPage(app, D, s.title, `${s.speaker} · ${DESC[s.title] || ''}`, s.tracks); }
+    if (what === 'parsha') { const p = Object.values(CHUMASH).flat().find(x => slug(x) === arg); if (p) return listPage(app, D, 'Parshas ' + p, 'Every speaker’s shiurim on this parsha.', D.tracks.filter(t => t.parsha === p), '#/audio/parsha'); }
+    if (what === 'moed') { const m = MOADIM.find(([x]) => slug(x) === arg); if (m) return listPage(app, D, m[0], 'Shiurim for this Yom Tov and season, from every speaker.', D.tracks.filter(t => t.moed === m[0]), '#/audio/moadim'); }
+    if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => t.sefer === s[0]), '#/audio/sefarim'); }
+    return home(app, D, what);
+  }
+  window.AkivaAudioLibrary = {render, load};
 })();
