@@ -12,19 +12,21 @@ const API = 'https://www.sefaria.org';
 fs.mkdirSync(path.join(OUT, 'connections'), { recursive: true });
 const CACHE = path.join(OUT, '.cache'); fs.mkdirSync(CACHE, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function get(url, tries = 5) {
+async function get(url, tries = 9) {
   const f = path.join(CACHE, Buffer.from(url).toString('base64url').slice(0, 200) + '.json');
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'AkivaPublishing-accuracy-audit' } });
       if (r.status === 404 || r.status === 400) { fs.writeFileSync(f, 'null'); return null; }
+      if (r.status === 429) { await sleep(1000 * (+r.headers.get('retry-after') || 20)); throw new Error('HTTP 429'); }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json(); fs.writeFileSync(f, JSON.stringify(j)); return j;
-    } catch (e) { await sleep(1500 * (i + 1)); }
+    } catch (e) { await sleep(Math.min(30000, 1500 * 2 ** i)); }
   }
-  return null;
+  FAILED.push(url); return undefined;
 }
+const FAILED = [];
 const strip = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
 const norm0 = s => strip(s).replace(/[־–—-]/g, ' ').replace(/[֑-ׇ]/g, '').replace(/[^א-ת ]+/g, ' ').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).split(/\s+/).filter(Boolean);
 const DIV = { 'ה': 'השמ', 'יי': 'השמ', 'יהוה': 'השמ', 'ידוד': 'השמ', 'אלקימ': 'אלהימ', 'אלקי': 'אלהי', 'אלוקימ': 'אלהימ' };
@@ -88,7 +90,8 @@ async function sourceSegment(ref) {
   if (verses(ref) > 40) return { general: true };      // a whole parsha or a long stretch: a general link, not a quote
   if (!CH.has(ref)) CH.set(ref, get(`${API}/api/texts/${encodeURIComponent(ref)}?context=0&commentary=0&pad=0`));
   const d = await CH.get(ref);
-  if (!d) return null;
+  if (d === undefined) { CH.delete(ref); return undefined; }
+  if (!d || d.error) return null;
   const he = flat(d.he || []), en = flat(d.text || []);
   const H = he.join(' '), Ee = strip(en.join(' ')).trim();
   return { he: H, en: Ee, heRef: d.heRef || '', hasEn: !!Ee };
@@ -105,7 +108,7 @@ for (const book of catalog) {
   const toc = JSON.parse(fs.readFileSync(path.join(dir, 'toc.json'), 'utf8'));
   const out = {}; const st = { sections: 0, links: 0, quoted: 0, cited: 0, dropped: 0, internal: 0 };
   const secs = [...new Map(leaves(toc.toc).map(n => [n.ref, n])).values()];
-  const POOL = +(process.env.AUDIT_POOL || 8);
+  const POOL = +(process.env.AUDIT_POOL || 4);
   let next = 0;
   const worker = async () => { while (next < secs.length) { const n = secs[next++]; await doSection(n); } };
   async function doSection(n) {
@@ -113,7 +116,8 @@ for (const book of catalog) {
     let data; try { data = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; }
     if (!Array.isArray(data)) return;
     const links = await get(`${API}/api/links/${encodeURIComponent(n.ref)}?with_text=0`);
-    if (!Array.isArray(links) || !links.length) return;
+    if (links === undefined) { st.sectionsUnfetched = (st.sectionsUnfetched || 0) + 1; return; }   // left unfiltered in the reader
+    if (!Array.isArray(links) || !links.length) { out[n.ref] = {}; return; }
     st.sections++;
     const paras = data.map((p, k) => {
       const phrases = Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
@@ -127,6 +131,7 @@ for (const book of catalog) {
       st.links++;
       if (isLib(ref)) { st.internal++; continue; }
       const src = await sourceSegment(ref);
+      if (src === undefined) { st.unfetched = (st.unfetched || 0) + 1; (sec['?'] ||= []).push(ref); continue; }   // not judged: the reader keeps it as it was
       const sw = src ? norm(src.he) : [];
       let placed = false;
       if (src && src.general) { st.general = (st.general || 0) + 1; continue; }
@@ -146,7 +151,7 @@ for (const book of catalog) {
       if (!placed) { st.dropped++; if ((report.per_book_samples ||= {}, (report.per_book_samples[book.slug] ||= [])).length < 60) report.per_book_samples[book.slug].push([n.ref, ref, l.category || '', l.type || '']); }
       else if (src && !src.hasEn && sw.length) needs.set(ref, { ref, he: strip(src.he).trim(), heRef: src.heRef, book: book.slug });
     }
-    if (Object.keys(sec).length) out[n.ref] = sec;
+    out[n.ref] = sec;
   }
   await Promise.all(Array.from({ length: POOL }, worker));
   fs.writeFileSync(path.join(OUT, 'connections', book.slug + '.json'), JSON.stringify(out));

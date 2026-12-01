@@ -66,13 +66,15 @@
         const slug = sec && typeof localBook === 'function' && localBook(sec.book)?.slug;
         const acc = slug && await accFor(slug);
         if (!acc) return all;
-        const placed = acc[sec.sectionRef] || {};
+        if (!(sec.sectionRef in acc)) return all;          // a section the check could not read stays as it was
+        const placed = acc[sec.sectionRef];
+        const unjudged = new Set(placed['?'] || []);
         const n = ref === sec.sectionRef ? null : ref.slice(sec.sectionRef.length + 1);
-        const here = n == null ? Object.values(placed).flat() : (placed[n] || []);
+        const here = n == null ? Object.entries(placed).filter(([k]) => k !== '?').flatMap(([, v]) => v) : (placed[n] || []);
         const ok = new Map(here.map(x => [x[0], x]));
         return all.filter(l => {
           if (!isSefaria(l)) return true;
-          const x = ok.get(l.sourceRef || l.ref); if (!x) return false;
+          const x = ok.get(l.sourceRef || l.ref); if (!x) return unjudged.has(l.sourceRef || l.ref);
           MATCH.set(l.sourceRef || l.ref, { words: x[1], how: x[2] });
           return true;
         });
