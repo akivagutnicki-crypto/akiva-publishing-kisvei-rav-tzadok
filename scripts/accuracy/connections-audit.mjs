@@ -100,7 +100,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(LIB, 'data/catalog.json'), 
 const LIBTITLES = catalog.map(b => b.title);
 const isLib = r => LIBTITLES.some(t => r === t || r.startsWith(t + ' ') || r.startsWith(t + ','));
 const report = { books: {}, dropped_samples: [] }, needs = new Map();
-function leaves(n, out = []) { if (Array.isArray(n)) n.forEach(x => leaves(x, out)); else if (n && typeof n === 'object') { if (n.ref && n.id != null && !Array.isArray(n.shape)) out.push(n); for (const v of Object.values(n)) if (v && typeof v === 'object') leaves(v, out); } return out; }
+function leaves(n, out = []) { if (Array.isArray(n)) n.forEach(x => leaves(x, out)); else if (n && typeof n === 'object') { if (n.ref && n.id != null && !Array.isArray(n.shape)) out.push(n); else if (n.ref && n.id != null) n.shape.forEach((_, c) => out.push({ ref: n.ref + ' ' + (c + 1), id: n.id + '-' + (c + 1) })); /* a node split into chapters: one file per chapter */ for (const v of Object.values(n)) if (v && typeof v === 'object') leaves(v, out); } return out; }
 for (const book of catalog) {
   if (ONLY.length && !ONLY.includes(book.slug)) continue;
   const dir = path.join(LIB, 'data', book.slug);
@@ -119,7 +119,7 @@ for (const book of catalog) {
     if (links === undefined) { st.sectionsUnfetched = (st.sectionsUnfetched || 0) + 1; return; }   // left unfiltered in the reader
     if (!Array.isArray(links) || !links.length) { out[n.ref] = {}; return; }
     st.sections++;
-    const paras = data.map((p, k) => {
+    const paras = data.filter(p => !(p && p.h != null && !p.p && !p.he)).map((p, k) => {   // editorial headings are not paragraphs
       const phrases = Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
       const raw = phrases.map(x => Array.isArray(x) ? x.join(' ') : String(x)).join(' ');
       const heRaw = strip(phrases.map(x => Array.isArray(x) ? x[0] : x).join(' ')).replace(/[\u0591-\u05C7]/g, '');
