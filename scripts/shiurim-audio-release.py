@@ -7,7 +7,7 @@ spec = importlib.util.spec_from_file_location('preserved', Path(__file__).with_n
 base = importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
 ROOT = Path('.shiurim-audio-site')
 META, STATE, REPORT = Path('shiurim-audio-publication.json'), Path('shiurim-audio-baseline.json'), Path('shiurim-audio-verification.json')
-MARK = 'audio-library-20261201b'
+MARK = 'audio-library-20261201c'
 GUARDS = ['index.html', 'library/index.html', 'library/sw.js', 'library/data/catalog.json']
 
 def assets():

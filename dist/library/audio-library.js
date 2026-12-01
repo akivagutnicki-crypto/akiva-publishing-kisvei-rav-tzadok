@@ -19,7 +19,7 @@
   const MOADIM = [
     ['Elul', /\belul\b/i], ['Rosh Hashanah', /rosh hashan/i], ['Yom Kippur', /yom kippur/i], ['Sukkos', /sukk/i],
     ['Chanukah', /chanuk|kislev/i], ['Purim', /purim|zachor|\bparah\b/i], ['Shabbos HaGadol', /shabbos hagadol/i],
-    ['Pesach Sheini', /pesach sheini/i], ['Pesach', /pesach/i], ['Sefiras HaOmer', /sefiras|omer/i], ['Lag BaOmer', /lag b.?omer/i],
+    ['Pesach Sheini', /pesach sheini/i], ['Pesach', /pesach/i], ['Lag BaOmer', /lag b.?omer/i], ['Sefiras HaOmer', /sefiras|omer/i],
     ['Shavuos', /shavuos|shavuot/i], ['Three Weeks', /three weeks|3 weeks|tisha b|menachem av/i], ["Tu B'Av", /tu b.?av/i],
     ['Rosh Chodesh', /rosh chodesh/i]
   ];
@@ -32,8 +32,25 @@
     return null;
   }
   const chumashOf = p => Object.keys(CHUMASH).find(c => CHUMASH[c].includes(p)) || null;
+  // Hebrew titles (nikkud stripped; ו/י ignored): "פרשת X" names the parsha; the Yamim Tovim by their Hebrew names
+  const HEP = {'בראשית':'Bereishis','נח':'Noach','לך לך':'Lech Lecha','לךלך':'Lech Lecha','וירא':'Vayeira','חיי שרה':'Chayei Sarah','תולדות':'Toldos','ויצא':'Vayeitzei','וישלח':'Vayishlach','וישב':'Vayeishev','מקץ':'Mikeitz','ויגש':'Vayigash','ויחי':'Vayechi',
+    'שמות':'Shemos','וארא':"Va'eira",'בא':'Bo','בשלח':'Beshalach','יתרו':'Yisro','משפטים':'Mishpatim','תרומה':'Terumah','תצוה':'Tetzaveh','תצווה':'Tetzaveh','כי תשא':'Ki Sisa','ויקהל':'Vayakhel','פקודי':'Pikudei',
+    'ויקרא':'Vayikra','צו':'Tzav','שמיני':'Shemini','תזריע':'Tazria','מצורע':'Metzora','אחרי מות':'Acharei Mos','קדושים':'Kedoshim','אמור':'Emor','בהר':'Behar','בחקתי':'Bechukosai','בחוקותי':'Bechukosai',
+    'במדבר':'Bamidbar','נשא':'Naso','נשוא':'Naso','בהעלתך':'Behaalosecha','בהעלותך':'Behaalosecha','שלח':'Shelach','קרח':'Korach','קורח':'Korach','חקת':'Chukas','חוקת':'Chukas','בלק':'Balak','פנחס':'Pinchas','פינחס':'Pinchas','מטות':'Mattos','מסעי':'Masei',
+    'דברים':'Devarim','ואתחנן':'Vaeschanan','עקב':'Eikev','ראה':"Re'eh",'שופטים':'Shoftim','כי תצא':'Ki Seitzei','כי תבוא':'Ki Savo','נצבים':'Nitzavim','וילך':'Vayeilech','האזינו':"Ha'azinu",'וזאת הברכה':'Vezos HaBracha'};
+  const HEM = [['Elul', ['אלול']], ['Rosh Hashanah', ['ראש השנה']], ['Yom Kippur', ['יום כפור', 'יום הכפורים']], ['Sukkos', ['סוכות', 'סכות']], ['Chanukah', ['חנוכה', 'חנכה']],
+    ['Purim', ['פורים', 'פרשת זכור']], ['Shabbos HaGadol', ['שבת הגדול']], ['Pesach', ['פסח', 'פרשת החדש']], ['Lag BaOmer', ['לג בעומר']], ['Sefiras HaOmer', ['ספירת העומר']],
+    ['Shavuos', ['שבועות']], ['Three Weeks', ['בין המצרים', 'תשעה באב', 'שבת חזון']], ['Rosh Chodesh', ['ראש חודש']]];
+  const heKey = (s, vy) => ' ' + String(s).replace(/[־–—-]/g, ' ').replace(/[\u0591-\u05C7"״׳']/g, '').replace(/[^\u05D0-\u05EA ]+/g, ' ').replace(vy ? /$^/ : /[וי]/g, '').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]).replace(/\s+/g, ' ') + ' ';
+  const HEPK = Object.entries(HEP).map(([h, e]) => [heKey(h, 1), e]).sort((a, b) => b[0].length - a[0].length);
+  const parshaHe = t => { const k = heKey(t, 1); const m = k.match(/ פרשת (.+)/); if (!m) return null; const r = HEPK.find(([h]) => m[1].startsWith(h.trim() + ' ')); return r ? r[1] : null; };
+  const HEMK = HEM.map(([m, ws]) => [m, ws.map(w => heKey(w))]);
+  const moedHe = t => { const k = heKey(t); return (HEMK.find(([, ws]) => ws.some(w => k.includes(w))) || [])[0] || null; };
+  // the track id spells the parsha or Yom Tov in English when the title gives it only in Hebrew (Rabbi Zakutinsky's shiurim)
+  const idWords = id => String(id || '').replace(/-/g, ' ').replace(/\b(19|20)\d\d \d\d \d\d\b/, '');
   function classify(tr) {
-    const t = tr.title; const parsha = parshaOf(t); const moed = (MOADIM.find(([, re]) => re.test(t)) || [])[0] || null;
+    const t = tr.title; let parsha = parshaOf(t) || parshaHe(t); let moed = (MOADIM.find(([, re]) => re.test(t)) || [])[0] || moedHe(t) || null;
+    if (!parsha && !moed) { parsha = parshaOf(idWords(tr.id)); moed = (MOADIM.find(([, re]) => re.test(idWords(tr.id))) || [])[0] || null; }
     const sefer = (SEFARIM.find(([, re]) => re.test(t + ' ' + tr.series)) || [])[0] || null;
     return {...tr, parsha, chumash: parsha ? chumashOf(parsha) : null, moed, sefer};
   }

@@ -63,7 +63,7 @@ check(withEn.length / faithEntries.length > 0.9 && withEn.every(e => !/[א-ת]{3
 const ftEn = await A.searchEntries(M, 'olive tree', 'all');
 check(ftEn.total > 0 && ftEn.hits.every(e => /olive/i.test((e.e || '') + (e.sh ? ' ' + e.t : ''))), 'full-text search finds English words');
 const efron = await A.searchEntries(M, 'Efron', 'all');
-check(efron.total >= 1 && efron.hits.every(e => /Ephron|Efron|עפרון/i.test((e.e || '') + (e.ax ? ' ' + e.t : ''))), 'Efron finds Ephron inside entries');
+check(efron.total >= 1 && efron.hits.every(e => /Ephron|Efron|עפרון/i.test((e.e || '') + (e.ax || e.sh ? ' ' + e.t : ''))), 'Efron finds Ephron inside entries');
 const mm = await A.searchEntries(M, 'Mearas Machpeilah', 'all', 200, { alt: ['מערת המכפלה'] });
 check(mm.total >= 10, `Mearas Machpeilah finds the entries on the Cave of Machpelah (${mm.total})`);
 const cave = (await A.analyze('Mearas Machpeilah')).topics[0].t;

@@ -131,7 +131,7 @@ function shiurEntries(glossary) {
   for (const s of shiurim) {
     const sh = { id: s.id, title: s.title, speaker: s.speaker, series: s.series, pdf: s.pdf, audio: s.audio || null };
     const r = s.passages.length ? s.passages.map(p => [s.title, p]) : [[s.title, null]];
-    const base = { v: 'sh', c: 'sh', p: 0, sh };
+    const base = { v: s.part || 'sh', c: 'sh', p: 0, sh };   // parts sh, shb and shc (the earlier Audio sets; shc Rabbi Haber), each under 10 MB
     for (const p of s.passages) out.push({ ...base, id: `sh-${out.length + 1}`, x: 't', Th: 'שיעור על המקום — a shiur on this passage', t: s.title, e: `${s.speaker} · ${s.series}`, r: [[s.title, p]] });
     for (const tp of s.topics) for (const T of tp.terms) out.push({ ...base, id: `sh-${out.length + 1}`, x: 't', T, t: tp.head, r });
     for (const n of s.notes) {
