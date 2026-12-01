@@ -2,6 +2,11 @@ name: Copy shiur recordings to Cloudflare R2
 
 on:
   workflow_dispatch:
+    inputs:
+      manifest:
+        description: Manifest of recordings to copy
+        required: false
+        default: incoming/zakutinsky-audio-r2/manifest.json
 
 permissions:
   contents: write
@@ -26,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: incoming/zakutinsky-audio-r2
+          sparse-checkout: incoming
       - name: Check the R2 secrets are present
         run: |
           test -n "$AWS_ACCESS_KEY_ID" || { echo "Add the R2_ACCESS_KEY_ID repository secret"; exit 1; }
@@ -34,7 +39,7 @@ jobs:
       - name: Copy each recording, verified, into the akiva-audio bucket
         run: |
           set -euo pipefail
-          M=incoming/zakutinsky-audio-r2/manifest.json
+          M=${{ inputs.manifest }}
           BUCKET=$(jq -r .bucket $M)
           mkdir -p /tmp/a
           for br in $(git ls-remote --heads origin 'audio-staging-*' | awk '{print $2}' | sed 's#refs/heads/##'); do
@@ -55,7 +60,7 @@ jobs:
       - name: Verify every recording is in R2 at full size
         run: |
           set -euo pipefail
-          M=incoming/zakutinsky-audio-r2/manifest.json; BUCKET=$(jq -r .bucket $M); bad=0
+          M=${{ inputs.manifest }}; BUCKET=$(jq -r .bucket $M); bad=0
           jq -c '.files[]' $M | while read -r f; do
             key=$(jq -r .key <<<"$f"); bytes=$(jq -r .bytes <<<"$f")
             have=$(aws s3api head-object --endpoint-url "$R2" --bucket "$BUCKET" --key "$key" --query ContentLength --output text)
