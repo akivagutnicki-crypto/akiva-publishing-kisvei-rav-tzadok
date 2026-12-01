@@ -60,14 +60,14 @@ function citeKey(heRef) {
   const n = firstNum >= 0 ? gem(parts[firstNum].replace(/[^א-ת]/g, '')) : 0;
   return title.length && n ? { title: title.slice(-2), n } : null;
 }
-function citedByName(key, words) {
-  if (!key) return false;
-  const W = words.map(sk);
-  for (let i = 0; i < W.length; i++) {
-    if (!key.title.some(t => W[i] === t || W[i].endsWith(t) && W[i].length - t.length <= 2)) continue;
-    if (key.n === 1 && i > 0 && /^(ד|ב)?רש$/.test(W[i - 1])) return true;   // "דריש ארח חיים": the beginning of it
-    if (key.n === 1 && i > 1 && /^(ד|ב)?רש$/.test(W[i - 2])) return true;
-    for (let j = i + 1; j <= Math.min(W.length - 1, i + 4); j++) if (words[j].length <= 4 && gem(words[j]) === key.n) return true;
+// the title (ו/י optional) then, within a few words, its number written as a citation: נ׳ · נ: · נ. · (דף|סימן|פרק) נ
+function citedByName(key, raw) {
+  if (!key || !raw) return false;
+  for (const t of key.title) {
+    const tre = [...t].map(c => ({ 'כ': '[כך]', 'מ': '[מם]', 'נ': '[נן]', 'פ': '[פף]', 'צ': '[צץ]' }[c] || c)).join('[וי]*');
+    const re = new RegExp(`(?:^|[^א-ת])[א-ת]{0,2}${tre}(?:[^א-ת]+[א-ת]{1,6}){0,2}?[^א-ת]+(?:(?:דף|סימן|סי|פרק|פ)[^א-ת]+)?([א-ת]{1,4})(?=["'׳״,]|[.:][^א-ת]|[.:]?\\s*\\)|\\s+ע["״'׳]?[אב](?:[^א-ת]|$))`, 'g');
+    for (const m of raw.matchAll(re)) if (gem(m[1].replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)])) === key.n) return true;
+    if (key.n === 1 && new RegExp(`(?:^|[^א-ת])[דב]?ריש[^א-ת]+[א-ת]{0,2}${tre}`).test(raw)) return true;   // "דריש ארח חיים": its beginning
   }
   return false;
 }
@@ -112,7 +112,8 @@ for (const book of catalog) {
     const paras = data.map((p, k) => {
       const phrases = Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
       const raw = phrases.map(x => Array.isArray(x) ? x.join(' ') : String(x)).join(' ');
-      return { n: p.n ?? k + 1, words: norm(phrases.map(x => Array.isArray(x) ? x[0] : x).join(' ')), cites: [...raw.matchAll(/data-ref="([^"]+)"/g)].map(m => m[1]), enCites: raw };
+      const heRaw = strip(phrases.map(x => Array.isArray(x) ? x[0] : x).join(' ')).replace(/[\u0591-\u05C7]/g, '');
+      return { n: p.n ?? k + 1, raw: heRaw, words: norm(phrases.map(x => Array.isArray(x) ? x[0] : x).join(' ')), cites: [...raw.matchAll(/data-ref="([^"]+)"/g)].map(m => m[1]), enCites: raw };
     });
     const sec = {};
     for (const l of links) {
@@ -124,7 +125,7 @@ for (const book of catalog) {
       let placed = false;
       if (src && src.general) { st.general = (st.general || 0) + 1; continue; }
       const scored = paras.map(p => {
-        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), p.words);
+        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), x.p ? x.p.raw : p.raw);
         const run = sw.length ? bestRun(sw, p.words) : { len: 0, content: 0 };
         return { p, cited, run, quoted: run.content >= 3 || (run.content >= 2 && sw.length <= 8) };
       });
@@ -136,7 +137,7 @@ for (const book of catalog) {
         (sec[x.p.n] ||= []).push([ref, best ? norm0(src.he).slice(x.run.at, x.run.at + x.run.len).join(' ') : '', best ? 'quoted' : 'cited', l.category || '']);
         if (best) st.quoted++; else st.cited++;
       }
-      if (!placed) { st.dropped++; if (report.dropped_samples.length < 300) report.dropped_samples.push([n.ref, ref, l.category || '', l.type || '']); }
+      if (!placed) { st.dropped++; if ((report.per_book_samples ||= {}, (report.per_book_samples[book.slug] ||= [])).length < 60) report.per_book_samples[book.slug].push([n.ref, ref, l.category || '', l.type || '']); }
       else if (src && !src.hasEn && sw.length) needs.set(ref, { ref, he: strip(src.he).trim(), heRef: src.heRef, book: book.slug });
     }
     if (Object.keys(sec).length) out[n.ref] = sec;
