@@ -1,0 +1,39 @@
+name: Export the live Audio catalog and transcripts for indexing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Find the latest published site
+        id: art
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=github-pages&per_page=1" --jq '.artifacts[0].id')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Extract the Audio catalog and transcripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts/${{ steps.art.outputs.id }}/zip" > site.zip
+          unzip -q site.zip artifact.tar && rm site.zip
+          mkdir -p out
+          tar -xf artifact.tar -C out --wildcards './library/audio/*.json' './library/audio/transcripts/*.docx' 2>/dev/null || tar -xf artifact.tar -C out --wildcards 'library/audio/*.json' 'library/audio/transcripts/*.docx'
+          rm artifact.tar
+          find out -type f | wc -l
+          du -sh out
+      - name: Push to the export branch
+        run: |
+          cd out
+          git init -q -b live-audio-export
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A && git commit -qm "Live Audio catalog and transcripts (for the Mafteach index)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live-audio-export
