@@ -1585,6 +1585,28 @@ async function mafSectionList(M, sec, { offset, limit, response_format }) {
   return out.join('\n');
 }
 // ---- mafteach_find_topic
+
+// Which school a sefer belongs to, for the "across the sefarim" line of a heading: R. Tzadok, the Izhbitzer (Mei HaShiloach),
+// Radzin (the Beis Yaakov, R. Gershon Henoch, the Tiferes Yosef), the Biskovitzer (Ne'os Deshe), R. Leibele Eiger (Lublin).
+const MAF_SCHOOLS = [
+  ['R. Tzadok HaKohen', /^(Peri Tzadik|Tzidkat|Resisei|Divrei|Et HaOchel|Kometz|Meshiv|Ohr Zarua|Otzar HaMelekh|Poked|Sefer HaZikhronot|Takanat|Tiferet Tzvi|Toldos HaKohen|Dover|Likkutei|Machshavot|Sichat|Yisrael Kedoshim)/],
+  ['Izhbitz (Mei HaShiloach)', /^Mei HaShiloach/],
+  ['Radzin (Beis Yaakov, R. Gershon Henoch, Tiferes Yosef)', /^(Beit Yaakov|Sha'ar HaEmunah|Tiferet HaChanokhi|Ein HaTekhelet|Ptil|Sefunei|Orchot Chaim|Sidrei Taharot|Sod Yesharim|Tiferet Yosef)/],
+  ['Biskovitz (Ne\'os Deshe)', /^Ne'ot Deshe/],
+  ['R. Leibele Eiger (Toras Emes, Imrei Emes)', /^(Torat Emet|Imrei Emet)/],
+];
+function mafAcross(entries) {
+  const by = new Map();
+  for (const e of entries) {
+    if (!e.ax || !e.r?.[0]) continue;
+    const book = e.r[0][0], school = (MAF_SCHOOLS.find(([, re]) => re.test(book)) || ['Other'])[0];
+    const m = by.get(school) || new Map(); m.set(book, (m.get(book) || 0) + 1); by.set(school, m);
+  }
+  return MAF_SCHOOLS.map(([s]) => s).concat('Other').filter(s => by.has(s)).map(s => {
+    const m = by.get(s), n = [...m.values()].reduce((a, b) => a + b, 0);
+    return { school: s, passages: n, sefarim: Object.fromEntries([...m].sort((a, b) => b[1] - a[1])) };
+  });
+}
 async function mafFindTopic({ query, corpus, offset, limit, response_format }) {
   const M = await mafteach();
   const found = mafFindTerms(M, query, ['topic']).filter(x => x.t.n > 0);
@@ -1595,14 +1617,16 @@ async function mafFindTopic({ query, corpus, offset, limit, response_format }) {
   const entries = mafCorpusFilter(await mafShard(`topic/${best.id}.json`), corpus);
   const { total, page, more } = mafPage(entries, offset, limit);
   const others = found.slice(1, 12).map(x => x.t);
+  const across = mafAcross(entries);
   if (response_format === 'json') {
-    return json({ topic: { he: best.he, en: best.en, also: best.en_alt, ashkenazi: best.ashk, sefardi: best.sef, type: best.type, entries: best.n },
+    return json({ across_the_sefarim: across, topic: { he: best.he, en: best.en, also: best.en_alt, ashkenazi: best.ashk, sefardi: best.sef, type: best.type, entries: best.n },
       total, offset, next_offset: more, entries: page.map(e => mafJson(M, e)),
       other_matches: others.map(t => ({ he: t.he, en: t.en, entries: t.n })) });
   }
   const out = [`# ${best.he} — ${best.en}`,
     `Also: ${[...(best.ashk || []), ...(best.sef || [])].filter((v, i, a) => a.indexOf(v) === i).join(', ')}${best.en_alt?.length ? ` · ${best.en_alt.join(', ')}` : ''}`,
-    `HaMafteach HaShalem: ${total} entr${total === 1 ? 'y' : 'ies'}${corpus !== 'all' ? ` (${corpus})` : ''}; showing ${total ? offset + 1 : 0}–${offset + page.length}. In the entry text " - " stands for the heading word itself.`, ''];
+    `HaMafteach HaShalem: ${total} entr${total === 1 ? 'y' : 'ies'}${corpus !== 'all' ? ` (${corpus})` : ''}; showing ${total ? offset + 1 : 0}–${offset + page.length}. In the entry text " - " stands for the heading word itself.`,
+    ...(across.length ? ['', `Across the sefarim (Akiva Publishing concordance, passages): ${across.map(x => `${x.school} ${x.passages} (${Object.entries(x.sefarim).slice(0, 4).map(([b, n]) => `${b} ${n}`).join(', ')})`).join(' · ')}`] : []), ''];
   let sub = undefined;
   for (const e of page) {
     if (e.U !== sub) { sub = e.U; if (sub != null) out.push(`## ${mafTermLabel(M.byId.get(sub))}`); }

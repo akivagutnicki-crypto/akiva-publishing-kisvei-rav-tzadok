@@ -967,6 +967,20 @@ function phonLatin(s) {
     }
     return out;
   }
+  // the concordance's passages under a heading, by school: the parallels across the sefarim at a glance
+  const SCHOOLS = [
+    ['R. Tzadok HaKohen', /^(Peri Tzadik|Tzidkat|Resisei|Divrei|Et HaOchel|Kometz|Meshiv|Ohr Zarua|Otzar HaMelekh|Poked|Sefer HaZikhronot|Takanat|Tiferet Tzvi|Toldos HaKohen|Dover|Likkutei|Machshavot|Sichat|Yisrael Kedoshim)/],
+    ['Izhbitz · Mei HaShiloach', /^Mei HaShiloach/],
+    ['Radzin · Beis Yaakov, R. Gershon Henoch, Tiferes Yosef', /^(Beit Yaakov|Sha'ar HaEmunah|Tiferet HaChanokhi|Ein HaTekhelet|Ptil|Sefunei|Orchot Chaim|Sidrei Taharot|Sod Yesharim|Tiferet Yosef)/],
+    ["Biskovitz · Ne'os Deshe", /^Ne'ot Deshe/],
+    ['R. Leibele Eiger · Toras Emes, Imrei Emes', /^(Torat Emet|Imrei Emet)/],
+  ];
+  function acrossHTML(entries) {
+    const by = new Map();
+    for (const e of entries) if (e.ax && e.r && e.r[0]) { const s = (SCHOOLS.find(([, re]) => re.test(e.r[0][0])) || ['Other'])[0]; by.set(s, (by.get(s) || 0) + 1); }
+    if (!by.size) return '';
+    return `<p class="maf-meta">Across the sefarim (concordance): ${[...SCHOOLS.map(([s]) => s), 'Other'].filter(s => by.has(s)).map(s => `${E(s)} <b>${by.get(s)}</b>`).join(' · ')}</p>`;
+  }
   async function topicCard(M, t, corpus, { show }) {
     const [all, links] = await Promise.all([topicEntries(t.id), topicLinks(t.id)]);
     const entries = corpusFilter(all, corpus);
@@ -987,6 +1001,7 @@ function phonLatin(s) {
     return `<div class="maf-card"><h2><span class="maf-he" lang="he">${E(t.he)}</span><span>${E(t.en)}</span></h2>
       <p class="maf-meta">${also.length ? `Also: ${E(also.join(', '))}. ` : ''}In an entry, “-” stands for the heading word.</p>
       <div class="maf-counts"><button data-go="rt"><b>${entries.length}</b> Rav Tzadok entries</button><button data-go="ish"><b>${ish.length}</b> Ishbitz–Radzin</button><button data-go="out"><b>${out.length}</b> Chassidus · Kabbalah · Machshava · Mussar</button></div>
+      ${acrossHTML(entries)}
       <div class="maf-actions" style="margin:0 0 10px"><a class="maf-btn" href="${shiurHash({ topic: t.id, corpus })}">Build a shiur on this topic</a>${show < 60 ? `<a class="maf-btn ghost" href="${mafHash({ topic: t.id, corpus })}">Open this heading</a>` : ''}</div>
       ${seeChips}
       ${key.length ? `<section class="maf-sec" data-s="rt"><h3>Key passages · treated at length</h3>${key.map(({ e, ref }) => `<div class="maf-key"><a class="maf-xref" href="${readLink(ref)}">${E(ref)}</a> ${capHTML(e.t, headOf(e))}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}</div>`).join('')}</section>` : ''}
