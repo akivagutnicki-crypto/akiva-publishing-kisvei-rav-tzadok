@@ -23,7 +23,7 @@
     ['Shavuos', /shavuos|shavuot/i], ['Three Weeks', /three weeks|3 weeks|tisha b|menachem av/i], ["Tu B'Av", /tu b.?av/i],
     ['Rosh Chodesh', /rosh chodesh/i]
   ];
-  const SEFARIM = [['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i]];
+  const SEFARIM = [['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i], ['Sefer HaZichronos', /zichronos/i]];
 
   function parshaOf(t) {
     const words = t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/);
@@ -42,11 +42,11 @@
   async function load() {
     if (DATA) return DATA;
     const [a, b] = await Promise.all([
-      fetch('audio/shiurim-transcripts.json?v=20261201').then(r => r.ok ? r.json() : []),
+      fetch('audio/shiurim-transcripts.json?v=20261201b').then(r => r.ok ? r.json() : []),
       fetch('audio/catalog.json?v=20261201').then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
     ]);
     const tracks = [];
-    for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
+    for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - |Sefer HaZichronos - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
       audio: t.audio ? R2 + t.audio : null, pdf: t.pdf, docx: t.docx}));
     for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx}));
     const series = new Map();
@@ -66,6 +66,7 @@
     'Mei HaShiloach': 'The Ishbitzer’s Mei HaShiloach, parsha by parsha.',
     'Reb Leibele Eiger': 'The life, Torah and stories of Reb Leibele Eiger of Lublin.',
     'Rav Tzadok on Chanukah': 'Rav Tzadok HaKohen on Chanukah, with stories of tzaddikim.',
+    'Sefer HaZichronos': 'Rav Tzadok HaKohen’s Sefer HaZichronos on emunah and Kabbalah, section by section.',
     'Rav Tzadok HaKohen': 'Shiurim on the writings of Rav Tzadok HaKohen.'
   };
   const TABS = [['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];

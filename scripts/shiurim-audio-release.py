@@ -7,7 +7,7 @@ spec = importlib.util.spec_from_file_location('preserved', Path(__file__).with_n
 base = importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
 ROOT = Path('.shiurim-audio-site')
 META, STATE, REPORT = Path('shiurim-audio-publication.json'), Path('shiurim-audio-baseline.json'), Path('shiurim-audio-verification.json')
-MARK = 'audio-library-20261201'
+MARK = 'audio-library-20261201b'
 GUARDS = ['index.html', 'library/index.html', 'library/sw.js', 'library/data/catalog.json']
 
 def assets():
@@ -23,7 +23,7 @@ def patch_reader(root):
     if old in text: text = text.replace(old, "return window.AkivaAudioLibrary.render(app,cleanupFns,rest);", 1)
     assert "window.AkivaAudioLibrary.render(app,cleanupFns,rest)" in text, 'Audio route not found'
     text, n = re.subn(r'(audio-library\.(?:js|css))\?v=[^"<>]*', rf'\1?v={MARK}', text); assert n == 2, 'Audio assets not referenced'
-    tag = '<script src="sefer-shiurim.js?v=sefer-shiurim-20261201"></script>'
+    tag = '<script src="sefer-shiurim.js?v=sefer-shiurim-20261201b"></script>'
     if 'sefer-shiurim.js' not in text:
         anchor = re.search(r'<script src="audio-library\.js\?v=[^"<>]*"></script>', text); assert anchor, 'Audio script anchor not found'
         text = text[:anchor.end()] + '\n' + tag + text[anchor.end():]
