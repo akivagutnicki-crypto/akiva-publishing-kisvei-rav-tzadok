@@ -71,7 +71,23 @@ def guard():
     state = json.loads(STATE.read_text())
     assert base.latest_publication()['artifactId'] == state['publication']['artifactId'], 'A newer publication needs to be preserved'
     for name in GUARDS:
+        if base.live_digest(name) != state['files'][name]:
+            explain(name)
         assert base.live_digest(name) == state['files'][name], 'Live baseline changed: ' + name
+
+def explain(name):
+    """Show where the live file and the restored publication differ, before refusing."""
+    import difflib, urllib.request, time
+    try:
+        req = urllib.request.Request(base.PUBLIC + name + '?diag=' + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            live = r.read().decode('utf-8', 'replace'); print('live headers:', dict(r.headers))
+        local = (ROOT / name).read_text(errors='replace') if (ROOT / name).exists() else ''
+        print('sizes live/restored:', len(live), len(local))
+        for line in list(difflib.unified_diff(local.splitlines(), live.splitlines(), 'restored', 'live', n=0, lineterm=''))[:40]:
+            print(line[:300])
+    except Exception as e:
+        print('diagnosis failed:', e)
     print('Live baseline unchanged.')
 
 def metadata():
