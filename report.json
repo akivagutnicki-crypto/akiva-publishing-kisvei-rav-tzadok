@@ -1,0 +1,1751 @@
+{
+ "books": {
+  "dover-tzedek": {
+   "sections": 15,
+   "links": 1331,
+   "quoted": 2264,
+   "cited": 1626,
+   "dropped": 52,
+   "internal": 0,
+   "general": 26
+  },
+  "likkutei-maamarim": {
+   "sections": 19,
+   "links": 1102,
+   "quoted": 1570,
+   "cited": 951,
+   "dropped": 53,
+   "internal": 0,
+   "general": 22
+  },
+  "peri-tzadik": {
+   "sections": 1116,
+   "links": 10796,
+   "quoted": 9343,
+   "cited": 1713,
+   "dropped": 797,
+   "internal": 49,
+   "general": 140
+  },
+  "sichat-malakhei-hasharet": {
+   "sections": 8,
+   "links": 390,
+   "quoted": 402,
+   "cited": 63,
+   "dropped": 44,
+   "internal": 27,
+   "general": 1
+  },
+  "sichat-shedim": {
+   "sections": 2,
+   "links": 34,
+   "quoted": 33,
+   "cited": 0,
+   "dropped": 11,
+   "internal": 1
+  },
+  "yisrael-kedoshim": {
+   "sections": 10,
+   "links": 507,
+   "quoted": 633,
+   "cited": 189,
+   "dropped": 71,
+   "internal": 0
+  }
+ },
+ "dropped_samples": [],
+ "per_book_samples": {
+  "dover-tzedek": [
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Eruvin 4",
+    "Sukkah 52a:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Eruvin 2",
+    "Mishneh Torah, Foundations of the Torah 1:10",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Eruvin 4",
+    "Mishnah Terumot 10",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 1",
+    "Yoma 56a:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 1",
+    "Tosafot on Sukkah 13a:10:2",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 2",
+    "Berakhot 13b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 1",
+    "Shabbat 33a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 2",
+    "Berakhot 46b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Pesachim 57b:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 1",
+    "Makkot 23a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Genesis 9:2",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 1",
+    "Mishneh Torah, Foundations of the Torah 2:2",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Tosafot on Shabbat 12b:5:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 1",
+    "Sanhedrin 46a:15",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 1",
+    "Shabbat 33a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Pesachim 118a:21",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 1",
+    "Nedarim 22b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Rashi on Bava Metzia 114b:2:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 1",
+    "Sotah 13a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 1",
+    "Taanit 6a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Mishnah Eduyot 8:7",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 1",
+    "Ketubot 110a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Proverbs 9",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 1",
+    "Bava Batra 16a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Rashi on Shabbat 156a:11:15",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Shabbat 67a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Niddah 13a:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 2",
+    "Tikkunei Zohar 35a:9",
+    "Kabbalah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Mishlei Commentary 2",
+    "Taanit 7a:15",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Ezekiel 47:23",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Nedarim 38b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Pesachim 73a:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Taanit 2a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Tosafot on Moed Katan 17a:12:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 2",
+    "Sotah 13a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 2",
+    "Sotah 3a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Dover Tzedek, Berakhot 3",
+    "Commentary of the Rosh on Nedarim 71",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Bava Batra 16a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 1",
+    "Bava Batra 158a:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Mishnah Sotah 8:4",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 3",
+    "Avodah Zarah 14a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Sanhedrin 102a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Rashi on II Samuel 1:2:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Niddah 13b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Joshua 1:8",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Gittin 67b:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Pesachim 103a:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Niddah 17b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Rashi on Megillah 21b:1:2",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Dover Tzedek, Kuntres Ner HaMitzvot 2",
+    "Bava Kamma 4b:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Shabbat 122b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Dover Tzedek, Miscellany 4",
+    "Mishnah Ta'anit 4:6",
+    "Mishnah",
+    ""
+   ]
+  ],
+  "likkutei-maamarim": [
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 2",
+    "Menachot 110a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Menachot 29b:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Shabbat 156a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Sukkah 29a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 5",
+    "Mekhilta DeRabbi Yishmael, Tractate Vayehi Beshalach 7:23",
+    "Midrash",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Yevamot 72b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Zohar, Beha'alotcha 3:13-4:20",
+    "Kabbalah",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Nedarim 71",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Pesachim 88b:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Shabbat 88b:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Shemot Rabbah 5:15",
+    "Midrash",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 8",
+    "Sanhedrin 67a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Yoma 86b:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Yoma 86b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Yoma 72b:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 8",
+    "Niddah 13b:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 11",
+    "Zevachim 102a:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Sotah 13b:19",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Temurah 16a:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Sanhedrin 44a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Shemot Rabbah 1:17",
+    "Midrash",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Taanit 11b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Megillah 14b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Nedarim 38a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Sanhedrin 105a:15",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 11",
+    "Sefer Yetzirah 1:1",
+    "Kabbalah",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Temurah 16a:16",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Shemot Rabbah 38:5",
+    "Midrash",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 12",
+    "Sanhedrin 37b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Nedarim 81a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Menachot 31a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 11",
+    "Yoma 72",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 14",
+    "Berakhot 24b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Megillah 19b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Yevamot 62a:17",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Gittin 62a:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Avodah Zarah 3b:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Bava Batra 3b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Berakhot 33b:23",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 11",
+    "Berakhot 18a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Horayot 13a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Chagigah 15a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Aramaic Targum to Song of Songs 5:10",
+    "Targum",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Berakhot 7a:36",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Gittin 62a:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Berakhot 7a:35",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Bava Batra 12b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Book of Joshua",
+    "Berakhot 6a:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Shimshon",
+    "Shabbat 6a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, On Shimshon",
+    "Rosh Hashanah 17a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Upon Completion of Talmud",
+    "Berakhot 61a:27",
+    "Talmud",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 16",
+    "Daniel 12:1",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Likkutei Maamarim, Compositions on the Festivals 16",
+    "Kiddushin 69a:10",
+    "Talmud",
+    ""
+   ]
+  ],
+  "peri-tzadik": [
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 3",
+    "Shabbat 118b:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 4",
+    "Pirkei Avot 2:6",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 3",
+    "Sanhedrin 99b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 2",
+    "Taanit 2a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 4",
+    "Sanhedrin 102a:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 3",
+    "Sanhedrin 70b:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 1",
+    "Shabbat 119a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 3",
+    "Bava Kamma 60b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 2",
+    "Taanit 9a:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 3",
+    "Nedarim 20b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 4",
+    "Pesachim 68b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 2",
+    "Rosh Hashanah 30a:22",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 2",
+    "Shabbat 33a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 2",
+    "Rosh Hashanah 30a:23",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 1",
+    "Bava Batra 10b:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 1",
+    "Berakhot 17a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 6",
+    "Shabbat 156a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 6",
+    "Bava Batra 74b:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 6",
+    "Berakhot 61a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Yoma 74a:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Shabbat 113a:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Rashi on Shabbat 113b:1:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Sanhedrin 99b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 2",
+    "Tosafot on Zevachim 6a:7:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Shabbat 25a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Yevamot 21a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 2",
+    "Tosafot on Eruvin 96a:9:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Rashi on Yevamot 7a:6:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 4",
+    "Rashi on Shabbat 119a:9:3",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 4",
+    "Rashi on Shabbat 119a:9:2",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Rashi on Bava Metzia 32a:15:2",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Pesachim 43b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Sukkah 28a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Sefer Yereim 410:1",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 6",
+    "Ritva on Yevamot 6a:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 1",
+    "Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll 4:11",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Shabbat 118a:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Shabbat 118b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Yoma 81b:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Sukkah 28b:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 6",
+    "Sanhedrin 76a:25",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Sukkah 28b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Sukkah 28b:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Sukkah 28b:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Avodah Zarah 5b:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Sukkah 28a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Berakhot 58a:17",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 7",
+    "Shabbat 54b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Gittin 52a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 6",
+    "Mishnah Shabbat 16:6",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Peri Tzadik, Kuntres Shvitat Shabbat 5",
+    "Mishnah Sukkah 2:8",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Berakhot 57b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Bereshit 2",
+    "Berakhot 54b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Bereshit 1",
+    "Jerusalem Talmud Demai 4:1:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Bereshit 5",
+    "Genesis 1:1",
+    "Tanakh",
+    "related"
+   ],
+   [
+    "Peri Tzadik, Bereshit 8",
+    "Genesis 3:17-19",
+    "Tanakh",
+    "related"
+   ],
+   [
+    "Peri Tzadik, Sefer Kedushat Shabbat 7",
+    "Bereshit Rabbah 61:1",
+    "Midrash",
+    ""
+   ],
+   [
+    "Peri Tzadik, Noach 1",
+    "Sukkah 20a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Peri Tzadik, Noach 1",
+    "Rashi on Shabbat 10b:8:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Peri Tzadik, Noach 3",
+    "Exodus 24:12",
+    "Tanakh",
+    "related"
+   ]
+  ],
+  "sichat-malakhei-hasharet": [
+   [
+    "Sichat Malakhei HaSharet 2",
+    "Sotah 21a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Tosafot on Bava Metzia 114b:2:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 2",
+    "Tosafot on Bava Kamma 20b:16:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Tosafot on Bava Batra 123b:8:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 3",
+    "Avodah Zarah 5a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 3",
+    "Sanhedrin 38a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Shabbat 55a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Bava Batra 100b:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Eruvin 48b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Horayot 13a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Jerusalem Talmud Sheviit 9:1:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Chullin 93a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Berakhot 6a:16",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Psalms 99",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Pesachim 56a:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Sanhedrin 100b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Chullin 93a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 3",
+    "Mishnah Chagigah 2:1",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Berakhot 33b:25",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Berakhot 17b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 2",
+    "Bava Batra 16a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Bekhorot 3a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 3",
+    "Pesachim 89b:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 3",
+    "Psalms 12:7",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "II Samuel 18:14",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 4",
+    "Sefer Yetzirah 3:4",
+    "Kabbalah",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "II Kings 3",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Rashi on Bava Metzia 114b:2:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Taanit 22a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet 1",
+    "Psalms 35:10",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Yoma 21b:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Yoma 21b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Avodah Zarah 8a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Tanchuma",
+    "Nedarim 81a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Tanchuma",
+    "Chagigah 15a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Tanchuma",
+    "Shabbat 89a:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Tanchuma",
+    "Chullin 7b:14",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Genesis 2:7",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Berakhot 1a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, From Yerushalmi",
+    "Megillah 7a:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, A Note on Angels' Names",
+    "Temurah 17a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, A Note on Angels' Names",
+    "Gittin 57a:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, A Note on Angels' Names",
+    "Keritot 6a:15",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Malakhei HaSharet, A Note on Angels' Names",
+    "Shabbat 62b:19",
+    "Talmud",
+    ""
+   ]
+  ],
+  "sichat-shedim": [
+   [
+    "Sichat Shedim 1",
+    "Sukkah 55b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Shabbat 29b:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Rashi on Eruvin 41b:6:2",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Eruvin 41b:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Bava Metzia 107b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Chagigah 16a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Shabbat 119b:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Shabbat 77b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Shabbat 104a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Sanhedrin 65b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Sichat Shedim 1",
+    "Arakhin 16a:7",
+    "Talmud",
+    ""
+   ]
+  ],
+  "yisrael-kedoshim": [
+   [
+    "Yisrael Kedoshim 2",
+    "Yoma 69b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 1",
+    "Yoma 39a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 2",
+    "Bava Batra 57b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 1",
+    "Shabbat 62b:23",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 3",
+    "Sotah 22a:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 3",
+    "Mishnah Shekalim 3",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Moed Katan 27a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 1",
+    "Berakhot 29b:16",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 3",
+    "Berakhot 1a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 1",
+    "Shabbat 127b:8",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 2",
+    "Shabbat 118b:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Kiddushin 30b:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 2",
+    "Sukkah 52a:2",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Sanhedrin 36a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Sotah 7a:17",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Leviticus 23:27",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Shabbat 86a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Sanhedrin 106b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Avodah Zarah 20b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Shabbat 31b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Berakhot 11a:4",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Ketubot 67b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Jeremiah 31:32",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Gittin 57a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 4",
+    "Niddah 16b:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Bava Batra 15a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Berakhot 16a:23",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Shulchan Arukh, Yoreh De'ah 225:1",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Shabbat 32b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Esther 9:16",
+    "Tanakh",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Megillah 11b:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Shabbat 104a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Sanhedrin 91b:1",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Sanhedrin 105a:11",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 8",
+    "Rashi on Rosh Hashanah 4a:3:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 8",
+    "Jerusalem Talmud Shabbat 1:3:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 7",
+    "Bereshit Rabbah 65:1",
+    "Midrash",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 8",
+    "Mishnah Nedarim 3:11",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 8",
+    "Eruvin 19a:10",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Yoma 69a:3",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Eruvin 19a:18",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Megillah 12a:12",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Shabbat 89b:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 10",
+    "Niddah 31a:9",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Kiddushin 7a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Jerusalem Talmud Bikkurim 1:4:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 10",
+    "Sefer Chasidim 176:1",
+    "Halakhah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Shabbat 86a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 9",
+    "Eruvin 43b:6",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Mishnah Bikkurim 1:4",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 10",
+    "Eruvin 19a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Megillah 26b:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Bava Kamma 88a:5",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Bava Metzia 111a",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 5",
+    "Mishnah Kilayim 8",
+    "Mishnah",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Megillah 14a:13",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Bava Batra 99a:7",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Tosafot on Sotah 35b:8:1",
+    "Quoting Commentary",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Bava Metzia 33b",
+    "Talmud",
+    ""
+   ],
+   [
+    "Yisrael Kedoshim 6",
+    "Ketubot 103a:29",
+    "Talmud",
+    ""
+   ]
+  ]
+ }
+}
