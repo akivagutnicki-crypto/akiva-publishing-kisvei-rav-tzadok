@@ -49,9 +49,11 @@ const chapterOf = ref => ref.replace(/-.*$/, '').replace(/:\d+$/, '');
 const segIndex = ref => { const m = ref.replace(/-.*$/, '').match(/:(\d+)$/); return m ? +m[1] : null; };
 const rangeEnd = ref => { const m = ref.match(/-(?:.*:)?(\d+)$/); return m ? +m[1] : null; };
 const flat = x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.flat(Infinity).join(' ') : y) : [x];
+const CH = new Map();
 async function sourceSegment(ref) {
   const ch = chapterOf(ref);
-  const d = await get(`${API}/api/texts/${encodeURIComponent(ch)}?context=0&commentary=0&pad=0`);
+  if (!CH.has(ch)) CH.set(ch, get(`${API}/api/texts/${encodeURIComponent(ch)}?context=0&commentary=0&pad=0`));
+  const d = await CH.get(ch);
   if (!d) return null;
   const he = flat(d.he || []), en = flat(d.text || []);
   const i = segIndex(ref), e = rangeEnd(ref) || i;
@@ -71,12 +73,15 @@ for (const book of catalog) {
   const toc = JSON.parse(fs.readFileSync(path.join(dir, 'toc.json'), 'utf8'));
   const out = {}; const st = { sections: 0, links: 0, quoted: 0, cited: 0, dropped: 0, internal: 0 };
   const secs = [...new Map(leaves(toc.toc).map(n => [n.ref, n])).values()];
-  for (const n of secs) {
-    const f = path.join(dir, n.id + '.json'); if (!fs.existsSync(f)) continue;
-    let data; try { data = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
-    if (!Array.isArray(data)) continue;
+  const POOL = +(process.env.AUDIT_POOL || 8);
+  let next = 0;
+  const worker = async () => { while (next < secs.length) { const n = secs[next++]; await doSection(n); } };
+  async function doSection(n) {
+    const f = path.join(dir, n.id + '.json'); if (!fs.existsSync(f)) return;
+    let data; try { data = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; }
+    if (!Array.isArray(data)) return;
     const links = await get(`${API}/api/links/${encodeURIComponent(n.ref)}?with_text=0`);
-    if (!Array.isArray(links) || !links.length) continue;
+    if (!Array.isArray(links) || !links.length) return;
     st.sections++;
     const paras = data.map((p, k) => {
       const phrases = Array.isArray(p.p) ? p.p : [[p.he || '', p.en || '']];
@@ -105,6 +110,7 @@ for (const book of catalog) {
     }
     if (Object.keys(sec).length) out[n.ref] = sec;
   }
+  await Promise.all(Array.from({ length: POOL }, worker));
   fs.writeFileSync(path.join(OUT, 'connections', book.slug + '.json'), JSON.stringify(out));
   report.books[book.slug] = st;
   console.log(book.slug, JSON.stringify(st));

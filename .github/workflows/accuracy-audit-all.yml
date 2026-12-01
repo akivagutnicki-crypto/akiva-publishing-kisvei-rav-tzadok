@@ -1,0 +1,81 @@
+name: Accuracy audit of every sefer's connections (parallel jobs)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - "peri-tzadik"
+          - "tzidkat-hatzadik takanat-hashavin resisei-layla sefer-hazikhronot dover-tzedek likkutei-maamarim"
+          - "mei-hashiloach beit-yaakov-on-torah beit-yaakov-shemos"
+          - "beit-yaakov-vayikra beit-yaakov-bamidbar beit-yaakov-devarim beit-yaakov-moadim sod-yesharim tiferet-yosef torat-emet imrei-emet"
+          - "sha-ar-haemunah-veyesod-hachasidut ne-ot-deshe tiferet-hachanokhi ein-hatekhelet ptil-tekhelet sefunei-temunei-chol orchot-chaim-and-eser-milin sidrei-taharot-ohalot sidrei-taharot-kelim"
+          - "divrei-chalomot divrei-soferim et-haochel kometz-haminchah machshavot-charutz meshiv-hata-anah meshiv-tzedek ohr-zarua-latzadik poked-akarim toldos-hakohen sichat-malakhei-hasharet sichat-shedim yisrael-kedoshim otzar-hamelekh tiferet-tzvi-part-i tiferet-tzvi-part-ii levushei-tzedakah iggeret-hakodesh likkutei-torah-on-shabbat tumat-ohel-responsum"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts/accuracy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract the reader's data from the latest published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=github-pages&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > site.zip
+          unzip -q site.zip artifact.tar && rm site.zip
+          mkdir -p site
+          tar -xf artifact.tar -C site --wildcards './library/data/*' 2>/dev/null || tar -xf artifact.tar -C site --wildcards 'library/data/*'
+          rm artifact.tar
+      - name: Audit
+        run: node scripts/accuracy/connections-audit.mjs site/library out ${{ matrix.group }}
+      - name: Keep the results
+        run: rm -rf out/.cache && echo "G=$(echo '${{ matrix.group }}' | cut -d' ' -f1)" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ env.G }}
+          path: out
+          retention-days: 7
+  merge:
+    needs: audit
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audit-*
+          path: parts
+      - name: Merge and push
+        run: |
+          mkdir -p pub/connections
+          cp parts/*/connections/*.json pub/connections/
+          python3 - <<'PY'
+          import json,glob
+          rep={'books':{},'dropped_samples':[]}; needs={}
+          for d in glob.glob('parts/*'):
+              try: r=json.load(open(d+'/report.json')); rep['books'].update(r['books']); rep['dropped_samples']+=r['dropped_samples'][:100]
+              except Exception as e: print(d,e)
+              try:
+                  for n in json.load(open(d+'/needs-translation.json')): needs[n['ref']]=n
+              except Exception as e: print(d,e)
+          json.dump(rep,open('pub/report.json','w'),indent=1); json.dump(list(needs.values()),open('pub/needs-translation.json','w'),ensure_ascii=False)
+          t={k:sum(v[k] for v in rep['books'].values()) for k in ['sections','links','quoted','cited','dropped','internal']}; print(t, 'needs', len(needs))
+          PY
+          if git clone -q --depth 1 -b accuracy-data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev; then cp prev/translations.json pub/ 2>/dev/null || true; fi
+          cd pub
+          git init -q -b accuracy-data
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A && git commit -qm "Connection accuracy audit (all sefarim)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" accuracy-data
