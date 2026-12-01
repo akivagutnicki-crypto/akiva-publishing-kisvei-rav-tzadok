@@ -125,7 +125,7 @@ for (const book of catalog) {
       let placed = false;
       if (src && src.general) { st.general = (st.general || 0) + 1; continue; }
       const scored = paras.map(p => {
-        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), x.p ? x.p.raw : p.raw);
+        const cited = p.cites.some(c => c === ref || chapterOf(c) === chapterOf(ref) && (segIndex(c) == null || segIndex(c) === segIndex(ref))) || citedByName(src && citeKey(src.heRef), p.raw);
         const run = sw.length ? bestRun(sw, p.words) : { len: 0, content: 0 };
         return { p, cited, run, quoted: run.content >= 3 || (run.content >= 2 && sw.length <= 8) };
       });
