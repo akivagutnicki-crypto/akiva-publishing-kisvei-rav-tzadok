@@ -68,40 +68,46 @@ for (let i = 0; i < ids.length; i += 25) {
     const res = await tool('run_cypher', { query: q, params: { ids: chunk } });
     for (const row of res.rows || []) links[row.a] = row.L.filter(x => !/mishneh-torah-vows/.test(x));
   } catch (e) { console.error('cypher', i, e.message); }
+  if (i % 1000 === 0) console.log('links', i, 'of', ids.length, 'sources with links', Object.keys(links).length);
 }
 console.log('sources with links', Object.keys(links).length, 'of', ids.length);
-// 2. the Hebrew of each cited source and each lead
-const cache = {};
-async function passage(id) {
-  if (!(id in cache)) { try { cache[id] = await tool('lookup_passage', { reference: id }); } catch (e) { cache[id] = null; } }
-  return cache[id];
+// 2. the Hebrew of each cited source and each lead, in bulk (one row holding a list, so the 25-row cap does not bite)
+const text = {};
+const need = [...new Set([...Object.keys(links), ...Object.values(links).flat().map(x => x.split('|')[1])])];
+for (let i = 0; i < need.length; i += 40) {
+  const chunk = need.slice(i, i + 40);
+  try {
+    const res = await tool('run_cypher', { query: 'MATCH (p:TextUnit) WHERE p.canonical_id IN $ids RETURN collect([p.canonical_id, p.text_slug, p.hebrew_text]) AS T', params: { ids: chunk } });
+    for (const [id, slug, he] of (res.rows?.[0]?.T || [])) text[id] = { slug, hebrew: he || '' };
+  } catch (e) { console.error('text', i, e.message); }
+  if (i % 4000 === 0) console.log('texts', i, 'of', need.length);
 }
-// 3. the corpus by title, for Sefaria refs
-const byTitle = new Map();
+// 3. the corpus, for Sefaria refs: by the opening of each segment, and by title
+const byStart = new Map(), byTitle = new Map();
 for (const line of zlib.gunzipSync(fs.readFileSync(CORPUS)).toString('utf8').split('\n')) {
   if (!line) continue;
-  const e = JSON.parse(line); const k = titleKey(e.title);
-  if (!byTitle.has(k)) byTitle.set(k, []);
-  byTitle.get(k).push({ ref: e.ref, he_title: e.he_title, genre: e.genre, n: norm(e.he) });
+  const e = JSON.parse(line); const n = norm(e.he); if (n.length < 40) continue;
+  const x = { ref: e.ref, he_title: e.he_title, genre: e.genre, n };
+  const k = n.slice(0, 40); if (!byStart.has(k)) byStart.set(k, x);
+  const t = titleKey(e.title); if (!byTitle.has(t)) byTitle.set(t, []); byTitle.get(t).push(x);
 }
 function sefariaRef(p) {
-  const list = byTitle.get(titleKey(p.text_title)) || [];
   const n = norm(p.hebrew); if (n.length < 40) return null;
+  const hit = byStart.get(n.slice(0, 40)); if (hit) return hit;
+  const list = byTitle.get(titleKey(p.slug)) || [];
   const probes = [n.slice(0, 60), n.slice(Math.floor(n.length / 2), Math.floor(n.length / 2) + 60)];
-  for (const probe of probes) { const hit = list.find(x => x.n.includes(probe)); if (hit) return hit; }
-  // Yochai spells some titles differently from Sefaria: look in the whole corpus
-  for (const probe of probes) for (const l of byTitle.values()) { const hit = l.find(x => x.n.includes(probe)); if (hit) return hit; }
+  for (const probe of probes) { const h = list.find(x => x.n.includes(probe)); if (h) return h; }
   return null;
 }
-const out = {}; const stats = { leads: 0, quoted: 0, named: 0, kept: 0 };
+const out = {}; const stats = { sources: ids.length, linked: Object.keys(links).length, leads: 0, quoted: 0, named: 0, kept: 0 };
 for (const [a, L] of Object.entries(links)) {
-  const s = await passage(a); if (!s || !s.hebrew) continue;
+  const s = text[a]; if (!s || !s.hebrew) continue;
   const sg = grams(s.hebrew);
   for (const item of L) {
     const [type, id] = item.split('|'); if (!GENRE[type]) continue;
     stats.leads++;
-    const p = await passage(id); if (!p || !p.hebrew) continue;
-    const pg = grams(p.hebrew); let shared = 0; for (const g of pg) if (sg.has(g)) { shared++; break; }
+    const p = text[id]; if (!p || !p.hebrew) continue;
+    let shared = false; for (const g of grams(p.hebrew)) if (sg.has(g)) { shared = true; break; }
     if (!shared) continue;
     stats.quoted++;
     const hit = sefariaRef(p); if (!hit) continue;
@@ -109,10 +115,10 @@ for (const [a, L] of Object.entries(links)) {
     const via = src.ids[a];
     for (const lib of src.per[via] || []) {
       const l = out[lib] || (out[lib] = []);
-      if (l.length < PER_PASSAGE && !l.some(x => x[0] === hit.ref)) { l.push([hit.ref, hit.he_title || p.text_title, GENRE[type], via]); stats.kept++; }
+      if (l.length < PER_PASSAGE && !l.some(x => x[0] === hit.ref)) { l.push([hit.ref, hit.he_title || p.slug, GENRE[type], via]); stats.kept++; }
     }
   }
 }
 fs.writeFileSync(OUT, JSON.stringify({ version: new Date().toISOString().slice(0, 10), source: 'Yochai Knowledge Graph links, checked against the text and named by Sefaria ref',
-  note: 'Each lead quotes the same pasuk, daf or midrash (three words in a row) that the edition note cites. Leads to study, not verified citations.', stats, passages: out }, null, 0));
+  note: 'Each lead quotes the same pasuk, daf or midrash (three words in a row) that the passage quotes or cites. Leads to study, not verified citations.', stats, passages: out }, null, 0));
 console.log('done', JSON.stringify(stats), 'library passages', Object.keys(out).length);
