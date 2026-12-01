@@ -43,7 +43,7 @@ jobs:
         run: |
           tar -czf cache.tar.gz -C out .cache
           mkdir pub && cp -r out/connections out/report.json out/needs-translation.json pub/ && mv cache.tar.gz pub/
-          if git fetch -q origin accuracy-data; then git worktree add -q prev origin/accuracy-data && cp -rn prev/connections/* pub/connections/ 2>/dev/null || true; fi
+          if git fetch -q origin accuracy-data; then git worktree add -q prev origin/accuracy-data && cp -rn prev/connections/* pub/connections/ 2>/dev/null; cp prev/translations.json pub/ 2>/dev/null || true; fi
           cd pub
           git init -q -b accuracy-data
           git config user.name "github-actions"; git config user.email "actions@github.com"

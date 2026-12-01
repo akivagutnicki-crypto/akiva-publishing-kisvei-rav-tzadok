@@ -51,5 +51,69 @@
     e.preventDefault(); e.stopPropagation();
     preview(ref);
   }, true);
+
+  // ---- Sefaria connections checked against the page (dist/library/accuracy/, scripts/accuracy/connections-audit.mjs):
+  // in an edited sefer a Sefaria connection shows only on the paragraph that quotes or cites it, with the quoted words marked.
+  const ACC = new Map(), MATCH = new Map();
+  const accFor = slug => { if (!ACC.has(slug)) ACC.set(slug, fetch('accuracy/connections/' + slug + '.json?v=' + V).then(r => r.ok ? r.json() : null).catch(() => null)); return ACC.get(slug); };
+  const isSefaria = l => l && Object.prototype.hasOwnProperty.call(l, '_id') && !l.local && !l.reviewedRecord;
+  if (typeof linksFor === 'function') {
+    const baseLinks = linksFor;
+    linksFor = async function (ref) {
+      const all = await baseLinks(ref);
+      try {
+        const sec = R.sections.filter(s => ref === s.sectionRef || ref.startsWith(s.sectionRef + ':') || ref.startsWith(s.sectionRef + ' ')).sort((a, b) => b.sectionRef.length - a.sectionRef.length)[0];
+        const slug = sec && typeof localBook === 'function' && localBook(sec.book)?.slug;
+        const acc = slug && await accFor(slug);
+        if (!acc) return all;
+        const placed = acc[sec.sectionRef] || {};
+        const n = ref === sec.sectionRef ? null : ref.slice(sec.sectionRef.length + 1);
+        const here = n == null ? Object.values(placed).flat() : (placed[n] || []);
+        const ok = new Map(here.map(x => [x[0], x]));
+        return all.filter(l => {
+          if (!isSefaria(l)) return true;
+          const x = ok.get(l.sourceRef || l.ref); if (!x) return false;
+          MATCH.set(l.sourceRef || l.ref, { words: x[1], how: x[2] });
+          return true;
+        });
+      } catch { return all; }
+    };
+  }
+  const NK = '[֑-ׇ]*';
+  const pattern = words => { const ws = String(words).replace(/[֑-ׇ]/g, '').split(/\s+/).filter(Boolean); if (!ws.length) return null;
+    return new RegExp(ws.map(w => [...w.replace(/[^א-ת]/g, '')].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + NK).join('')).join('[^א-ת]+'), 'u'); };
+  const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function mark(root) {
+    root.querySelectorAll('.link-item[data-source-ref]').forEach(item => {
+      const m = MATCH.get(item.dataset.sourceRef); if (!m || item.dataset.marked) return;
+      const qh = item.querySelector('.quote .qh'); if (!qh) return;
+      item.dataset.marked = '1';
+      if (!item.querySelector('.acc-badge')) item.querySelector('.ref')?.insertAdjacentHTML('beforeend', `<span class="acc-badge" title="Checked against the words on the page">${m.how === 'cited' ? 'Cited here' : 'Quoted here'}</span>`);
+      const re = m.words && pattern(m.words); if (!re) return;
+      for (const p of item.querySelectorAll('.quote .qh')) {
+        const t = p.textContent, hit = t.match(re); if (!hit) continue;
+        p.innerHTML = escH(t.slice(0, hit.index)) + '<mark class="acc-quote">' + escH(hit[0]) + '</mark>' + escH(t.slice(hit.index + hit[0].length)); break;
+      }
+    });
+  }
+  const panelWatch = () => { const p = document.getElementById('panel'); if (!p || p.dataset.accWatch) return; p.dataset.accWatch = '1'; new MutationObserver(() => mark(p)).observe(p, { childList: true, subtree: true }); };
+  panelWatch(); document.addEventListener('click', panelWatch, true);
+  // the source's meforshim and connections: say so on the button
+  const relabel = root => root.querySelectorAll('.explore-source').forEach(b => { if (b.textContent !== 'Meforshim and connections') b.textContent = 'Meforshim and connections'; });
+  new MutationObserver(() => { const p = document.getElementById('panel'); if (p) relabel(p); }).observe(document.body, { childList: true, subtree: true });
+  // English for connected sources that have none (accuracy/translations.json: the quoted segment only, translated from the Hebrew)
+  let TR = null;
+  const ours = () => TR || (TR = fetch('accuracy/translations.json?v=' + V).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(d => d);
+  if (typeof publishedSourceTranslation === 'function') {
+    const basePST = publishedSourceTranslation;
+    publishedSourceTranslation = async function (ref) {
+      const hit = await basePST(ref); if (hit) return hit;
+      const t = (await ours())[sourceConnections.normalizeRef(ref).toLowerCase()];
+      return t ? { ref: t.ref, he: t.he, en: t.en, sourceUrl: t.sourceUrl, provenance: t.provenance } : null;
+    };
+  }
+  const css = document.createElement('style');
+  css.textContent = '.acc-quote{background:color-mix(in srgb,var(--accent,#b8860b) 22%,transparent);color:inherit;border-radius:2px;padding:0 1px}.acc-badge{margin-inline-start:8px;font:600 .68rem/1 var(--ui,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#777)}';
+  document.head.appendChild(css);
   window.AkivaPanelPreview = { V, preview };
 })();
