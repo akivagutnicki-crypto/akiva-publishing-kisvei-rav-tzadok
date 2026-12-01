@@ -851,7 +851,7 @@ function phonLatin(s) {
       if (T) head = `<a href="${mafHash({ topic: T.id })}" class="maf-tag" style="text-transform:none;letter-spacing:0">${E(T.en || T.he)}</a> `;
     }
     if (e.x === 's' && e.k) head += `<a class="maf-tag" style="text-transform:none;letter-spacing:0" href="${appUrl(e.k) || '#'}">${E(e.k)}</a> `;
-    return `<li>${head}${e.x === 't' ? capHTML(e.t, headOf(e)) : `<span class="maf-he" lang="he">${E(e.t)}</span>`}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}${e.sh ? `<div class="maf-en">${e.story ? 'Story · ' : ''}Shiur transcript: ${E(e.sh.title)} — ${E(e.sh.speaker)} · <a href="${E(e.sh.pdf)}" target="_blank" rel="noopener">Transcript</a>${e.sh.audio ? ` · <a href="#/audio/shiur/${encodeURIComponent(e.sh.id)}">Listen</a>` : ''} <span class="maf-tag">not in the printed index</span></div>` : ''}<div class="maf-refs">${refsHTML(e)}</div></li>`;
+    return `<li>${head}${e.x === 't' ? capHTML(e.t, headOf(e)) : `<span class="maf-he" lang="he">${E(e.t)}</span>`}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}${e.ax ? `<div class="maf-en"><span class="maf-tag">${e.hd ? 'heading of the sefer' : e.nt ? 'concordance' + (e.n > 1 ? ` (${e.n}×)` : '') : 'opening words'} · not in the printed index</span></div>` : ''}${e.sh ? `<div class="maf-en">${e.story ? 'Story · ' : ''}Shiur transcript: ${E(e.sh.title)} — ${E(e.sh.speaker)} · <a href="${E(e.sh.pdf)}" target="_blank" rel="noopener">Transcript</a>${e.sh.audio ? ` · <a href="#/audio/shiur/${encodeURIComponent(e.sh.id)}">Listen</a>` : ''} <span class="maf-tag">not in the printed index</span></div>` : ''}<div class="maf-refs">${refsHTML(e)}</div></li>`;
   }
   function entryListHTML(M, entries, { show = 25, grouped = false, topic = false } = {}) {
     let html = '', sub;

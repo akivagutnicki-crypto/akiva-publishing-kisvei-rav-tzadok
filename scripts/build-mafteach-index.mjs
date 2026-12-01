@@ -145,6 +145,21 @@ function shiurEntries(glossary) {
   return out;
 }
 
+// Akiva Publishing concordance of every sefer in the library (sources/mafteach/concordance*.json, built by
+// scripts/mafteach-concordance.py from the reader's text): every passage with its opening words under its table-of-contents
+// title, the sefer's own headings filed under the index's topics, the index's concepts found in each passage, and the
+// recurring phrases and concepts of these sefarim (each a heading of its own). Parts axr/axp/axi; never lines of the printed
+// index; left out of the written answers; only the opening words and headings go into the full-text search.
+function concordance(glossary) {
+  const tf = path.join(SRC, 'concordance-terms.json'), ef = path.join(SRC, 'concordance.jsonl.gz');
+  if (!fs.existsSync(tf) || !fs.existsSync(ef)) return [];
+  const have = new Set(glossary.terms.map(t => t.id));
+  for (const t of JSON.parse(fs.readFileSync(tf, 'utf8'))) if (!have.has(t.id)) glossary.terms.push(t);
+  const out = zlib.gunzipSync(fs.readFileSync(ef)).toString('utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+  console.log(`Mafteach concordance: ${out.length} entries`);
+  return out;
+}
+
 export function buildMafteach(OUT) {
   if (!fs.existsSync(path.join(SRC, 'entries.jsonl.gz'))) { console.log('Mafteach: no source data, skipped'); return null; }
   const glossary = JSON.parse(fs.readFileSync(path.join(SRC, 'glossary.json'), 'utf8'));
@@ -171,6 +186,7 @@ export function buildMafteach(OUT) {
   const editions = editionEntries();
   entries.push(...editions);
   entries.push(...shiurEntries(glossary));
+  for (const e of concordance(glossary)) entries.push(e);
   const base = path.join(OUT, 'mafteach');
   fs.rmSync(base, { recursive: true, force: true });
   for (const d of ['topic', 'source', 'passage', 'text']) fs.mkdirSync(path.join(base, d), { recursive: true });
@@ -196,7 +212,7 @@ export function buildMafteach(OUT) {
       const { r: _all, ...rest } = e;
       push(byPassage, fileKey(r[1]), { ...rest, r: [r], nr: e.r.length });
     }
-    push(byPart, e.v, e);
+    if (!e.nt) push(byPart, e.v, e);              // concordance concept hits are reached by topic and passage, not full text
   }
   const write = (rel, data) => fs.writeFileSync(path.join(base, rel), JSON.stringify(data));
   for (const [k, l] of byTopic) write(`topic/${k}.json`, l);
@@ -219,7 +235,7 @@ export function buildMafteach(OUT) {
   // as [English, topic id, [refs], treated at length, Hebrew, source key]
   const answer = [];
   for (const e of entries) {
-    if (e.ed || e.sh) continue;             // the written answers draw on the printed index only
+    if (e.ed || e.sh || e.ax) continue;     // the written answers draw on the printed index only
     const refs = [...new Set(e.r.filter(r => r[1]).map(r => r[1]))];
     if (!refs.length) continue;
     const long = e.r.some(r => r[1] && String(r[r.length - 1]).includes('*')) ? 1 : 0;

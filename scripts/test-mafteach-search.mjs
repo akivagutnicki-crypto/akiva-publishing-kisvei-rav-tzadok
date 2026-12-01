@@ -57,13 +57,13 @@ check(A.PARSHIYOS.length === 54, '54 parshiyos');
 const ft = await A.searchEntries(M, 'אור הגנוז', 'all');
 check(ft.total > 10 && ft.hits.every(e => /אור הגנו/.test(A.norm(e.t + (e.sh ? ' ' + (e.e || '') : '')))), 'full-text search');
 // English of the index lines (sources/mafteach/captions-en.json)
-const faithEntries = (await A.topicEntries(107)).filter(e => !e.sh);   // the printed index's lines (shiur sections carry their own English)
+const faithEntries = (await A.topicEntries(107)).filter(e => !e.sh && !e.ax);   // the printed index's lines (shiur sections carry their own English)
 const withEn = faithEntries.filter(e => e.e);
 check(withEn.length / faithEntries.length > 0.9 && withEn.every(e => !/[א-ת]{3}/.test(e.e)), `topic lines have English (${withEn.length}/${faithEntries.length})`);
 const ftEn = await A.searchEntries(M, 'olive tree', 'all');
 check(ftEn.total > 0 && ftEn.hits.every(e => /olive/i.test((e.e || '') + (e.sh ? ' ' + e.t : ''))), 'full-text search finds English words');
 const efron = await A.searchEntries(M, 'Efron', 'all');
-check(efron.total >= 1 && efron.hits.every(e => /Ephron/i.test(e.e || '')), 'Efron finds Ephron inside entries');
+check(efron.total >= 1 && efron.hits.every(e => /Ephron|Efron|עפרון/i.test((e.e || '') + (e.ax ? ' ' + e.t : ''))), 'Efron finds Ephron inside entries');
 const mm = await A.searchEntries(M, 'Mearas Machpeilah', 'all', 200, { alt: ['מערת המכפלה'] });
 check(mm.total >= 10, `Mearas Machpeilah finds the entries on the Cave of Machpelah (${mm.total})`);
 const cave = (await A.analyze('Mearas Machpeilah')).topics[0].t;
