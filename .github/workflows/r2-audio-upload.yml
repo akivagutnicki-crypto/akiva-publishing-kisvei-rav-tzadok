@@ -42,7 +42,8 @@ jobs:
           M=${{ inputs.manifest }}
           BUCKET=$(jq -r .bucket $M)
           mkdir -p /tmp/a
-          for br in $(git ls-remote --heads origin 'audio-staging-*' | awk '{print $2}' | sed 's#refs/heads/##'); do
+          git ls-remote --heads origin 'audio-staging-*' | awk '{print $2}' | sed 's#refs/heads/##' > /tmp/branches.txt
+          for br in $(cat /tmp/branches.txt); do
             rm -rf /tmp/st && git clone -q --depth 1 --branch "$br" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/st
             mv /tmp/st/*.mp3 /tmp/a/ 2>/dev/null || true
             rm -rf /tmp/st
@@ -69,6 +70,6 @@ jobs:
           echo "All $(jq '.files|length' $M) recordings verified in R2."
       - name: Remove the temporary staging branches
         run: |
-          for br in $(git ls-remote --heads origin 'audio-staging-*' | awk '{print $2}' | sed 's#refs/heads/##'); do
+          for br in $(cat /tmp/branches.txt); do
             git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete "$br" || true
           done
