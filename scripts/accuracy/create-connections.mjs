@@ -124,8 +124,10 @@ async function findRefs(body) {
   }
   FAILED.push('find-refs ' + key); return undefined;
 }
-const FORMULA = new Set(['אמר', 'אמרו', 'ואמר', 'רב', 'רבי', 'תניא', 'דתניא', 'תנו', 'רבנ', 'אמרינ', 'דאמר', 'כדאמר', 'שנאמר', 'דכתיב', 'וכתיב', 'כתיב', 'הכי', 'נמי', 'היינו', 'דהא', 'אלא', 'מאי', 'טעמא', 'קמ', 'קא']);
-const strong = (sw, run) => { const words = sw.slice(run.at, run.at + run.len).filter(w => !FORMULA.has(sk(w)) && !STOP.has(sk(w))); return words.length >= 3 || (words.length >= 2 && sw.length <= 4 && run.len === sw.length); };
+const FORMULA = new Set(['אמר', 'אמרו', 'ואמר', 'רב', 'רבי', 'תניא', 'דתניא', 'תנו', 'רבנ', 'אמרינ', 'דאמר', 'כדאמר', 'שנאמר', 'דכתיב', 'וכתיב', 'כתיב', 'הכי', 'נמי', 'היינו', 'דהא', 'אלא', 'מאי', 'טעמא', 'קמ', 'קא', 'הוה', 'הוי', 'הלא', 'דלא', 'בהו', 'ליה', 'להו', 'ביה', 'אית', 'לית', 'איכא', 'אי', 'מי', 'הוא', 'היא', 'כי', 'אבל', 'ודאי', 'לה', 'לו', 'בו', 'בה', 'אינ', 'יש', 'שמ', 'כמו', 'דבר', 'כנ', 'ואמרי']);
+// the real words of a matched run: no formula or function words, each counted once
+const real = (sw, run) => [...new Set(sw.slice(run.at, run.at + run.len).filter(w => !base(w).some(b => FORMULA.has(b) || STOP.has(b))).map(sk))];
+const strong = (sw, run) => { const words = real(sw, run); return words.length >= 3 || (words.length >= 2 && sw.length <= 4 && run.len === sw.length); };
 const precise = r => !r.includes('-') && (/:\d+$/.test(r) || /\d+[ab]$/.test(r));
 // the single segment (verse, line of Gemara, piece of midrash) of a cited ref that the paragraph actually quotes
 const TX = new Map();
@@ -186,12 +188,16 @@ for (const book of catalog) {
       const cands = r.refs.filter(x => !isLib(x));
       if (!cands.length) { st.internal++; continue; }
       if (cands.some(x => p.cites.some(c => c === x || chapterOf(c) === chapterOf(x) && (segIndex(c) == null || segIndex(x) == null || segIndex(c) === segIndex(x))))) { st.inNotes++; continue; }
+      // the words around the citation itself (40 either side): a quote belongs next to its reference
+      const ci = norm(p.he.slice(0, Math.max(0, r.startChar - at[pi]))).length;
+      const near = p.words.slice(Math.max(0, ci - 40), ci + 40);
       let best = null;
       for (const cref of cands) {
         if (verses(cref) > 40) continue;
         for (const seg of await segments(cref)) {
           const sw = norm(seg.he); if (!sw.length) continue;
-          const run = bestRun(sw, p.words);
+          let run = bestRun(sw, near);
+          if (!strong(sw, run)) { const all = bestRun(sw, p.words); if (real(sw, all).length >= 5) run = all; }
           if (strong(sw, run) && (!best || run.content > best.run.content)) best = { ref: seg.ref, run, seg, cref };
         }
       }
