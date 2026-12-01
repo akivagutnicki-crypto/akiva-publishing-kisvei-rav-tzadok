@@ -1,0 +1,36 @@
+name: Gemini embeddings of the reader's passages (free tier, resumable)
+# passages.jsonl.gz and the vectors live on the embed-data branch; each run adds what the free quota allows.
+on:
+  workflow_dispatch:
+    inputs:
+      pause:
+        description: 'Seconds between requests'
+        default: '4'
+permissions:
+  contents: write
+concurrency:
+  group: embed-library
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/embeddings
+      - run: pip install -q numpy
+      - name: Get the passages and the vectors so far
+        run: |
+          git fetch -q origin +embed-data:refs/remotes/origin/embed-data
+          git worktree add -q data origin/embed-data
+      - name: Embed
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAUSE: ${{ inputs.pause }}
+        run: python3 scripts/embeddings/embed.py data/passages.jsonl.gz data/vectors.jsonl
+      - name: Save
+        if: always()
+        run: |
+          cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "Embeddings: $(wc -l < vectors.jsonl) vectors" || exit 0
+          git push -q origin HEAD:embed-data
