@@ -1,0 +1,78 @@
+name: Publish the shiurim Audio section while preserving the existing reader
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the Audio section files
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /dist/library/audio-library.js
+            /dist/library/audio-library.css
+            /dist/library/vendor/pdfjs/
+            /dist/library/audio/shiurim-transcripts.json
+            /dist/library/audio/transcripts/shiurim/
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/shiurim-audio-release.py metadata
+      - name: Download the current complete publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/shiurim-baseline
+          merge-multiple: true
+      - name: Restore the published site and add the Audio section
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/shiurim-audio-release.py restore "$RUNNER_TEMP/shiurim-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/shiurim-baseline"
+          python3 scripts/shiurim-audio-release.py apply
+          python3 scripts/shiurim-audio-release.py verify
+          node --check .shiurim-audio-site/library/audio-library.js
+          node --check .shiurim-audio-site/library/sw.js
+      - name: Recheck the current publication before upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/shiurim-audio-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the complete preserved site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .shiurim-audio-site
+          retention-days: 14
+      - name: Publish the Audio section
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the live Audio section
+        run: python3 scripts/shiurim-audio-release.py published
