@@ -92,6 +92,42 @@
 
   // ------------------------------------------------------------ index (as mcp.mjs mafteach())
   let M = null;
+// Sound keys: any Latin spelling of a Hebrew word (Ashkenazi, Sefardi, yeshivish, modern Israeli, academic) and the
+// Hebrew itself reduce to the same consonant classes. ב/v/b/w; ג; ד; ז and צ/tz/ts/z; ח, כ, ק/ch/kh/k/c/q (and h in
+// modern spelling); ט/ת t; ס, ש s/sh, and ת as Ashkenazi s; ל מ נ פ ר; vowels, א ה ע י and y dropped; ו as v or a vowel.
+// "Vayeishev", "Vayeshev", "Vayeshiv" and וישב all give BSB; "Shabbos", "Shabbat", שבת give SBS / SBT.
+const PHON_HE = { ב: 'B', ג: 'G', ד: 'D', ז: 'Z', צ: 'Z', ץ: 'Z', ח: 'K', כ: 'K', ך: 'K', ק: 'K', ט: 'T', ל: 'L', מ: 'M', ם: 'M', נ: 'N', ן: 'N', ס: 'S', ש: 'S', פ: 'P', ף: 'P', ר: 'R' };
+function phonHe(s) {
+  const words = String(s || '').replace(/[֑-ׇ]/g, '').replace(/(^|[^א-ת])ה['׳](?![א-ת])/g, '$1השם').replace(/[׳״'"`]/g, '').split(/[^א-ת]+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = new Map();                        // key -> weight: ו read as a vowel first, as v (Vayeishev) a little lower
+  for (const sav of ['S', 'T']) for (const vav of [false, true]) {
+    const key = (words.map(w => [...w].map((c, i) => i === 0 && /[אע]/.test(c) ? 'A' : i === 0 && c === 'י' ? 'Y' : i === 0 && c === 'ה' ? 'H' : c === 'ת' ? (i === 0 ? 'T' : sav)
+      : c === 'ו' ? (vav && i > 0 && i < w.length - 1 && w[i - 1] !== 'ו' && w[i + 1] !== 'ו' ? 'B' : (vav && i === 0 ? 'B' : ''))
+      : PHON_HE[c] || '').join('').replace(/(.)\1+/g, '$1')).filter(Boolean).join(' '));
+    if (key.replace(/ /g, '').length >= 2 && !out.has(key)) out.set(key, vav ? 0.8 : 1);
+  }
+  return [...out];
+}
+function phonLatin(s) {
+  const words = String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’`ʼ-]/g, '').split(/[^a-z]+/).filter(Boolean);
+  if (!words.length) return [];
+  const one = (w, h) => w.replace(/tch/g, 'ch').replace(/sch/g, 'sh').replace(/sh/g, 'S').replace(/zh/g, 'Z').replace(/t[sz]/g, 'Z')
+    .replace(/[ck]h/g, 'K').replace(/ph/g, 'P').replace(/th/g, 'T').replace(/ck/g, 'K').replace(/x/g, 'KS')
+    .replace(/h/g, h).replace(/[bvw]/g, 'B').replace(/g/g, 'G').replace(/d/g, 'D').replace(/z/g, 'Z').replace(/[ckq]/g, 'K')
+    .replace(/t/g, 'T').replace(/s/g, 'S').replace(/[fp]/g, 'P').replace(/l/g, 'L').replace(/m/g, 'M').replace(/n/g, 'N').replace(/r/g, 'R')
+    .replace(/[a-z]/g, '').replace(/(.)\1+/g, '$1');
+  // the start of a word keeps a trace of its letter: a vowel (א/ע), y or i (י), h (ה), so Avrohom stays apart from Yehoram
+  const head = (w, iy) => /^[aeou]/.test(w) ? 'A' + w : /^i/.test(w) ? (iy ? 'Y' : 'A') + w : /^y/.test(w) ? 'Y' + w.slice(1) : w;
+  const out = new Map();
+  const put = (k, w) => { if (k.replace(/ /g, '').length >= 2 && !(out.get(k) >= w)) out.set(k, w); };
+  for (const iy of [false, true]) {
+    put(words.map(w => { const x = head(w, iy); return /^h(?!h)/.test(x) && !/^(ch|sh|kh|th|ph)/.test(x) ? 'H' + one(x.slice(1), '') : x[0] === 'A' || x[0] === 'Y' ? x[0] + one(x.slice(1), '') : one(x, ''); }).filter(Boolean).join(' '), 1);
+    put(words.map(w => { const x = head(w.replace(/h$/, ''), iy); return x[0] === 'A' || x[0] === 'Y' ? x[0] + one(x.slice(1), 'K') : one(x, 'K'); }).filter(Boolean).join(' '), 0.5);
+  }
+  return [...out];
+}
+
   function buildIndex(g) {
     const keys = new Map();
     const add = (k, t, w) => {
@@ -101,17 +137,22 @@
       if (prev) prev.w = Math.max(prev.w, w); else l.push({ t, w });
       keys.set(k, l);
     };
-    const addAlias = (a, t, w) => {
+    const addAlias = (a, t, w, english = false) => {
       if (!a) return;
-      if (/[א-ת]/.test(a)) { add('h:' + heKey(a), t, w); return; }
+      if (/[א-ת]/.test(a)) {
+        add('h:' + heKey(a), t, w);
+        for (const [k, kw] of phonHe(a)) { add('p:' + k, t, w * kw); if (k.includes(' ')) for (const pw of k.split(' ')) if (pw.length >= 3) add('pw:' + pw, t, w * kw); }
+        return;
+      }
       for (const k of latinKeys(a)) add('l:' + k, t, w);
-      add('v:' + translitKey(a), t, w);
+      add((english ? 'e:' : 'v:') + translitKey(a), t, w);
+      add('x:' + String(a).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), t, w);
     };
     for (const t of g.terms) {
       addAlias(t.he, t, 3); for (const h of t.he_raw || []) addAlias(h, t, 1);
-      addAlias(t.en, t, 3);
+      addAlias(t.en, t, 3, true);
       for (const a of [...(t.ashk || []), ...(t.sef || [])]) addAlias(a, t, 2.5);
-      for (const a of t.en_alt || []) addAlias(a, t, 2);
+      for (const a of t.en_alt || []) addAlias(a, t, 2, true);
     }
     const sourceNames = new Map(), sourceAliases = new Map();
     const addSource = (a, v) => {
@@ -142,8 +183,15 @@
       }
     } else {
       const qk = latinKeys(q), qwords = wordSkels(q).filter((w, i) => w && !MAF_STOP.has(q.toLowerCase().split(/[^a-z']+/).filter(Boolean)[i]));
-      for (const { t, w } of M.keys.get('v:' + translitKey(q)) || []) bump(t, 160 + w * 10);
-      for (const k of qk) for (const { t, w } of M.keys.get('l:' + k) || []) bump(t, 100 + w * 10);
+      for (const { t, w } of M.keys.get('x:' + q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) || []) bump(t, 175 + w * 10);
+      for (const { t, w } of M.keys.get('v:' + translitKey(q)) || []) bump(t, 160 + w * 10); for (const { t, w } of M.keys.get('e:' + translitKey(q)) || []) bump(t, 100 + w * 10);
+      // Sound keys: any Ashkenazi, Sefardi, yeshivish or modern spelling of the Hebrew heading itself
+      for (const [k, kw] of phonLatin(q)) {
+        const short = k.replace(/[ AYH]/g, '').length < 2;     // one consonant (Eliyahu, Ohel) is too little to go on
+        for (const { t, w } of M.keys.get('p:' + k) || []) bump(t, short ? 40 * kw : (115 + w * 10) * kw);
+        if (!k.includes(' ') && k.length >= 3) for (const { t, w } of M.keys.get('pw:' + k) || []) bump(t, (80 + w * 5) * kw);
+      }
+      for (const k of qk) for (const { t, w } of M.keys.get('l:' + k) || []) bump(t, (k.length <= 3 ? 60 : 100) + w * 10);   // a 3-letter skeleton (htm) is too loose to rank high
       for (const t of M.raw.terms) {
         if (!kinds.includes(t.kind)) continue;
         for (const a of [t.en, ...(t.en_alt || []), ...(t.ashk || []), ...(t.sef || [])]) {
@@ -154,7 +202,9 @@
         }
       }
     }
-    return [...scores].sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+    // A Latin query that only grazes a heading (a shared fragment of letters) is no answer: say so instead of guessing.
+    const ranked = [...scores].sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+    return /[א-ת]/.test(q) ? ranked : ranked.filter(x => x.s >= 45);
   }
 
   // The Zohar by volume and daf, as the corrected part ז keys it: "Zohar I 128b", "Zohar 2 52b", "זהר ח"ג רנו ב", "זוהר חלק א קכח."
@@ -801,7 +851,7 @@
       if (T) head = `<a href="${mafHash({ topic: T.id })}" class="maf-tag" style="text-transform:none;letter-spacing:0">${E(T.en || T.he)}</a> `;
     }
     if (e.x === 's' && e.k) head += `<a class="maf-tag" style="text-transform:none;letter-spacing:0" href="${appUrl(e.k) || '#'}">${E(e.k)}</a> `;
-    return `<li>${head}${e.x === 't' ? capHTML(e.t, headOf(e)) : `<span class="maf-he" lang="he">${E(e.t)}</span>`}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}<div class="maf-refs">${refsHTML(e)}</div></li>`;
+    return `<li>${head}${e.x === 't' ? capHTML(e.t, headOf(e)) : `<span class="maf-he" lang="he">${E(e.t)}</span>`}${e.e ? `<div class="maf-en">${E(e.e)}</div>` : ''}${e.sh ? `<div class="maf-en">${e.story ? 'Story · ' : ''}Shiur transcript: ${E(e.sh.title)} — ${E(e.sh.speaker)} · <a href="${E(e.sh.pdf)}" target="_blank" rel="noopener">Transcript</a>${e.sh.audio ? ` · <a href="#/audio/shiur/${encodeURIComponent(e.sh.id)}">Listen</a>` : ''} <span class="maf-tag">not in the printed index</span></div>` : ''}<div class="maf-refs">${refsHTML(e)}</div></li>`;
   }
   function entryListHTML(M, entries, { show = 25, grouped = false, topic = false } = {}) {
     let html = '', sub;

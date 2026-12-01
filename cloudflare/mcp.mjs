@@ -26,7 +26,7 @@ const META = 'io.modelcontextprotocol/';
 const INSTRUCTIONS = `Kisvei Rav Tzadok Library: the writings of R. Tzadok HaKohen of Lublin and works of the Izhbitz-Radzin school, as published in Akiva Publishing's online library. Akiva Publishing interlinear editions give vocalized Hebrew phrase by phrase with English and source notes (© Akiva Publishing); the other works are the original Hebrew of public-domain printings.
 How to use: kisvei_search finds passages (Hebrew is matched without nikkud, prefixes included; spelling "loose" also ignores ו/י spelling differences); kisvei_get_text returns the exact text of a ref; kisvei_get_contents browses a book; kisvei_find_citing_passages lists every passage citing a source such as "Berakhot 6b" or "Genesis 1:1"; kisvei_get_cited_sources lists what a passage cites; kisvei_find_parallels lists the passages in Kisvei Rav Tzadok and the Ishbitz-Radzin works that share a passage's sources.
 Quote the text exactly as returned and give its ref. Refs follow the reader, e.g. "Resisei Layla 5:2", "Tzidkat HaTzadik 100", "Peri Tzadik, Bereshit 1:3". Ashkenazi spellings (Tzidkas HaTzaddik, Pri Tzaddik, Bereishis, Berachos) are accepted.
-HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes.`;
+HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes. The Akiva Publishing shiur transcripts (273 shiurim by Rabbi Akiva Gutnicki, Rabbi Moshe Teitelbaum, Rabbi Binyomin Weinrib, Rabbi Moshe Weinberger, Rabbi Moshe Tuvia Lieff and Rabbi Yosef Gavriel Bechhofer) are indexed too, marked as shiur transcripts with a link to the transcript PDF and the recording: mafteach_lookup_passage lists the shiurim that teach a passage, mafteach_lookup_source the shiurim whose footnotes cite a source, mafteach_find_topic the shiur sections filed under a heading ("Stories of tzaddikim" holds Rabbi Lieff's stories), and mafteach_search finds words in them, in English too; corpus "shiurim" shows only them.`;
 
 // ---------------------------------------------------------------- data
 
@@ -594,7 +594,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Topic, person or concept in Hebrew, English or transliteration, e.g. "בטחון", "trust in God", "bitachon", "Yosef HaTzaddik".' },
-        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7).' },
+        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'shiurim'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); shiurim = the Akiva Publishing shiur transcripts filed under this heading (not in the printed index). "Stories of tzaddikim" holds the stories told in Rabbi Moshe Tuvia Lieff\'s shiurim.' },
         offset: { type: 'integer', minimum: 0, default: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 300, default: 60, description: 'Number of entries to return.' },
         response_format: FORMAT,
@@ -612,7 +612,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         source: { type: 'string', description: 'Book and address, e.g. "Tehillim 92:2", "Psalms 92", "Sanhedrin 97b", "שמות רבה ג", "Pirkei DeRabbi Eliezer".' },
-        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index).' },
+        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories).' },
         offset: { type: 'integer', minimum: 0, default: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 300, default: 60 },
         response_format: FORMAT,
@@ -647,7 +647,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Hebrew words (all must appear) or a quoted phrase; English/transliteration matches headings only.' },
-        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index).' },
+        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories).' },
         offset: { type: 'integer', minimum: 0, default: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 200, default: 40 },
         response_format: FORMAT,
@@ -1350,11 +1350,12 @@ async function findParallels({ ref, school, limit, response_format }) {
 // Hebrew, English, or Ashkenazi/Sefardi transliteration; every term carries all three.
 
 const fileKey = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const MAF_PART = { '1-2': 'א-ב', '3': 'ג', '4': 'ד', '5': 'ה-ו', '7': 'ז', ed: 'edition notes', edt: 'edition notes', edr: 'edition notes', ede: 'edition notes', edp: 'edition notes' };
-const MAF_CORPUS = { all: null, 'rav-tzadok': 'rt', 'pri-tzadik': 'pt', 'ishbitz-radzin': 'ir' };
+const SITE_LIB = 'https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/';
+const MAF_PART = { '1-2': 'א-ב', '3': 'ג', '4': 'ד', '5': 'ה-ו', '7': 'ז', ed: 'edition notes', edt: 'edition notes', edr: 'edition notes', ede: 'edition notes', edp: 'edition notes', sh: 'shiur transcripts' };
+const MAF_CORPUS = { all: null, 'rav-tzadok': 'rt', 'pri-tzadik': 'pt', 'ishbitz-radzin': 'ir', shiurim: 'sh' };
 const MAF_CORPUS_SCHEMA = {
-  type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin'], default: 'all',
-  description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (Beis Yaakov, Sha\'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim, Tiferes Yosef, Sidrei Taharos on Ohalos and Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger), which the printed index does not cover; rav-tzadok also includes the edition notes of Otzar HaMelech and Tiferes Tzvi.',
+  type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all',
+  description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (Beis Yaakov, Sha\'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim, Tiferes Yosef, Sidrei Taharos on Ohalos and Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger), which the printed index does not cover; rav-tzadok also includes the edition notes of Otzar HaMelech and Tiferes Tzvi; shiurim = the Akiva Publishing shiur transcripts (273 shiurim: the passages each teaches, the verified sources of its footnotes, its section headings filed under the index\'s topics, and Rabbi Lieff\'s stories).',
 };
 const MAF_CODES = { 'רל': 'Resisei Layla', 'צה': 'Tzidkat HaTzadik', 'מח': 'Machshavot Charutz', 'תה': 'Takanat HaShavin' };
 const MAF_STOP = new Set(['the', 'of', 'a', 'an', 'and', 'in', 'on', 'to', 'rav', 'tzadok', 'r']);
@@ -1383,6 +1384,42 @@ function translitKey(s) {
       .replace(/(.)\1+/g, '$1')).join('');
 }
 
+// Sound keys: any Latin spelling of a Hebrew word (Ashkenazi, Sefardi, yeshivish, modern Israeli, academic) and the
+// Hebrew itself reduce to the same consonant classes. ב/v/b/w; ג; ד; ז and צ/tz/ts/z; ח, כ, ק/ch/kh/k/c/q (and h in
+// modern spelling); ט/ת t; ס, ש s/sh, and ת as Ashkenazi s; ל מ נ פ ר; vowels, א ה ע י and y dropped; ו as v or a vowel.
+// "Vayeishev", "Vayeshev", "Vayeshiv" and וישב all give BSB; "Shabbos", "Shabbat", שבת give SBS / SBT.
+const PHON_HE = { ב: 'B', ג: 'G', ד: 'D', ז: 'Z', צ: 'Z', ץ: 'Z', ח: 'K', כ: 'K', ך: 'K', ק: 'K', ט: 'T', ל: 'L', מ: 'M', ם: 'M', נ: 'N', ן: 'N', ס: 'S', ש: 'S', פ: 'P', ף: 'P', ר: 'R' };
+function phonHe(s) {
+  const words = String(s || '').replace(/[֑-ׇ]/g, '').replace(/(^|[^א-ת])ה['׳](?![א-ת])/g, '$1השם').replace(/[׳״'"`]/g, '').split(/[^א-ת]+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = new Map();                        // key -> weight: ו read as a vowel first, as v (Vayeishev) a little lower
+  for (const sav of ['S', 'T']) for (const vav of [false, true]) {
+    const key = (words.map(w => [...w].map((c, i) => i === 0 && /[אע]/.test(c) ? 'A' : i === 0 && c === 'י' ? 'Y' : i === 0 && c === 'ה' ? 'H' : c === 'ת' ? (i === 0 ? 'T' : sav)
+      : c === 'ו' ? (vav && i > 0 && i < w.length - 1 && w[i - 1] !== 'ו' && w[i + 1] !== 'ו' ? 'B' : (vav && i === 0 ? 'B' : ''))
+      : PHON_HE[c] || '').join('').replace(/(.)\1+/g, '$1')).filter(Boolean).join(' '));
+    if (key.replace(/ /g, '').length >= 2 && !out.has(key)) out.set(key, vav ? 0.8 : 1);
+  }
+  return [...out];
+}
+function phonLatin(s) {
+  const words = String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’`ʼ-]/g, '').split(/[^a-z]+/).filter(Boolean);
+  if (!words.length) return [];
+  const one = (w, h) => w.replace(/tch/g, 'ch').replace(/sch/g, 'sh').replace(/sh/g, 'S').replace(/zh/g, 'Z').replace(/t[sz]/g, 'Z')
+    .replace(/[ck]h/g, 'K').replace(/ph/g, 'P').replace(/th/g, 'T').replace(/ck/g, 'K').replace(/x/g, 'KS')
+    .replace(/h/g, h).replace(/[bvw]/g, 'B').replace(/g/g, 'G').replace(/d/g, 'D').replace(/z/g, 'Z').replace(/[ckq]/g, 'K')
+    .replace(/t/g, 'T').replace(/s/g, 'S').replace(/[fp]/g, 'P').replace(/l/g, 'L').replace(/m/g, 'M').replace(/n/g, 'N').replace(/r/g, 'R')
+    .replace(/[a-z]/g, '').replace(/(.)\1+/g, '$1');
+  // the start of a word keeps a trace of its letter: a vowel (א/ע), y or i (י), h (ה), so Avrohom stays apart from Yehoram
+  const head = (w, iy) => /^[aeou]/.test(w) ? 'A' + w : /^i/.test(w) ? (iy ? 'Y' : 'A') + w : /^y/.test(w) ? 'Y' + w.slice(1) : w;
+  const out = new Map();
+  const put = (k, w) => { if (k.replace(/ /g, '').length >= 2 && !(out.get(k) >= w)) out.set(k, w); };
+  for (const iy of [false, true]) {
+    put(words.map(w => { const x = head(w, iy); return /^h(?!h)/.test(x) && !/^(ch|sh|kh|th|ph)/.test(x) ? 'H' + one(x.slice(1), '') : x[0] === 'A' || x[0] === 'Y' ? x[0] + one(x.slice(1), '') : one(x, ''); }).filter(Boolean).join(' '), 1);
+    put(words.map(w => { const x = head(w.replace(/h$/, ''), iy); return x[0] === 'A' || x[0] === 'Y' ? x[0] + one(x.slice(1), 'K') : one(x, 'K'); }).filter(Boolean).join(' '), 0.5);
+  }
+  return [...out];
+}
+
 let MAF = null;
 async function mafteach() {
   const g = await load('mafteach/glossary.json');
@@ -1395,17 +1432,22 @@ async function mafteach() {
     if (prev) prev.w = Math.max(prev.w, w); else l.push({ t, w });
     keys.set(k, l);
   };
-  const addAlias = (a, t, w) => {
+  const addAlias = (a, t, w, english = false) => {
     if (!a) return;
-    if (/[א-ת]/.test(a)) { add('h:' + heKey(a), t, w); return; }
+    if (/[א-ת]/.test(a)) {
+      add('h:' + heKey(a), t, w);
+      for (const [k, kw] of phonHe(a)) { add('p:' + k, t, w * kw); if (k.includes(' ')) for (const pw of k.split(' ')) if (pw.length >= 3) add('pw:' + pw, t, w * kw); }
+      return;
+    }
     for (const k of latinKeys(a)) add('l:' + k, t, w);
-    add('v:' + translitKey(a), t, w);
+    add((english ? 'e:' : 'v:') + translitKey(a), t, w);
+    add('x:' + String(a).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), t, w);
   };
   for (const t of g.terms) {
     addAlias(t.he, t, 3); for (const h of t.he_raw || []) addAlias(h, t, 1);
-    addAlias(t.en, t, 3);
+    addAlias(t.en, t, 3, true);
     for (const a of [...(t.ashk || []), ...(t.sef || [])]) addAlias(a, t, 2.5);
-    for (const a of t.en_alt || []) addAlias(a, t, 2);
+    for (const a of t.en_alt || []) addAlias(a, t, 2, true);
   }
   // Source names: Tanach, Shas, Midrash Rabbah, and the source headings without numeric addresses (Zohar, Midrash ...).
   const sourceNames = new Map();                // key -> {title, kind, term?}
@@ -1445,8 +1487,15 @@ function mafFindTerms(M, query, kinds = ['topic']) {
     }
   } else {
     const qk = latinKeys(q), qwords = wordSkels(q).filter((w, i, a) => w && !MAF_STOP.has(q.toLowerCase().split(/[^a-z']+/).filter(Boolean)[i]));
-    for (const { t, w } of M.keys.get('v:' + translitKey(q)) || []) bump(t, 160 + w * 10);
-    for (const k of qk) for (const { t, w } of M.keys.get('l:' + k) || []) bump(t, 100 + w * 10);
+    for (const { t, w } of M.keys.get('x:' + q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()) || []) bump(t, 175 + w * 10);
+    for (const { t, w } of M.keys.get('v:' + translitKey(q)) || []) bump(t, 160 + w * 10); for (const { t, w } of M.keys.get('e:' + translitKey(q)) || []) bump(t, 100 + w * 10);
+      // Sound keys: any Ashkenazi, Sefardi, yeshivish or modern spelling of the Hebrew heading itself
+      for (const [k, kw] of phonLatin(q)) {
+        const short = k.replace(/[ AYH]/g, '').length < 2;     // one consonant (Eliyahu, Ohel) is too little to go on
+        for (const { t, w } of M.keys.get('p:' + k) || []) bump(t, short ? 40 * kw : (115 + w * 10) * kw);
+        if (!k.includes(' ') && k.length >= 3) for (const { t, w } of M.keys.get('pw:' + k) || []) bump(t, (80 + w * 5) * kw);
+      }
+    for (const k of qk) for (const { t, w } of M.keys.get('l:' + k) || []) bump(t, (k.length <= 3 ? 60 : 100) + w * 10);   // a 3-letter skeleton (htm) is too loose to rank high
     for (const t of M.raw.terms) {
       if (!kinds.includes(t.kind)) continue;
       for (const a of [t.en, ...(t.en_alt || []), ...(t.ashk || []), ...(t.sef || [])]) {
@@ -1457,7 +1506,9 @@ function mafFindTerms(M, query, kinds = ['topic']) {
       }
     }
   }
-  return [...scores].sort((a, b) => b[1] - a[1] || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+  // A Latin query that only grazes a heading (a shared fragment of letters) is no answer: say so instead of guessing.
+  const ranked = [...scores].sort((a, b) => b[1] - a[1] || a[0].he.length - b[0].he.length || b[0].n - a[0].n).map(([t, s]) => ({ t, s }));
+  return /[א-ת]/.test(q) ? ranked : ranked.filter(x => x.s >= 45);
 }
 
 const mafTermLabel = t => t ? `${t.he}${t.en ? ` — ${t.en}` : ''}` : '';
@@ -1472,7 +1523,8 @@ function mafRefText(r, corpus) {
   }
   return `${label}${marks}`;
 }
-const mafWhere = e => e.ed ? `from the verified source notes of ${e.ed}: not in the printed index` : e.added ? 'added in Akiva Publishing\'s review: not in the printed index' : `Mafteach part ${MAF_PART[e.v] || e.v}, scan p. ${e.p}`;
+const mafShiur = e => `shiur transcript "${e.sh.title}" (${e.sh.speaker}, ${e.sh.series}): not in the printed index; transcript ${SITE_LIB}${e.sh.pdf}${e.sh.audio ? '; listen ' + SITE_LIB + '#/audio/shiur/' + e.sh.id : ''}`;
+const mafWhere = e => e.sh ? mafShiur(e) : e.ed ? `from the verified source notes of ${e.ed}: not in the printed index` : e.added ? 'added in Akiva Publishing\'s review: not in the printed index' : `Mafteach part ${MAF_PART[e.v] || e.v}, scan p. ${e.p}`;
 // The passage on Sefaria: a Zohar entry carries the Sefaria paragraph that holds its quote ("zs", checked by daf);
 // other source keys confirmed in the text are Sefaria refs themselves (Genesis 28:12, Berakhot 55a, Bereshit Rabbah 68:12).
 function mafSefaria(e) {
@@ -1496,10 +1548,11 @@ function mafEntryLine(M, e, { topic = false, source = true } = {}) {
 }
 function mafJson(M, e) {
   return {
-    id: e.id, part: MAF_PART[e.v], scan_page: e.ed ? undefined : e.p, index: e.x === 't' ? 'topics' : 'sources', corpus: e.c === 'pt' ? (e.ed ? 'Pri Tzaddik edition notes' : 'Pri Tzaddik') : e.c === 'ir' ? 'Ishbitz-Radzin edition notes' : e.ed ? 'Rav Tzadok edition notes' : 'Rav Tzadok sefarim', edition: e.ed || undefined,
+    id: e.id, part: MAF_PART[e.v], scan_page: e.ed ? undefined : e.p, index: e.x === 't' ? 'topics' : 'sources', corpus: e.c === 'sh' ? 'Shiur transcripts' : e.c === 'pt' ? (e.ed ? 'Pri Tzaddik edition notes' : 'Pri Tzaddik') : e.c === 'ir' ? 'Ishbitz-Radzin edition notes' : e.ed ? 'Rav Tzadok edition notes' : 'Rav Tzadok sefarim', edition: e.ed || undefined,
     topic: e.T != null ? { he: M.byId.get(e.T)?.he, en: M.byId.get(e.T)?.en } : (e.Th || undefined),
     subtopic: e.U != null ? { he: M.byId.get(e.U)?.he, en: M.byId.get(e.U)?.en } : (e.Uh || undefined),
     source: e.x === 's' ? { key: e.k || null, book: e.b || null, chapter: e.ch || null, verse: e.vs || null, sefaria_ref: e.zs || (mafSefaria(e) ? e.k : null), sefaria_url: mafSefaria(e) } : undefined,
+    shiur: e.sh ? { ...e.sh, transcript_url: SITE_LIB + e.sh.pdf, listen_url: SITE_LIB + '#/audio/shiur/' + e.sh.id } : undefined, story: e.story || undefined,
     text: e.t, text_en: e.e || undefined, refs: e.r.map(r => ({ label: r[0], ref: r[1] || null, text: mafRefText(r, e.c) })),
   };
 }
@@ -1507,10 +1560,35 @@ const mafCorpusFilter = (list, corpus) => (MAF_CORPUS[corpus] ? list.filter(e =>
 async function mafShard(rel) { try { return await load(`mafteach/${rel}`); } catch { return []; } }
 function mafPage(list, offset, limit) { return { total: list.length, page: list.slice(offset, offset + limit), more: offset + limit < list.length ? offset + limit : null }; }
 
+
+// A Pri Tzaddik section named in any spelling ("Vayeishev", "Vayeshev", "Parshas Vayeishev", "וישב", "Pri Tzaddik Chanukah"):
+// the glossary's section list, matched by Hebrew letters, by skeleton and by sound.
+function mafSection(M, q) {
+  const bare = String(q).replace(/^(?:p[e]?ri tza?dd?i[kc]{1,2}|פרי צדיק)[,\s]*/i, '').replace(/^(?:parsh[ai]?[st]h?|parashat|parshat|sedra|פרשת)\s+/i, '').trim();
+  if (!bare || /\d/.test(bare)) return null;
+  const secs = M.raw.pt_sections || [];
+  if (/[א-ת]/.test(bare)) { const k = heKey(bare); return secs.find(x => heKey(x.he) === k || heKey(x.he.replace(/^פרשת\s+/, '')) === k) || null; }
+  const sk = skel(bare), ph = new Set(phonLatin(bare).map(x => x[0]));
+  return secs.find(x => [x.en, ...(x.variants || [])].some(v => skel(v) === sk)) || secs.find(x => phonHe(x.he.replace(/^פרשת\s+/, '')).some(([k]) => ph.has(k))) || null;
+}
+async function mafSectionList(M, sec, { offset, limit, response_format }) {
+  const refs = Object.keys(M.raw.passages).filter(p => p === sec.ref_prefix || p.startsWith(sec.ref_prefix + ' ')).sort((a, b) => (+a.split(' ').pop() || 0) - (+b.split(' ').pop() || 0));
+  const all = [];
+  for (const r of refs) for (const e of await mafShard(`passage/${fileKey(r)}.json`)) all.push({ ...e, _ref: r });
+  const { total, page, more } = mafPage(all, offset, limit);
+  if (response_format === 'json') return json({ section: { he: sec.he, en: sec.en, ref: sec.ref_prefix }, passages: refs, total, offset, next_offset: more, entries: page.map(e => ({ passage: e._ref, ...mafJson(M, e) })) });
+  const out = [`# Pri Tzaddik, ${sec.en} (${sec.he}) in HaMafteach HaShalem`, `${refs.length} os indexed, ${total} entries in all; showing ${total ? offset + 1 : 0}–${offset + page.length}, os by os. For one os: mafteach_lookup_passage "${sec.ref_prefix} N".`, ''];
+  let cur = '';
+  for (const e of page) { if (e._ref !== cur) { cur = e._ref; out.push(`## ${cur}`); } out.push(mafEntryLine(M, e, { topic: e.x === 't', source: e.x === 's' })); }
+  if (more != null) out.push('', `More: offset ${more}.`);
+  return out.join('\n');
+}
 // ---- mafteach_find_topic
 async function mafFindTopic({ query, corpus, offset, limit, response_format }) {
   const M = await mafteach();
   const found = mafFindTerms(M, query, ['topic']).filter(x => x.t.n > 0);
+  const sec = (!found.length || found[0].s < 150) ? mafSection(M, query) : null;   // a parsha or Yom Tov: the Pri Tzaddik section
+  if (sec) return mafSectionList(M, sec, { offset, limit, response_format });
   if (!found.length) throw new ToolError(`no Mafteach heading matches "${query}". Try a synonym, the Hebrew term, or mafteach_search for words inside entries.`);
   const best = found[0].t;
   const entries = mafCorpusFilter(await mafShard(`topic/${best.id}.json`), corpus);
@@ -1643,6 +1721,7 @@ async function mafLookupPassage({ ref, offset, limit, response_format }) {
       try { const r = await resolveRef(s); if (r?.sec?.ref) target = r.sec.ref; } catch {}
     }
   }
+  if (!target) { const sec = mafSection(M, s); if (sec) return mafSectionList(M, sec, { offset, limit, response_format }); }
   if (!target) throw new ToolError(`could not read "${ref}" as a library passage. Examples: "Tzidkat HaTzadik 100", "Tzidkas HaTzaddik 100", "Peri Tzadik, Vayechi 11", "Pri Tzaddik Vayechi 11", "Resisei Layla 57", "צה-ק".`);
   const entries = await mafShard(`passage/${fileKey(target)}.json`);
   const topics = entries.filter(e => e.x === 't'), sources = entries.filter(e => e.x === 's');
@@ -1668,11 +1747,12 @@ async function mafSearch({ query, corpus, offset, limit, response_format }) {
   const headings = mafFindTerms(M, q, ['topic', 'source_book']).filter(x => x.t.n > 0).slice(0, 10).map(x => x.t);
   const hits = [];
   let total = 0;
-  if (/[א-ת]/.test(q)) {
+  const latin = !/[א-ת]/.test(q) && /[a-z]{3}/i.test(q);
+  if (/[א-ת]/.test(q) || latin) {
     const phrases = [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m => (m[1] || m[2]).trim()).filter(Boolean);
     const terms = phrases.map(p => norm(p).trim()).filter(Boolean);
     if (!terms.length) throw new ToolError('the query has no letters to search for.');
-    const parts = MAF_CORPUS[corpus] === 'rt' ? ['1-2', '3', ...M.raw.parts.filter(p => p === 'edr')] : MAF_CORPUS[corpus] === 'pt' ? ['4', '5', '7', ...M.raw.parts.filter(p => p === 'edp')] : MAF_CORPUS[corpus] === 'ir' ? M.raw.parts.filter(p => p === 'ed' || p === 'edt' || p === 'ede') : M.raw.parts;
+    const parts = MAF_CORPUS[corpus] === 'rt' ? ['1-2', '3', ...M.raw.parts.filter(p => p === 'edr')] : MAF_CORPUS[corpus] === 'pt' ? ['4', '5', '7', ...M.raw.parts.filter(p => p === 'edp')] : MAF_CORPUS[corpus] === 'ir' ? M.raw.parts.filter(p => p === 'ed' || p === 'edt' || p === 'ede') : MAF_CORPUS[corpus] === 'sh' ? M.raw.parts.filter(p => p === 'sh') : M.raw.parts;
     for (const p of parts) {
       let text = '';
       try {
@@ -1699,12 +1779,12 @@ async function mafSearch({ query, corpus, offset, limit, response_format }) {
   }
   const out = [`# Mafteach search: ${q}`];
   if (headings.length) out.push(`Matching headings (open with mafteach_find_topic or mafteach_lookup_source): ${headings.map(t => `${t.he} — ${t.en} (${t.n})`).join('; ')}.`);
-  if (/[א-ת]/.test(q)) {
+  if (/[א-ת]/.test(q) || latin) {
     out.push(`${total} entr${total === 1 ? 'y contains' : 'ies contain'} these words${total ? `; showing ${offset + 1}–${offset + hits.length}` : ''}.`, '');
     for (const e of hits) out.push(mafEntryLine(M, e, { topic: true, source: true }));
     if (offset + hits.length < total) out.push('', `More: offset ${offset + hits.length}.`);
   } else if (!headings.length) {
-    out.push('No heading matches. Entry texts are Hebrew: search with Hebrew words, or try another English or transliterated form.');
+    out.push('No heading matches. Try Hebrew words, or another English or transliterated form.');
   }
   return out.join('\n');
 }

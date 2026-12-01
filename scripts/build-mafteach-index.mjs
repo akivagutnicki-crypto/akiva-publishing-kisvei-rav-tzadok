@@ -115,6 +115,36 @@ function editionEntries() {
   return out;
 }
 
+// Akiva Publishing shiur transcripts (sources/mafteach/shiurim.json, built from the transcripts in
+// dist/library/audio/transcripts/shiurim): the passages each shiur teaches, its section headings filed under the index's
+// topics, the verified Sefaria sources of its footnotes, and Rabbi Lieff's stories. Part "sh", corpus "sh": never lines of
+// the printed index, and left out of the written answers.
+export const STORY_TERM = { kind: 'topic', type: 'concept', he: 'סיפורי צדיקים', en: 'Stories of tzaddikim (told in the shiurim)',
+  en_alt: ['stories', 'story', 'stories of gedolim', 'maaseh', 'anecdotes'], ashk: ['maasios', 'mayses', 'maaseh'], sef: ['maasiyot'] };
+function shiurEntries(glossary) {
+  const file = path.join(SRC, 'shiurim.json');
+  if (!fs.existsSync(file)) return [];
+  const { shiurim } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let story = glossary.terms.find(t => t.he === STORY_TERM.he);
+  if (!story) { story = { id: Math.max(...glossary.terms.map(t => t.id)) + 1, ...STORY_TERM }; glossary.terms.push(story); }
+  const out = [];
+  for (const s of shiurim) {
+    const sh = { id: s.id, title: s.title, speaker: s.speaker, series: s.series, pdf: s.pdf, audio: s.audio || null };
+    const r = s.passages.length ? s.passages.map(p => [s.title, p]) : [[s.title, null]];
+    const base = { v: 'sh', c: 'sh', p: 0, sh };
+    for (const p of s.passages) out.push({ ...base, id: `sh-${out.length + 1}`, x: 't', Th: 'שיעור על המקום — a shiur on this passage', t: s.title, e: `${s.speaker} · ${s.series}`, r: [[s.title, p]] });
+    for (const tp of s.topics) for (const T of tp.terms) out.push({ ...base, id: `sh-${out.length + 1}`, x: 't', T, t: tp.head, r });
+    for (const n of s.notes) {
+      const k = editionKey(n.ref); if (!k) continue;
+      const [title, ch] = sourceShard(k);
+      out.push({ ...base, id: `sh-${out.length + 1}`, x: 's', k, zs: n.ref, ...(ch ? {} : { b: title }), t: n.text, hd: n.head || undefined, r });
+    }
+    for (const st of s.stories) out.push({ ...base, id: `sh-${out.length + 1}`, x: 't', T: story.id, t: st.he + (st.people?.length ? ' — ' + st.people.join(', ') : ''), e: `${st.title}: ${st.summary}`, story: true, r });
+  }
+  console.log(`Mafteach shiurim: ${out.length} entries from ${shiurim.length} shiur transcripts`);
+  return out;
+}
+
 export function buildMafteach(OUT) {
   if (!fs.existsSync(path.join(SRC, 'entries.jsonl.gz'))) { console.log('Mafteach: no source data, skipped'); return null; }
   const glossary = JSON.parse(fs.readFileSync(path.join(SRC, 'glossary.json'), 'utf8'));
@@ -140,6 +170,7 @@ export function buildMafteach(OUT) {
   // of the printed index, so mafteach_lookup_source and mafteach_lookup_passage reach these sefarim too.
   const editions = editionEntries();
   entries.push(...editions);
+  entries.push(...shiurEntries(glossary));
   const base = path.join(OUT, 'mafteach');
   fs.rmSync(base, { recursive: true, force: true });
   for (const d of ['topic', 'source', 'passage', 'text']) fs.mkdirSync(path.join(base, d), { recursive: true });
@@ -188,7 +219,7 @@ export function buildMafteach(OUT) {
   // as [English, topic id, [refs], treated at length, Hebrew, source key]
   const answer = [];
   for (const e of entries) {
-    if (e.ed) continue;                     // the written answers draw on the printed index only
+    if (e.ed || e.sh) continue;             // the written answers draw on the printed index only
     const refs = [...new Set(e.r.filter(r => r[1]).map(r => r[1]))];
     if (!refs.length) continue;
     const long = e.r.some(r => r[1] && String(r[r.length - 1]).includes('*')) ? 1 : 0;
