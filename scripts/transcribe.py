@@ -8,8 +8,8 @@ from faster_whisper import WhisperModel
 from huggingface_hub import snapshot_download
 MODELS = {'he': 'ivrit-ai/whisper-large-v3-turbo-ct2', 'en': 'mobiuslabsgmbh/faster-whisper-large-v3-turbo'}
 audio, out = sys.argv[1], sys.argv[2]
-from faster_whisper.audio import decode_audio
-pcm = decode_audio(audio, sampling_rate=16000)
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', audio, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+pcm = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
 total = len(pcm) / 16000
 segs = {}
 for lang, name in MODELS.items():

@@ -25,7 +25,7 @@ jobs:
       - name: Get the recording
         run: git clone -q --depth 1 -b gemini-edit "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/w
       - name: Install
-        run: pip install -q faster-whisper huggingface_hub
+        run: sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q faster-whisper huggingface_hub
       - name: Transcribe
         run: python3 scripts/transcribe.py "/tmp/w/${{ inputs.audio }}" "/tmp/w/${{ inputs.out }}"
       - name: Save the draft on the gemini-edit branch
