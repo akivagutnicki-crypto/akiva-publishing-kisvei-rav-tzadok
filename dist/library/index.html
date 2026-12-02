@@ -265,6 +265,25 @@ body.panel-open .text{max-width:860px}
 .reader-footnote .annotation-links{display:flex;gap:8px 16px;flex-wrap:wrap;font:600 .78rem/1.5 var(--ui);margin-top:7px}
 .reader-footnote a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .segment-annotations{grid-column:1/-1;order:3;width:100%;min-width:0;border-top:1px solid var(--line);padding:8px 0 2px;line-height:1.9}
+/* Paragraph interlinear: each Hebrew phrase followed by its English, flowing in one paragraph
+   like the Akiva Publishing print editions; footnotes open in a pop-up instead of breaking the line. */
+.text[data-lang="bi"][data-layout="flow"] .sec.il .seg-il{display:block;direction:ltr;text-align:left;line-height:1.85}
+.text[data-lang="bi"][data-layout="flow"] .sec.il .seg-he,.text[data-lang="bi"][data-layout="flow"] .sec.il .seg-en{display:none}
+.text[data-lang="bi"][data-layout="flow"] .sec:not(.il) .seg{grid-template-columns:1fr 1fr}
+.text[data-lang="bi"][data-layout="flow"] .sec:not(.il) .seg-he{order:2}
+.text[data-lang="bi"][data-layout="flow"] .segment-annotations{display:none}
+.text[data-lang="bi"][data-layout="flow"] .sec:not(.il) .segment-annotations{display:block}
+#text[data-layout="flow"][data-lang="bi"] .il .idea-paragraph.has-phrase-anchor{display:none}
+.text[data-layout="flow"] .seg-il .ph{display:inline;padding:0;border:0;margin:0}
+.text[data-layout="flow"] .seg-il .ph-he{display:inline-block;max-width:100%;vertical-align:baseline;unicode-bidi:isolate;direction:rtl;text-align:right;font-weight:400;color:var(--forest);font-size:calc(1.32rem * var(--fs));line-height:1.8}
+.text[data-layout="flow"] .seg-il .ph-en{display:inline;margin:0;color:var(--ink);font-weight:700;font-size:calc(1.08rem * var(--fs));line-height:1.85}
+.text[data-layout="flow"] .seg-il .lead-dash{display:none}
+.text[data-layout="flow"] .seg-il .ph-en::before{content:" \2013  ";font-weight:400;color:var(--muted)}
+.text[data-layout="flow"] .seg-il .ph-en::after{content:" \2013  ";font-weight:400;color:var(--muted)}
+.text[data-layout="flow"] .seg-il .ph:last-child .ph-en::after{content:""}
+.text[data-layout="flow"] .seg-il .reader-footnote,.text[data-layout="flow"] .seg-il i.footnote{display:none!important}
+.text[data-layout="flow"] .seg-il .source-paragraph{display:block;margin:0 0 .9em}
+@media(max-width:700px){.text[data-lang="bi"][data-layout="flow"] .sec:not(.il) .seg{grid-template-columns:1fr}.text[data-lang="bi"][data-layout="flow"] .sec:not(.il) .seg-he{order:0}}
 .segment-annotations-label{font:600 .77rem/1.4 var(--ui);color:var(--muted);margin-inline-end:10px}
 .text[data-lang="bi"][data-layout="inter"] .segment-annotations{display:none}
 .text[data-lang="bi"][data-layout="inter"] .sec:not(.il) .segment-annotations{display:block}
@@ -2078,7 +2097,7 @@ async function renderReader(ref, jump = new URLSearchParams()) {
           <div class="grp"><label>Language</label><div class="seg-ctl" data-pref="lang">
             <button data-v="en">English</button><button data-v="bi">Both</button><button data-v="he" class="heb">עברית</button></div></div>
           <div class="grp"><label>Bilingual layout</label><div class="seg-ctl" data-pref="layout">
-            <button data-v="inter">Interlinear</button><button data-v="stack">Stacked</button><button data-v="side">Side by side</button></div></div>
+            <button data-v="inter">Interlinear</button><button data-v="flow">Paragraph</button><button data-v="stack">Stacked</button><button data-v="side">Side by side</button></div></div>
           <div class="grp"><label>Theme</label><div class="seg-ctl" data-pref="theme">
             <button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button></div></div>
           <div class="grp"><label>Text size</label><div class="size"><span style="font-size:.8rem">A</span><input type="range" min="0.8" max="1.6" step="0.05" id="fsRange" aria-label="Text size"><span style="font-size:1.2rem">A</span></div></div>
@@ -2119,6 +2138,10 @@ async function renderReader(ref, jump = new URLSearchParams()) {
       const fn = fm.dataset.fn
         ? (fm.dataset.scope === 'ph' ? fm.closest('.ph') : fm.closest('.seg')?.querySelector('.segment-annotations'))?.querySelector(fm.dataset.noteKey ? `.reader-footnote[data-note-key="${CSS.escape(fm.dataset.noteKey)}"]` : `.reader-footnote[data-fn="${fm.dataset.fn}"]`)
         : fm.nextElementSibling;
+      if (fn && fn.classList.contains('footnote') && text.dataset.layout === 'flow' && fm.closest('.seg-il')) {
+        // Paragraph interlinear: show the note in a pop-up so the paragraph keeps flowing.
+        openNoteDialog(fn); e.stopPropagation(); return;
+      }
       if (fn && fn.classList.contains('footnote')) {
         // All reviewed source notes expand inside their own paragraph, not a popup. One note at a time:
         // opening a note closes the others; tapping its marker again (or the note itself) closes it.
@@ -2177,8 +2200,8 @@ async function renderReader(ref, jump = new URLSearchParams()) {
     // requested genuine phrase-by-phrase interlinear view visible by default.
     if (first.local && first.phrases && ['Peri Tzadik', 'Tiferet Yosef', 'Mei HaShiloach', 'Akiva Publishing Weekly Torah'].includes(first.book)
         && !store.get('studySeen.' + first.book, false)) {
-      prefs.lang = 'bi'; prefs.layout = 'inter';
-      store.set('lang', 'bi'); store.set('layout', 'inter');
+      prefs.lang = 'bi'; if (prefs.layout !== 'flow') prefs.layout = 'inter';
+      store.set('lang', 'bi'); store.set('layout', prefs.layout);
       store.set('studySeen.' + first.book, true);
       syncPrefs();
     }
@@ -2281,6 +2304,22 @@ function insertAtTextOffsets(html, marks) {
   return template.innerHTML;
 }
 // One open footnote at a time (reader text): close every open note except keep.
+function openNoteDialog(note) {
+  let d = document.getElementById('noteDialog');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'noteDialog'; d.className = 'source-note-dialog';
+    d.innerHTML = '<div class="source-note-dialog-head"><span>Source note</span><button type="button" class="source-note-dialog-close" aria-label="Close">\u00d7</button></div><div class="source-note-dialog-body"></div>';
+    d.querySelector('.source-note-dialog-close').onclick = () => d.close();
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    document.body.appendChild(d);
+  }
+  const head = note.querySelector('.annotated-title');
+  d.querySelector('.source-note-dialog-head span').textContent = head ? head.textContent : 'Source note';
+  const body = d.querySelector('.source-note-dialog-body');
+  const copy = note.cloneNode(true); copy.classList.add('open'); copy.style.display = 'block';
+  body.replaceChildren(copy); body.scrollTop = 0;
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+}
 function closeOpenFootnotes(keep) {
   document.querySelectorAll('.reader-footnote.open').forEach(n => {
     if (n === keep) return;
@@ -2454,7 +2493,7 @@ function appendSection(d) {
       h=renderSourceParagraphs(d.phrases[i],breaks,([ph],index)=>phraseHeadings(index)+anchoredPhrase(ph,notesAt.get(index)||[],'he','tray'),' ');
       e=renderSourceParagraphs(d.phrases[i],breaks,([,pe],index)=>phraseHeadings(index)+clean(pe),' ');
     }
-    const il = d.phrases && !d.paragraphTranslation ? `<div class="seg-il">${renderSourceParagraphs(d.phrases[i],breaks,([ph, pe], j) => `${phraseHeadings(j)}<div class="ph"><div class="ph-he" lang="he" dir="rtl">${anchoredPhrase(ph,notesAt.get(j)||[],'he','ph')}</div><div class="ph-en" lang="en">${anchoredPhrase(pe,notesAt.get(j)||[],'en','ph')}${(notesAt.get(j) || []).map(n => readingFootnote(n, 'box')).join('')}</div></div>`,'')}</div>` : '';
+    const il = d.phrases && !d.paragraphTranslation ? `<div class="seg-il">${renderSourceParagraphs(d.phrases[i],breaks,([ph, pe], j) => `${phraseHeadings(j)}<div class="ph"><div class="ph-he" lang="he" dir="rtl">${anchoredPhrase(ph,notesAt.get(j)||[],'he','ph')}</div><div class="ph-en" lang="en">${anchoredPhrase(pe,notesAt.get(j)||[],'en','ph').replace(/^(\s*)([\u2014\u2013]\s*)/,'$1<span class="lead-dash">$2</span>')}${(notesAt.get(j) || []).map(n => readingFootnote(n, 'box')).join('')}</div></div>`,'')}</div>` : '';
     const noteTray = annotated.length ? `<div class="segment-annotations">${annotated.map(n => readingFootnote(n, 'box')).join('')}</div>` : '';
     html += `<div class="seg${d.weeklyStudy && d.editorialRows?.includes(i) ? ' study-commentary' : ''}" data-ref="${esc(r)}" data-i="${num}" data-k="${i}" tabindex="0">
       <span class="num" data-n="${num}">${labels ? labels[i] : prefs.lang === 'he' ? gematria(num) : num}</span>
