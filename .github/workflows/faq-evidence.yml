@@ -1,0 +1,14 @@
+name: FAQ evidence packs (live)
+on: { workflow_dispatch: {} }
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ntests" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/faq-evidence.mjs tests/faq/questions.json > evidence.json
+      - uses: actions/upload-artifact@v4
+        with: { name: evidence, path: evidence.json }
