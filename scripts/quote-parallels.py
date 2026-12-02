@@ -6,7 +6,7 @@ A match needs five words in a row of the source (after normalizing spelling), ma
 outside corpus (a 4-word phrase found in more than 20 outside passages does not count)."""
 import glob, gzip, json, re, sys, collections
 SRC, CORPUS = sys.argv[1], sys.argv[2]
-OUT = 'sources/mafteach/quote-parallels.json'
+OUT = 'sources/mafteach/quote-candidates.json'   # not shown until the meaning check passes (see embeddings/)
 GENRE = {'Chasidut': 'Chassidus', 'Chassidus': 'Chassidus', 'Musar': 'Mussar', 'Mussar': 'Mussar', 'Jewish Thought': 'Machshava', 'Machshava': 'Machshava', 'Kabbalah': 'Kabbalah'}
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
 def words(s):
@@ -16,7 +16,11 @@ def words(s):
     return [x.replace('ו', '').replace('י', '') or x for x in w if len(x) > 1]   # ו/י spelling ignored
 K = 4
 # editors' footnote apparatus and modern introductions quote sources as references, not as teachings
-SKIP = re.compile(r'^(Notes by |What is the Talmud)')
+SKIP = re.compile(r'^(Notes by Rabbi Yehoshua Hartman|Sources and References on|What is the Talmud|BePardes HaChasidut|Talks of Yeshayahu Leibowitz|'
+                  r'Celebrating Life|Ceremony and Celebration|Future Tense|Morality;|Not in God.s Name|Radical Then|The Dignity of Difference|'
+                  r'The Great Partnership|The Home We Build Together|To Heal a Fractured World|Dirshuni|Halakhah and Aggadah|Bein HaShitin|'
+                  r'Talmud Series|Justice in the Jewish State|Moreh Nevukhei HaZeman|Words of Peace and Truth)')
+# modern, academic and reference works: they quote sources as references or in a different world of discourse
 # 1. which library passages quote or cite which source
 per = collections.defaultdict(set)
 for f in glob.glob('dist/library/accuracy/connections/*.json') + glob.glob('dist/library/accuracy/created/*.json'):
@@ -25,10 +29,12 @@ for f in glob.glob('dist/library/accuracy/connections/*.json') + glob.glob('dist
             if n != '?':
                 for x in items: per[x[0]].add(sec)
 # 2. the cited sources' text, as 4-word phrases
-text = {}
+text, tanakh = {}, set()
 for l in gzip.open(SRC):
     d = json.loads(l)
-    if d['ref'] in per: text[d['ref']] = words(d['he'])
+    if d['ref'] in per:
+        text[d['ref']] = words(d['he'])
+        if d.get('cat', '').startswith('Tanakh'): tanakh.add(d['ref'])
 phr = collections.defaultdict(set)
 for ref, w in text.items():
     for i in range(len(w) - K + 1): phr[tuple(w[i:i + K])].add(ref)
@@ -57,7 +63,7 @@ for j, pos in enumerate(hits):
         ii = sorted(ii); best = run = 1
         for a, b in zip(ii, ii[1:]):
             run = run + 1 if b == a + 1 else 1; best = max(best, run)
-        if best >= 2: quoted[ref].append((best + K - 1, j))
+        if best + K - 1 >= (8 if ref in tanakh else 5): quoted[ref].append((best + K - 1, j))   # a pasuk needs 8 words in a row
 print('sources quoted outside', len(quoted), flush=True)
 # 5. per library passage: up to 4, the longest quotations first, one per outside book
 out, stats = {}, collections.Counter()
@@ -71,7 +77,7 @@ for lib, cand in out.items():
     for n, (dref, he, genre), via in cand:
         if dref in seen or he in books: continue
         seen.add(dref); books.add(he); keep.append([dref, he, genre, via, 'quotes', n])
-        if len(keep) == 4: break
+        if len(keep) == 10: break   # candidates; the meaning check keeps the best 4
     final[lib] = keep; stats['links'] += len(keep)
 stats['passages'] = len(final)
 json.dump({'version': '2026-12-01', 'source': 'Our own quotation matching: outside passages quoting five or more words in a row of a source the passage quotes or cites',
