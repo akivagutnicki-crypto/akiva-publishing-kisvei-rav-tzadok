@@ -1,0 +1,14 @@
+{
+ "model": "BAAI/bge-m3 (@cf/baai/bge-m3 for questions)",
+ "full": 1024,
+ "dims": 384,
+ "count": 47552,
+ "files": [
+  "vectors-0.bin",
+  "vectors-1.bin"
+ ],
+ "pca": "pca.bin",
+ "mean": "mean.bin",
+ "refs": "refs.json",
+ "variance_kept": 0.946
+}
