@@ -277,6 +277,7 @@ body.panel-open .text{max-width:860px}
 .text[data-layout="flow"] .seg-il .ph{display:inline;padding:0;border:0;margin:0}
 .text[data-layout="flow"] .seg-il .ph-he{display:inline-block;max-width:100%;vertical-align:baseline;unicode-bidi:isolate;direction:rtl;text-align:right;font-weight:400;color:var(--forest);font-size:calc(1.32rem * var(--fs));line-height:1.8}
 .text[data-layout="flow"] .seg-il .ph-en{display:inline;margin:0;color:var(--ink);font-weight:700;font-size:calc(1.08rem * var(--fs));line-height:1.85}
+.text[data-layout="flow"] .seg-il .lead-dash{display:none}
 .text[data-layout="flow"] .seg-il .ph-en::before{content:" \2013  ";font-weight:400;color:var(--muted)}
 .text[data-layout="flow"] .seg-il .ph-en::after{content:" \2013  ";font-weight:400;color:var(--muted)}
 .text[data-layout="flow"] .seg-il .ph:last-child .ph-en::after{content:""}
@@ -2199,8 +2200,8 @@ async function renderReader(ref, jump = new URLSearchParams()) {
     // requested genuine phrase-by-phrase interlinear view visible by default.
     if (first.local && first.phrases && ['Peri Tzadik', 'Tiferet Yosef', 'Mei HaShiloach', 'Akiva Publishing Weekly Torah'].includes(first.book)
         && !store.get('studySeen.' + first.book, false)) {
-      prefs.lang = 'bi'; prefs.layout = 'inter';
-      store.set('lang', 'bi'); store.set('layout', 'inter');
+      prefs.lang = 'bi'; if (prefs.layout !== 'flow') prefs.layout = 'inter';
+      store.set('lang', 'bi'); store.set('layout', prefs.layout);
       store.set('studySeen.' + first.book, true);
       syncPrefs();
     }
@@ -2492,7 +2493,7 @@ function appendSection(d) {
       h=renderSourceParagraphs(d.phrases[i],breaks,([ph],index)=>phraseHeadings(index)+anchoredPhrase(ph,notesAt.get(index)||[],'he','tray'),' ');
       e=renderSourceParagraphs(d.phrases[i],breaks,([,pe],index)=>phraseHeadings(index)+clean(pe),' ');
     }
-    const il = d.phrases && !d.paragraphTranslation ? `<div class="seg-il">${renderSourceParagraphs(d.phrases[i],breaks,([ph, pe], j) => `${phraseHeadings(j)}<div class="ph"><div class="ph-he" lang="he" dir="rtl">${anchoredPhrase(ph,notesAt.get(j)||[],'he','ph')}</div><div class="ph-en" lang="en">${anchoredPhrase(pe,notesAt.get(j)||[],'en','ph')}${(notesAt.get(j) || []).map(n => readingFootnote(n, 'box')).join('')}</div></div>`,'')}</div>` : '';
+    const il = d.phrases && !d.paragraphTranslation ? `<div class="seg-il">${renderSourceParagraphs(d.phrases[i],breaks,([ph, pe], j) => `${phraseHeadings(j)}<div class="ph"><div class="ph-he" lang="he" dir="rtl">${anchoredPhrase(ph,notesAt.get(j)||[],'he','ph')}</div><div class="ph-en" lang="en">${anchoredPhrase(pe,notesAt.get(j)||[],'en','ph').replace(/^(\s*)([\u2014\u2013]\s*)/,'$1<span class="lead-dash">$2</span>')}${(notesAt.get(j) || []).map(n => readingFootnote(n, 'box')).join('')}</div></div>`,'')}</div>` : '';
     const noteTray = annotated.length ? `<div class="segment-annotations">${annotated.map(n => readingFootnote(n, 'box')).join('')}</div>` : '';
     html += `<div class="seg${d.weeklyStudy && d.editorialRows?.includes(i) ? ' study-commentary' : ''}" data-ref="${esc(r)}" data-i="${num}" data-k="${i}" tabindex="0">
       <span class="num" data-n="${num}">${labels ? labels[i] : prefs.lang === 'he' ? gematria(num) : num}</span>
