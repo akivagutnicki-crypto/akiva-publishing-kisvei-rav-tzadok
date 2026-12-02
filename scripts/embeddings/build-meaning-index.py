@@ -25,5 +25,6 @@ P.tofile(f'{OUT}/pca.bin'); mean.astype(np.float32).tofile(f'{OUT}/mean.bin')
 json.dump(refs, open(f'{OUT}/refs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 kept = float((S[:D] ** 2).sum() / (S ** 2).sum())
 json.dump({'model': 'BAAI/bge-m3 (@cf/baai/bge-m3 for questions)', 'full': X.shape[1], 'dims': D, 'count': len(refs), 'files': parts,
-           'pca': 'pca.bin', 'mean': 'mean.bin', 'refs': 'refs.json', 'variance_kept': round(kept, 3)}, open(f'{OUT}/index.json', 'w'), indent=1)
+           'pca': 'pca.bin', 'mean': 'mean.bin', 'refs': 'refs.json', 'variance_kept': round(kept, 3),
+           'version': __import__('hashlib').sha1(Q.tobytes()[:4_000_000]).hexdigest()[:12]}, open(f'{OUT}/index.json', 'w'), indent=1)
 print('paragraphs', len(refs), 'dims', D, 'variance kept', round(kept, 3), 'files', parts)

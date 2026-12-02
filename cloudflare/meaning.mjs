@@ -1,18 +1,28 @@
 // Search by meaning over every reader paragraph. The paragraphs were embedded with the open model BAAI/bge-m3 in GitHub
 // Actions (scripts/embeddings/), reduced to 384 dimensions and stored as int8 in library/meaning/; the question is embedded
 // here with the same model on Cloudflare Workers AI, so nothing leaves Cloudflare.
+const version = m => m.version || `${m.count}-${m.dims}-${m.variance_kept}`;
 export const MEANING_MODEL = '@cf/baai/bge-m3';
 let IX = null;
-async function get(origin, path, kind) {
-  const r = await fetch(origin + '/library/meaning/' + path, { cf: { cacheTtl: 86400, cacheEverything: true } });
+let IX_AT = 0, IX_V = '';
+async function get(origin, path, kind, ttl = 86400) {
+  const r = await fetch(origin + '/library/meaning/' + path, { cf: { cacheTtl: ttl, cacheEverything: true } });
   if (!r.ok) throw new Error('meaning index: ' + path + ' ' + r.status);
   return kind === 'json' ? r.json() : r.arrayBuffer();
 }
-export function loadMeaning(origin) {
+// index.json is re-read every 10 minutes; the big files are cached for a day under the index's version, so a new index
+// never mixes with the old one's files.
+export async function loadMeaning(origin) {
+  if (IX && Date.now() - IX_AT > 600000) {
+    IX_AT = Date.now();
+    try { const m = await get(origin, 'index.json?t=' + Math.floor(Date.now() / 600000), 'json', 600); if (version(m) !== IX_V) IX = null; } catch {}
+  }
   IX = IX || (async () => {
-    const meta = await get(origin, 'index.json', 'json');
+    const meta = await get(origin, 'index.json?t=' + Math.floor(Date.now() / 600000), 'json', 600);
+    const v = '?v=' + encodeURIComponent(version(meta));
     const [parts, pca, mean, refs] = await Promise.all([
-      Promise.all(meta.files.map(f => get(origin, f))), get(origin, meta.pca), get(origin, meta.mean), get(origin, meta.refs, 'json')]);
+      Promise.all(meta.files.map(f => get(origin, f + v))), get(origin, meta.pca + v), get(origin, meta.mean + v), get(origin, meta.refs + v, 'json')]);
+    IX_V = version(meta); IX_AT = Date.now();
     const vec = new Int8Array(parts.reduce((a, p) => a + p.byteLength, 0)); let o = 0;
     for (const p of parts) { vec.set(new Int8Array(p), o); o += p.byteLength; }
     return { meta, vec, pca: new Float32Array(pca), mean: new Float32Array(mean), refs };
