@@ -1,5 +1,9 @@
 name: Evaluate meaning search (live)
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      questions: { description: 'questions file', default: 'tests/meaning/questions-reworded.json' }
+      mode: { description: 'fused or meaning', default: 'fused' }
 jobs:
   eval:
     runs-on: ubuntu-latest
@@ -9,6 +13,6 @@ jobs:
         with: { sparse-checkout: "scripts\ntests" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: OUT=eval.json node scripts/eval-meaning.mjs tests/meaning/questions.json
+      - run: OUT=eval.json MODE=${{ inputs.mode }} node scripts/eval-meaning.mjs ${{ inputs.questions }}
       - uses: actions/upload-artifact@v4
         with: { name: eval, path: eval.json }

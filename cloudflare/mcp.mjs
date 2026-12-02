@@ -32,7 +32,7 @@ HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is s
 
 // ---------------------------------------------------------------- data
 
-import { meaningSearch } from "./meaning.mjs";
+import { meaningSearch, fusedSearch } from "./meaning.mjs";
 let ORIGIN = '';
 let AI = null;            // Cloudflare Workers AI binding (meaning search), passed by the Worker
 const cache = new Map();
@@ -689,6 +689,7 @@ const TOOLS = [
         books: { type: 'array', items: { type: 'string' }, description: 'Limit to these books (titles as kisvei_list_books gives them).' },
         limit: { type: 'integer', minimum: 1, maximum: 50, default: 12, description: 'Number of paragraphs to return.' },
         show_text: { type: 'integer', minimum: 0, maximum: 6, default: 3, description: 'How many of the best results to show with their text.' },
+        mode: { type: 'string', enum: ['fused', 'meaning'], default: 'fused', description: 'fused (default): paragraphs by meaning combined with HaMafteach index lines by meaning and the index headings the question names. meaning: paragraphs by meaning only.' },
       },
       required: ['query'],
       additionalProperties: false,
@@ -1943,22 +1944,44 @@ async function mafBuild({ parsha, topic, shape = 'outline', per_sefer = 4, respo
 
 // ---- kisvei_meaning_search / mafteach_study (cloudflare/meaning.mjs)
 const bookOf = ref => ref.replace(/[ ,]+[\d:ab-]+$/, '').replace(/:\d+$/, '');
-async function meaningHits(query, books, k) {
+// HaMafteach headings the question names: each word and word pair run through the index's own heading matcher.
+async function questionHeadings(query) {
+  try {
+    const M = await mafteach();
+    const words = String(query).toLowerCase().replace(/[?!.,;:"“”]/g, ' ').split(/\s+/).filter(w => w && !MAF_STOP.has(w) && !MAF_QSTOP.has(w));
+    const grams = [...words.filter(w => /[א-ת]/.test(w) ? heKey(w).length >= 3 : w.length >= 4), ...words.slice(1).map((w, i) => words[i] + ' ' + w)];
+    const ids = new Set();
+    for (const g of grams) for (const { t, s } of mafFindTerms(M, g, ['topic']).slice(0, 3)) if (s >= (/[א-ת]/.test(g) ? 100 : 90) && t.n > 0) ids.add(t.id);
+    return ids;
+  } catch { return new Set(); }
+}
+const MAF_QSTOP = new Set(['why', 'what', 'how', 'does', 'do', 'is', 'are', 'was', 'were', 'can', 'did', 'who', 'which', 'when', 'where', 'there', 'their', 'that', 'this', 'with', 'from', 'about', 'into', 'than', 'then', 'they', 'them', 'his', 'her', 'its', 'one', 'someone', 'person', 'between', 'mean', 'meaning', 'come', 'comes', 'really', 'other', 'all', 'only', 'even', 'like', 'have', 'has', 'for', 'by', 'be', 'it', 'or', 'not', 'no', 'למה', 'מדוע', 'מה', 'איך', 'האם', 'של', 'על', 'את', 'עם', 'כל', 'זה', 'הוא', 'היא', 'מי', 'כמו', 'בין', 'גם', 'לא', 'אם', 'כי', 'אשר']);
+// For the Worker's /search (the reader): the same fused ranking, outside an MCP request.
+export async function readerSearch({ ai, siteOrigin, q, k, books }) {
+  AI = ai; ORIGIN = siteOrigin;
+  return fusedSearch({ ai, origin: siteOrigin, q, k, books, headings: await questionHeadings(q) });
+}
+async function meaningHits(query, books, k, mode = 'fused') {
   if (!AI) throw new ToolError('search by meaning runs on the Cloudflare server; it is not available here.');
   const found = books && books.length ? await findBooks(books) : null;
   if (found && !found.books.length) throw new ToolError(`No book matches ${found.unknown.join(', ')}; kisvei_list_books gives the titles.`);
-  const hits = await meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: found ? found.books.map(b => b.title) : null });
+  const titles = found ? found.books.map(b => b.title) : null;
+  const hits = mode === 'meaning'
+    ? await meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: titles })
+    : await fusedSearch({ ai: AI, origin: ORIGIN, q: query, k, books: titles, headings: await questionHeadings(query) });
   hits.unknown = found ? found.unknown : [];
+  hits.mode = mode;
   return hits;
 }
 async function textOf(ref, max_chars = 1600) {
   try { return await getText({ ref, view: 'both', include_notes: false, include_citations: false, max_chars }); } catch { return null; }
 }
-async function meaningTool({ query, books, limit, show_text }) {
-  const hits = await meaningHits(query, books, limit);
+async function meaningTool({ query, books, limit, show_text, mode = 'fused' }) {
+  const hits = await meaningHits(query, books, limit, mode);
   if (!hits.length) return `Nothing found by meaning for "${query}".`;
-  const out = [`${hits.length} paragraphs closest in meaning to "${query}" (score 0–1, higher is closer):`, ''];
-  hits.forEach((h, i) => out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`));
+  const out = [mode === 'meaning' ? `${hits.length} paragraphs closest in meaning to "${query}" (score 0–1, higher is closer):`
+    : `${hits.length} passages for "${query}", ranked by combining meaning search over the paragraphs with HaMafteach HaShalem's index lines (higher is better). "Index:" gives the index line that points there:`, ''];
+  hits.forEach((h, i) => { out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`); for (const w of h.why || []) out.push(`   Index: ${w}`); });
   if (hits.unknown.length) out.push('', `(Not recognized as book titles, so not searched: ${hits.unknown.join(', ')})`);
   for (const h of hits.slice(0, show_text)) { const t = await textOf(h.ref, 1400); if (t) out.push('', '---', t); }
   return out.join('\n');

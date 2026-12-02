@@ -66,3 +66,81 @@ export async function meaningSearch({ ai, origin, q, k = 20, books = null, exclu
   }
   return top.slice(0, k).map(t => ({ ref: t.ref, score: Math.round(t.score * 1000) / 1000 }));
 }
+
+// ---- Fused search: paragraphs by meaning + HaMafteach index lines by meaning + index headings named in the question.
+// The three ranked lists are combined per passage (section) by reciprocal rank. lines/ holds the 29,614 topic lines of
+// HaMafteach HaShalem embedded with the same model and projected with the paragraphs' PCA, so one question vector serves both.
+let LX = null, LX_V = '';
+async function loadLines(origin, v) {
+  if (LX && LX_V === v) return LX;
+  LX_V = v;
+  LX = (async () => {
+    const meta = await get(origin, 'lines/index.json?v=' + encodeURIComponent(v), 'json');
+    const [parts, info] = await Promise.all([Promise.all(meta.files.map(f => get(origin, 'lines/' + f + '?v=' + encodeURIComponent(v)))), get(origin, 'lines/' + meta.info + '?v=' + encodeURIComponent(v), 'json')]);
+    const vec = new Int8Array(parts.reduce((a, p) => a + p.byteLength, 0)); let o = 0;
+    for (const p of parts) { vec.set(new Int8Array(p), o); o += p.byteLength; }
+    return { meta, vec, ...info };       // info: {sections: [..], r: [[section idx..] per line], T: [heading id per line], en: [short English per line]}
+  })().catch(e => { LX = null; throw e; });
+  return LX;
+}
+function project(ix, raw) {
+  const F = ix.meta.full, D = ix.meta.dims;
+  let n = 0; for (let i = 0; i < F; i++) n += raw[i] * raw[i]; n = Math.sqrt(n) || 1;
+  const y = new Float32Array(D);
+  for (let i = 0; i < F; i++) { const x = raw[i] / n - ix.mean[i]; if (x) for (let j = 0, b = i * D; j < D; j++) y[j] += x * ix.pca[b + j]; }
+  let yn = 0; for (let j = 0; j < D; j++) yn += y[j] * y[j]; yn = Math.sqrt(yn) || 1;
+  for (let j = 0; j < D; j++) y[j] /= yn * 127;
+  return y;
+}
+function topK(vec, D, N, y, k, keep) {
+  const top = [];
+  for (let r = 0, b = 0; r < N; r++, b += D) {
+    let s = 0; for (let j = 0; j < D; j++) s += vec[b + j] * y[j];
+    if (top.length < k || s > top[top.length - 1][1]) {
+      if (keep && !keep(r)) continue;
+      top.push([r, s]); top.sort((a, c) => c[1] - a[1]); if (top.length > k) top.pop();
+    }
+  }
+  return top;
+}
+const sectionOf = ref => ref.replace(/:\d+$/, '');
+const RRF = 60;
+// headings: Set of HaMafteach heading ids that the question names (found by the caller with the index's own matcher).
+export async function fusedSearch({ ai, origin, q, k = 20, books = null, headings = null, weights = { p: 1, l: 1, h: 1 } }) {
+  if (!ai) throw new Error('Workers AI is not available here');
+  const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
+  let lx = null; try { lx = await loadLines(origin, IX_V); } catch {}
+  const D = ix.meta.dims, y = project(ix, raw);
+  const inBooks = books && books.length ? r => books.some(b => r === b || r.startsWith(b + ' ') || r.startsWith(b + ',') || r.startsWith(b + ':')) : () => true;
+  const okPara = i => { const r = ix.refs[i]; return !FRONT.test(r) && inBooks(r); };
+  // 1. paragraphs
+  const P = topK(ix.vec, D, ix.refs.length, y, 150, okPara);
+  const sec = new Map();      // section -> {score, best paragraph, why: []}
+  const add = (s, w, rank, extra) => {
+    let o = sec.get(s); if (!o) sec.set(s, o = { section: s, fused: 0, sim: 0, ref: null, why: [] });
+    o.fused += w / (RRF + rank); if (extra) extra(o);
+  };
+  const halacha = r => (books && books.length) ? 0 : HALACHA.test(r) ? 0.5 : 1;
+  let rank = 0; const seenP = new Set();
+  for (const [i, s] of P) {
+    const s0 = sectionOf(ix.refs[i]); if (seenP.has(s0)) continue; seenP.add(s0);
+    add(s0, weights.p * halacha(s0), rank++, o => { o.ref = ix.refs[i]; o.sim = Math.max(o.sim, s); });
+  }
+  // 2. index lines by meaning, 3. index lines under the headings the question names (ranked by meaning too)
+  if (lx) {
+    const N = lx.T.length;
+    const L = topK(lx.vec, D, N, y, 80, null);
+    const H = headings && headings.size ? topK(lx.vec, D, N, y, 60, i => headings.has(lx.T[i])) : [];
+    for (const [list, w, tag] of [[L, weights.l, 'index'], [H, weights.h, 'heading']]) {
+      let r2 = 0; const seenL = new Set();
+      for (const [i] of list) {
+        for (const si of lx.r[i]) {
+          const s0 = lx.sections[si]; if (seenL.has(s0) || !inBooks(s0)) continue; seenL.add(s0);
+          add(s0, w * halacha(s0), r2++, o => { if (o.why.length < 2 && lx.en[i] && !o.why.includes(lx.en[i])) o.why.push(lx.en[i]); });
+        }
+      }
+    }
+  }
+  return [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k)
+    .map(o => ({ ref: o.ref || o.section, section: o.section, score: Math.round(o.fused * 10000) / 10000, why: o.why }));
+}

@@ -25,11 +25,12 @@ const out = [];
 for (const [scope, books] of [['all', undefined], ['rav-tzadok', RT]]) {
   for (const q of qs) {
     const t0 = Date.now();
-    const got = refsOf(await call('kisvei_meaning_search', { query: q.q, limit: 20, show_text: 0, ...(books ? { books } : {}) }));
+    const got = refsOf(await call('kisvei_meaning_search', { query: q.q, limit: 20, show_text: 0, mode: process.env.MODE || 'fused', ...(books ? { books } : {}) }));
     const truth = new Set(q.truth);
-    const ranks = got.map((r, i) => truth.has(section(r)) ? i + 1 : 0).filter(Boolean);
+    const hit = r => truth.has(r) || truth.has(section(r));
+    const ranks = got.map((r, i) => hit(r) ? i + 1 : 0).filter(Boolean);
     out.push({ scope, id: q.id, lang: q.lang, corpus: q.corpus, q: q.q, first: ranks[0] || null, hits10: ranks.filter(r => r <= 10).length,
-      found: [...new Set(got.slice(0, 10).map(section))].filter(s => truth.has(s)), top3: got.slice(0, 3), truth: q.truth, ms: Date.now() - t0 });
+      found: got.slice(0, 10).filter(hit), top3: got.slice(0, 3), truth: q.truth, ms: Date.now() - t0 });
   }
 }
 fs.writeFileSync(process.env.OUT || 'eval.json', JSON.stringify(out, null, 1));

@@ -1,6 +1,6 @@
 // Cloudflare Workers entry point for Akiva Publishing's existing read-only MCP server.
 // The searchable texts remain published by GitHub Pages (same content as the reader).
-import mcp from './mcp.mjs';
+import mcp, { readerSearch } from './mcp.mjs';
 import { meaningSearch, MEANING_MODEL } from './meaning.mjs';
 import ocr from './ocr.mjs';
 import providerOcr, { PROVIDER_OCR_PATH } from './provider-ocr.mjs';
@@ -94,12 +94,12 @@ async function searchMeaning(request, env) {
   const k = Math.max(1, Math.min(50, +body.k || 20));
   const books = Array.isArray(body.books) ? body.books.slice(0, 40).map(String) : null;
   if (q.length < 2) return new Response(JSON.stringify({ error: 'need a question' }), { status: 400, headers });
-  const key = new Request('https://meaning-cache.akiva/' + encodeURIComponent(JSON.stringify([q, k, books])));
+  const key = new Request('https://meaning-cache.akiva/fused/' + encodeURIComponent(JSON.stringify([q, k, books])));
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const hit = cache && await cache.match(key);
   if (hit) return new Response(await hit.text(), { headers });
   try {
-    const results = await meaningSearch({ ai: env.AI, origin: env.MCP_SITE_ORIGIN, q, k, books });
+    const results = await readerSearch({ ai: env.AI, siteOrigin: env.MCP_SITE_ORIGIN, q, k, books });
     const out = JSON.stringify({ results, model: MEANING_MODEL });
     if (cache) await cache.put(key, new Response(out, { headers: { 'Cache-Control': 'max-age=86400' } }));
     return new Response(out, { headers });
