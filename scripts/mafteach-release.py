@@ -178,6 +178,9 @@ def apply(site):
     for name, fn in (('library/index.html', patch_index), ('library/sw.js', patch_sw)):
         f = site / name
         f.write_text(fn(f.read_text(encoding='utf-8')), encoding='utf-8')
+    # the Paragraph interlinear layout (scripts/reader_flow.py), on the live reader page
+    sys.path.insert(0, 'scripts'); import reader_flow
+    f = site / 'library/index.html'; f.write_text(reader_flow.patch(f.read_text(encoding='utf-8')), encoding='utf-8')
     subprocess.run(['node', 'scripts/build-mafteach-index.mjs', str(site / 'mcp-data')], check=True)
     # kisvei_search's prebuilt index, from the live site's own book texts (scripts/build-mcp-search-index.mjs)
     subprocess.run(['node', 'scripts/build-mcp-search-index.mjs', str(site / 'mcp-data')], check=True)
