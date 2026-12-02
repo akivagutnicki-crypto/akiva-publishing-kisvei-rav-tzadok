@@ -64,4 +64,5 @@ jobs:
           print('\n'.join(rep)); print('new paragraphs', len(extra))
           PY
           cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -qm "Library paragraphs missing from the meaning index" && git push -q origin HEAD:embed-data
+          git add -A && git commit -qm "Library paragraphs missing from the meaning index"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
