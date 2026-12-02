@@ -1,6 +1,7 @@
 // Kisvei Rav Tzadok Library: an MCP (Model Context Protocol) server for the texts in the library reader.
 //
 // Add https://<this site>/mcp to Claude as a custom connector. There is no sign-in; every tool is read-only:
+//   mafteach_faq                 150 researched questions and answers
 //   kisvei_meaning_search        paragraphs closest in meaning to a question (every sefer; open model bge-m3)
 //   mafteach_study               everything on a question, for a detailed answer or a shiur
 //   kisvei_list_books            the books, editions and licenses
@@ -677,6 +678,21 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'Shiur, blog and parsha builder', ...RO },
+  },
+  {
+    name: 'mafteach_faq',
+    title: 'Mafteach FAQ',
+    description: 'The Mafteach FAQ: 150 researched questions on Rav Tzadok and the Izhbitz-Radzin sefarim (Oral Torah, teshuvah, self-knowledge, will and desire, emunah, Shabbos, the Moadim, Chanukah and Purim, the Avos, Moshe, Dovid and Mashiach, galus and geulah, tefillah, Kabbalistic concepts, middos), each answered from the sefarim with refs, short Hebrew quotes checked against the library, and the shiurim that teach it. Give a question to get the closest FAQ answers; give a theme, or nothing, to list the questions. Check here before researching a question from scratch; open the refs with kisvei_get_text before quoting.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'A question or topic, English or Hebrew.' },
+        theme: { type: 'string', description: 'List the questions of one theme (a word of its name is enough).' },
+        limit: { type: 'integer', minimum: 1, maximum: 10, default: 3 },
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: 'Mafteach FAQ', ...RO },
   },
   {
     name: 'kisvei_meaning_search',
@@ -2016,7 +2032,30 @@ async function study({ question, shape, books }) {
   return out.join('\n');
 }
 
+// ---- mafteach_faq (sources/mafteach/faq.json via the built mafteach/faq.json)
+const faqWords = t => String(t || '').toLowerCase().replace(/[\u0591-\u05c7]/g, '').split(/[^a-z\u05d0-\u05ea']+/).filter(w => w.length > 2 && !MAF_QSTOP.has(w) && !MAF_STOP.has(w));
+async function faqTool({ query, theme, limit = 3 }) {
+  let list; try { list = await load('mafteach/faq.json'); } catch { list = []; }
+  if (!Array.isArray(list) || !list.length) return 'The Mafteach FAQ is not available yet.';
+  const themes = [...new Set(list.map(f => f.theme))];
+  const show = f => [`## ${f.q}`, `Theme: ${f.theme}`, '', f.answer, '', `Read: ${(f.refs || []).join('; ')}`, ...((f.shiurim || []).length ? [`Shiurim: ${f.shiurim.map(x => `${x.title}${x.speaker ? ' (' + x.speaker + ')' : ''} ${x.url}`).join('; ')}`] : [])].join('\n');
+  if (theme && !query) {
+    const t = themes.find(x => x.toLowerCase().includes(String(theme).toLowerCase()));
+    if (!t) return `No theme matches "${theme}". Themes: ${themes.join('; ')}.`;
+    return [`# Mafteach FAQ: ${t}`, ...list.filter(f => f.theme === t).map((f, i) => `${i + 1}. ${f.q}`), '', 'Ask with query for the full answer.'].join('\n');
+  }
+  if (!query) return [`# Mafteach FAQ: ${list.length} questions`, ...themes.map(t => `- ${t} (${list.filter(f => f.theme === t).length})`), '', 'Give query for answers or theme for that theme\'s questions.'].join('\n');
+  const qw = [...new Set(faqWords(query))];
+  const df = new Map(); for (const f of list) for (const w of new Set(faqWords(f.q + ' ' + f.theme))) df.set(w, (df.get(w) || 0) + 1);
+  const scored = list.map(f => { const fw = new Set(faqWords(f.q + ' ' + f.theme)), a = new Set(faqWords(f.answer)); let sc = 0;
+    for (const w of qw) { const idf = Math.log(1 + list.length / (1 + (df.get(w) || 0))); if (fw.has(w)) sc += 2 * idf; else if (a.has(w)) sc += 0.4 * idf; }
+    return { f, sc: sc / Math.sqrt(qw.length || 1) }; }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, limit);
+  if (!scored.length) return `No FAQ question is close to "${query}". Research it with kisvei_meaning_search or mafteach_study.`;
+  return [`# Mafteach FAQ: closest to "${query}"`, '', ...scored.map(x => show(x.f)), '', 'Refs open with kisvei_get_text; quote from there.'].join('\n\n');
+}
+
 const HANDLERS = {
+  mafteach_faq: faqTool,
   kisvei_meaning_search: meaningTool,
   mafteach_study: study,
   mafteach_build: mafBuild,

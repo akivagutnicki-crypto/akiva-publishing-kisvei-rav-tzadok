@@ -26,7 +26,7 @@ async function health(env) {
     return Response.json({
       ok: true,
       service: 'Akiva Publishing MCP',
-      tools: 11,
+      tools: 15,
       books: data.books.length,
       catalog_url: url.href,
       mcp_endpoint: '/mcp',

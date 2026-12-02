@@ -191,6 +191,9 @@ export function buildMafteach(OUT) {
   const base = path.join(OUT, 'mafteach');
   fs.rmSync(base, { recursive: true, force: true });
   for (const d of ['topic', 'source', 'passage', 'text']) fs.mkdirSync(path.join(base, d), { recursive: true });
+  // The Mafteach FAQ (researched answers): served as is to the reader and the MCP server.
+  const faqFile = path.join(SRC, 'faq.json');
+  if (fs.existsSync(faqFile)) fs.copyFileSync(faqFile, path.join(base, 'faq.json'));
 
   const byTopic = new Map(), bySource = new Map(), byPassage = new Map(), byPart = new Map();
   const push = (m, k, e) => { const l = m.get(k); l ? l.push(e) : m.set(k, [e]); };

@@ -37,7 +37,7 @@ try {
   if (init.status !== 200 || !init.j?.result) fails.push(`initialize: HTTP ${init.status} ${init.text.slice(0, 200)}`);
   const list = await rpc('tools/list', {});
   const names = new Set((list.j?.result?.tools || []).map(t => t.name)); globalThis.__names = names;
-  if (names.size < 11) fails.push(`tools/list: ${names.size} tools`);
+  if (names.size < 15) fails.push(`tools/list: ${names.size} tools`);
   for (const [name, args, expect] of CALLS) {
     let r;
     try { r = await rpc('tools/call', { name, arguments: args }); } catch (e) { fails.push(`${name} ${JSON.stringify(args)}: ${e.message}`); continue; }

@@ -29,7 +29,7 @@ r = await send({ jsonrpc: '2.0', method: 'notifications/initialized' }, { 'mcp-p
 check(r.status === 202 && !r.text, 'notifications get 202 and no body');
 r = await send({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, { 'mcp-protocol-version': '2025-06-18' });
 const tools = r.json.result.tools;
-check(tools.length === 11 && tools.every(t => (t.name.startsWith('kisvei_') || t.name.startsWith('mafteach_')) && t.inputSchema.type === 'object' && t.annotations.readOnlyHint === true), 'eleven read-only tools');
+check(tools.length === 15 && tools.every(t => (t.name.startsWith('kisvei_') || t.name.startsWith('mafteach_')) && t.inputSchema.type === 'object' && t.annotations.readOnlyHint === true), 'fifteen read-only tools');
 r = await send({ jsonrpc: '2.0', id: 4, method: 'ping' }, { 'mcp-protocol-version': '2025-11-25' });
 check(r.status === 200 && r.json.result && !r.json.error, 'ping');
 r = await send({ jsonrpc: '2.0', id: 5, method: 'nope/nothing' }, { 'mcp-protocol-version': '2025-06-18' });
@@ -52,7 +52,7 @@ r = await modern(10, 'server/discover');
 check(r.status === 200 && r.json.result.resultType === 'complete' && r.json.result.supportedVersions.includes('2026-07-28')
   && r.json.result.capabilities.tools && r.json.result._meta[META + 'serverInfo'].name === 'kisvei-rav-tzadok-library', 'server/discover');
 r = await modern(11, 'tools/list');
-check(r.json.result.resultType === 'complete' && r.json.result.tools.length === 11, 'modern tools/list');
+check(r.json.result.resultType === 'complete' && r.json.result.tools.length === 15, 'modern tools/list');
 r = await modern(12, 'tools/call', { name: 'kisvei_list_books', arguments: {} });
 check(r.json.result.resultType === 'complete' && r.json.result.isError === false && r.json.result.content[0].text.includes('Resisei Layla'), 'modern tools/call');
 r = await send({ jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'kisvei_list_books', arguments: {}, _meta: meta() } },

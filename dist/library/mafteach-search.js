@@ -12,7 +12,7 @@
   else root.AkivaMafteachSearch = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '20261202-mafteach-fused-v12';
+  const VERSION = '20261202-mafteach-faq-v13';
   let ASK_URL = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/ask';
   let SEARCH_URL = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/search';
   let BASE = '../mcp-data/mafteach/';
@@ -950,6 +950,34 @@ function phonLatin(s) {
     });
   }
 
+  // ------------------------------------------------------------ FAQ (sources/mafteach/faq.json, researched answers)
+  let FAQ = null;
+  async function faqList() { if (!FAQ) FAQ = loadMaf('faq.json').catch(() => { FAQ = null; return []; }); return FAQ; }
+  const faqWords = t => String(t).toLowerCase().replace(/[\u0591-\u05c7]/g, '').split(/[^a-z\u05d0-\u05ea']+/).filter(w => w.length > 2 && !Q_FILLER.has(w));
+  function faqMatch(list, q, n = 3) {
+    const qw = [...new Set(faqWords(q))]; if (!qw.length) return [];
+    const df = new Map(); for (const f of list) for (const w of new Set(faqWords(f.q + ' ' + f.theme))) df.set(w, (df.get(w) || 0) + 1);
+    return list.map(f => { const fw = new Set(faqWords(f.q + ' ' + f.theme)); const a = new Set(faqWords(f.answer));
+      let sc = 0; for (const w of qw) { const idf = Math.log(1 + list.length / (1 + (df.get(w) || 0))); if (fw.has(w)) sc += 2 * idf; else if (a.has(w)) sc += 0.4 * idf; }
+      return { f, sc: sc / Math.sqrt(qw.length) }; }).filter(x => x.sc >= 2.2).sort((a, b) => b.sc - a.sc).slice(0, n).map(x => x.f);
+  }
+  function faqAnswerHTML(f) {
+    const refLink = r => `<a class="maf-xref" href="${readLink(r)}">${E(r)}</a>`;
+    const inline = t => E(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]\[]{3,120})\]/g, (m, r) => { const raw = r.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'); return (f.refs || []).includes(raw) ? refLink(raw) : E(raw); });
+    const body = String(f.answer).split(/\n{2,}/).map(par => /^> /.test(par) ? `<blockquote class="maf-he" lang="he" style="margin:6px 0;border-inline-start:3px solid var(--line);padding-inline-start:10px">${inline(par.replace(/^> /, ''))}</blockquote>` : `<p style="margin:0 0 10px">${inline(par)}</p>`).join('');
+    const sh = (f.shiurim || []).length ? `<p class="maf-meta" style="margin:8px 0 0"><b>Shiurim on this:</b> ${f.shiurim.map(x => `<a href="${E(x.url)}" target="_blank" rel="noopener">${E(x.title)}</a>${x.speaker ? ' (' + E(x.speaker) + ')' : ''}`).join(' · ')}</p>` : '';
+    const rd = (f.refs || []).length ? `<p class="maf-meta" style="margin:6px 0 0"><b>Read:</b> ${f.refs.map(refLink).join(' · ')}</p>` : '';
+    return body + rd + sh;
+  }
+  function faqCardHTML(list, title) {
+    return `<div class="maf-card maf-faq"><h2>${E(title)}</h2>${list.map(f => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;font-weight:600">${E(f.q)}</summary><div style="margin-top:8px">${faqAnswerHTML(f)}</div></details>`).join('')}<p class="maf-meta">Researched answers from the sefarim, HaMafteach and the shiur transcripts; every quote checked against the library. Open the passages to read them inside.</p></div>`;
+  }
+  async function faqBrowseHTML() {
+    const list = await faqList(); if (!list.length) return '';
+    const themes = [...new Set(list.map(f => f.theme))];
+    return `<div class="maf-card maf-faq"><h2>Questions people ask</h2><p class="maf-meta">${list.length} questions on Rav Tzadok and the Izhbitz–Radzin sefarim, answered from the texts.</p>${themes.map(t => `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;font-weight:600">${E(t)} <span style="color:var(--muted);font-weight:400">${list.filter(f => f.theme === t).length}</span></summary>${list.filter(f => f.theme === t).map(f => `<details style="margin:6px 0 0 14px"><summary style="cursor:pointer">${E(f.q)}</summary><div style="margin:8px 0 0">${faqAnswerHTML(f)}</div></details>`).join('')}</details>`).join('')}</div>`;
+  }
+
   async function renderSearch(app, params) {
     await builderIndex().catch(() => {});
     const q = params.get('q') || '', corpus = params.get('corpus') || 'all', topicId = params.get('topic');
@@ -965,7 +993,7 @@ function phonLatin(s) {
       out.innerHTML = await topicCard(M, t, corpus, { show: 60 });
       return;
     }
-    if (!q) { out.innerHTML = ''; return; }
+    if (!q) { out.innerHTML = await faqBrowseHTML().catch(() => ''); return; }
     const a = await analyze(q);
     const cards = [];
     let answerList = [], answerCard = '';
@@ -991,6 +1019,7 @@ function phonLatin(s) {
     }
     if (!cards.length && !answerCard) cards.push(`<div class="maf-card"><h2>Nothing in the Mafteach matched</h2><p class="maf-meta">Try one key word, the Hebrew term, another spelling (Shabbos / Shabbat), or a pasuk or daf with its number (Bereishis 2:7, Shabbos 88b).</p></div>`);
     if (answerCard) cards.unshift(answerCard);             // the answer always comes first
+    try { const fq = faqMatch(await faqList(), q); if (fq.length) cards.splice(answerCard ? 1 : 0, 0, faqCardHTML(fq, 'From the Mafteach FAQ')); } catch {}
     const tabs = `<div class="maf-tabs" role="toolbar" aria-label="Show results from"><button data-s="all" aria-pressed="true">Everything</button><button data-s="rt" aria-pressed="false">Rav Tzadok</button><button data-s="ish" aria-pressed="false">Ishbitz–Radzin</button><button data-s="out" aria-pressed="false">Chassidus · Kabbalah · Machshava · Mussar</button></div>`;
     out.innerHTML = (cards.some(c => c.includes('maf-sec')) ? tabs : '') + cards.join('');
     const ans = out.querySelector('[data-answer]');

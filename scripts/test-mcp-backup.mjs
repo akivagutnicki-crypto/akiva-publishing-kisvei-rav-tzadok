@@ -42,7 +42,7 @@ const init = await s.send('initialize', { protocolVersion: '2025-06-18', capabil
 check(init.result?.serverInfo?.name === 'kisvei-rav-tzadok-library', 'initialize');
 s.note('notifications/initialized');
 const list = await s.send('tools/list', {});
-check(list.result.tools.length === 11, 'eleven tools');
+check(list.result.tools.length === 15, 'fifteen tools');
 for (const [n, a, re] of CALLS) check(re.test(await tool(s, n, a)), `${n} online`);
 const bad = await s.send('tools/call', { name: 'kisvei_get_text', arguments: { ref: 'No Such Book 1' } });
 check(bad.result?.isError || bad.error, 'errors come back as errors');
