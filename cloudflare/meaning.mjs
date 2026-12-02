@@ -110,7 +110,7 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
   const weights = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5, ...DEFAULT_WEIGHTS, ...W };
   if (!ai) throw new Error('Workers AI is not available here');
   const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
-  let lx = null; try { lx = await loadLines(origin, IX_V); } catch {}
+  let lx = null, lxErr = null; try { lx = await loadLines(origin, IX_V); } catch (e) { lxErr = String(e?.message || e); }
   const D = ix.meta.dims, y = project(ix, raw);
   const inBooks = books && books.length ? r => books.some(b => r === b || r.startsWith(b + ' ') || r.startsWith(b + ',') || r.startsWith(b + ':')) : () => true;
   const okPara = i => { const r = ix.refs[i]; return !FRONT.test(r) && inBooks(r); };
@@ -142,6 +142,8 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
       }
     }
   }
-  return [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k)
+  const out = [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k)
     .map(o => ({ ref: o.ref || o.section, section: o.section, score: Math.round(o.fused * 10000) / 10000, why: o.why }));
+  out.linesUsed = lx ? lx.T.length : 0; out.linesError = lxErr;
+  return out;
 }

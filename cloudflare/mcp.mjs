@@ -1984,6 +1984,7 @@ async function meaningTool({ query, books, limit, show_text, mode = 'fused', wei
     : `${hits.length} passages for "${query}", ranked by combining meaning search over the paragraphs with HaMafteach HaShalem's index lines (higher is better). "Index:" gives the index line that points there:`, ''];
   hits.forEach((h, i) => { out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`); for (const w of h.why || []) out.push(`   Index: ${w}`); });
   if (hits.unknown.length) out.push('', `(Not recognized as book titles, so not searched: ${hits.unknown.join(', ')})`);
+  if (mode !== 'meaning' && !hits.linesUsed) out.push('', `(HaMafteach index lines were not available for this search${hits.linesError ? ': ' + hits.linesError : ''}; ranked by meaning only.)`);
   for (const h of hits.slice(0, show_text)) { const t = await textOf(h.ref, 1400); if (t) out.push('', '---', t); }
   return out.join('\n');
 }
