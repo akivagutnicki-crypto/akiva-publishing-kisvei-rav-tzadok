@@ -89,7 +89,7 @@ def latest_publication():
     for path in known:
         for page in range(1, 2):
             batch = api('/actions/workflows/' + Path(path).name +
-                        '/runs?branch=main&status=completed&per_page=100&page=' +
+                        '/runs?branch=main&status=success&per_page=100&page=' +
                         str(page))['workflow_runs']
             runs.extend(batch)
             if len(batch) < 100:
