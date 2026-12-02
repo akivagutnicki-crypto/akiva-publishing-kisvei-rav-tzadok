@@ -21,10 +21,10 @@ const qs = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')
 ];
 const out = [];
 for (const q of qs) {
-  const t0 = Date.now(); const r = await call('kisvei_meaning_search', { query: q, limit: 8, show_text: 0 });
+  const t0 = Date.now(); const r = await call('kisvei_meaning_search', { query: q, limit: 5, show_text: 0 });
   out.push({ q, ms: Date.now() - t0, r });
-  console.log(`\n### ${q}  (${Date.now() - t0} ms)\n${r.slice(0, 1500)}`);
+  console.log(`\n### ${q}\n${r.replace(/ · https:\S+/g, '').split('\n').slice(2).join('\n')}`);
 }
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));
-const s = await call('mafteach_study', { question: 'why does a person need to fall before rising', shape: 'shiur' });
-console.log('\n### mafteach_study\n' + s.slice(0, 3000));
+
+
