@@ -7,7 +7,7 @@
   "compatibility_date": "2026-10-11",
   "workers_dev": true,
   "build": { "command": "bash scripts/cf-build.sh" },
-  // Files are served first; the Worker runs for /mcp, /health, /ask and the few files over 25 MB (redirected).
+  // Files are served first; the Worker runs for /mcp, /health, /ask, /search and the few files over 25 MB (redirected).
   "assets": { "directory": "./site", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
   // Cloudflare Workers AI, for /ask (short written answers in the reader's Mafteach search)
   "ai": { "binding": "AI" },
