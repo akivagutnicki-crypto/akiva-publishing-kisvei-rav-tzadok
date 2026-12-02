@@ -689,6 +689,7 @@ const TOOLS = [
         books: { type: 'array', items: { type: 'string' }, description: 'Limit to these books (titles as kisvei_list_books gives them).' },
         limit: { type: 'integer', minimum: 1, maximum: 50, default: 12, description: 'Number of paragraphs to return.' },
         show_text: { type: 'integer', minimum: 0, maximum: 6, default: 3, description: 'How many of the best results to show with their text.' },
+        weights: { type: 'object', description: 'Advanced (testing): fused-ranking weights {p, l, h, rrf, hal}.', properties: { p: { type: 'number' }, l: { type: 'number' }, h: { type: 'number' }, rrf: { type: 'number' }, hal: { type: 'number' } }, additionalProperties: false },
         mode: { type: 'string', enum: ['fused', 'meaning'], default: 'fused', description: 'fused (default): paragraphs by meaning combined with HaMafteach index lines by meaning and the index headings the question names. meaning: paragraphs by meaning only.' },
       },
       required: ['query'],
@@ -1961,14 +1962,14 @@ export async function readerSearch({ ai, siteOrigin, q, k, books }) {
   AI = ai; ORIGIN = siteOrigin;
   return fusedSearch({ ai, origin: siteOrigin, q, k, books, headings: await questionHeadings(q) });
 }
-async function meaningHits(query, books, k, mode = 'fused') {
+async function meaningHits(query, books, k, mode = 'fused', weights) {
   if (!AI) throw new ToolError('search by meaning runs on the Cloudflare server; it is not available here.');
   const found = books && books.length ? await findBooks(books) : null;
   if (found && !found.books.length) throw new ToolError(`No book matches ${found.unknown.join(', ')}; kisvei_list_books gives the titles.`);
   const titles = found ? found.books.map(b => b.title) : null;
   const hits = mode === 'meaning'
     ? await meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: titles })
-    : await fusedSearch({ ai: AI, origin: ORIGIN, q: query, k, books: titles, headings: await questionHeadings(query) });
+    : await fusedSearch({ ai: AI, origin: ORIGIN, q: query, k, books: titles, headings: await questionHeadings(query), weights });
   hits.unknown = found ? found.unknown : [];
   hits.mode = mode;
   return hits;
@@ -1976,8 +1977,8 @@ async function meaningHits(query, books, k, mode = 'fused') {
 async function textOf(ref, max_chars = 1600) {
   try { return await getText({ ref, view: 'both', include_notes: false, include_citations: false, max_chars }); } catch { return null; }
 }
-async function meaningTool({ query, books, limit, show_text, mode = 'fused' }) {
-  const hits = await meaningHits(query, books, limit, mode);
+async function meaningTool({ query, books, limit, show_text, mode = 'fused', weights }) {
+  const hits = await meaningHits(query, books, limit, mode, weights);
   if (!hits.length) return `Nothing found by meaning for "${query}".`;
   const out = [mode === 'meaning' ? `${hits.length} paragraphs closest in meaning to "${query}" (score 0–1, higher is closer):`
     : `${hits.length} passages for "${query}", ranked by combining meaning search over the paragraphs with HaMafteach HaShalem's index lines (higher is better). "Index:" gives the index line that points there:`, ''];

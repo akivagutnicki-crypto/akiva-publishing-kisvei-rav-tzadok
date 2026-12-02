@@ -1,0 +1,19 @@
+name: Tune fused search (live)
+on:
+  workflow_dispatch:
+    inputs:
+      questions: { description: 'questions file', default: 'tests/meaning/questions.json' }
+      grid: { description: 'JSON array of weight objects', required: true }
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ntests" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GRID: "${{ inputs.grid }}" }
+        run: OUT=tune.json node scripts/tune-fused.mjs ${{ inputs.questions }} "$GRID"
+      - uses: actions/upload-artifact@v4
+        with: { name: tune, path: tune.json }

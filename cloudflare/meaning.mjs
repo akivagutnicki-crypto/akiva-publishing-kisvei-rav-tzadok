@@ -104,9 +104,10 @@ function topK(vec, D, N, y, k, keep) {
   return top;
 }
 const sectionOf = ref => ref.replace(/:\d+$/, '');
-const RRF = 60;
+export const DEFAULT_WEIGHTS = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5 };
 // headings: Set of HaMafteach heading ids that the question names (found by the caller with the index's own matcher).
-export async function fusedSearch({ ai, origin, q, k = 20, books = null, headings = null, weights = { p: 1, l: 1, h: 1 } }) {
+export async function fusedSearch({ ai, origin, q, k = 20, books = null, headings = null, weights: W = {} }) {
+  const weights = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5, ...DEFAULT_WEIGHTS, ...W };
   if (!ai) throw new Error('Workers AI is not available here');
   const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
   let lx = null; try { lx = await loadLines(origin, IX_V); } catch {}
@@ -118,9 +119,9 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
   const sec = new Map();      // section -> {score, best paragraph, why: []}
   const add = (s, w, rank, extra) => {
     let o = sec.get(s); if (!o) sec.set(s, o = { section: s, fused: 0, sim: 0, ref: null, why: [] });
-    o.fused += w / (RRF + rank); if (extra) extra(o);
+    o.fused += w / (weights.rrf + rank); if (extra) extra(o);
   };
-  const halacha = r => (books && books.length) ? 1 : HALACHA.test(r) ? 0.5 : 1;
+  const halacha = r => (books && books.length) ? 1 : HALACHA.test(r) ? weights.hal : 1;
   let rank = 0; const seenP = new Set();
   for (const [i, s] of P) {
     const s0 = sectionOf(ix.refs[i]); if (seenP.has(s0)) continue; seenP.add(s0);
