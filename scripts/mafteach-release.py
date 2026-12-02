@@ -70,7 +70,7 @@ def _latest_publication():
     # starts ~40 workflows), so the last real publication can fall outside its newest 100.
     runs = []
     for wf in known:
-        runs += api('/actions/workflows/' + wf.rsplit('/', 1)[1] + '/runs?branch=main&status=completed&per_page=15')['workflow_runs']
+        runs += api('/actions/workflows/' + wf.rsplit('/', 1)[1] + '/runs?branch=main&status=success&per_page=30')['workflow_runs']
     for run in runs:
         if str(run['id']) == current_run or run['path'] not in known or run['status'] != 'completed' or run.get('conclusion') == 'skipped': continue
         jobs = api('/actions/runs/' + str(run['id']) + '/jobs?per_page=100')['jobs']
