@@ -1,0 +1,96 @@
+name: Publish Vayeishev newsletter and essay
+on:
+  push:
+    branches: [main]
+    paths:
+      - incoming/weekly-vayeishev-5787/**
+      - dist/library/blog/the-fly-the-frogs-and-the-flame/**
+      - dist/library/blog/pdfs/the-fly-the-frogs-and-the-flame-vayeishev*.pdf
+      - dist/library/blog/docs/the-fly-the-frogs-and-the-flame-vayeishev*.docx
+      - scripts/weekly-vayeishev-release.py
+      - .github/workflows/weekly-vayeishev-release.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[weekly-torah-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the exact article edition
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/sefer-studio-release.py
+            /scripts/weekly-vayeishev-release.py
+            /incoming/weekly-vayeishev-5787/
+            /dist/library/blog/the-fly-the-frogs-and-the-flame/
+            /dist/library/blog/pdfs/the-fly-the-frogs-and-the-flame-vayeishev*.pdf
+            /dist/library/blog/docs/the-fly-the-frogs-and-the-flame-vayeishev*.docx
+      - name: Identify the current complete Reader publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayeishev-release.py metadata
+      - name: Download the complete current Reader edition
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/weekly-baseline
+          merge-multiple: true
+      - name: Restore and preserve the complete current site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/weekly-vayeishev-release.py restore "$RUNNER_TEMP/weekly-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/weekly-baseline"
+      - name: Add the newsletter, essay, artwork and four downloads
+        run: |
+          python3 scripts/weekly-vayeishev-release.py apply
+          python3 scripts/weekly-vayeishev-release.py verify
+          node --check .weekly-vayeishev-site/library/sw.js
+      - name: Confirm the live edition has not changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayeishev-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the preserved Reader with the two new editions
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .weekly-vayeishev-site
+          retention-days: 14
+      - name: Recheck immediately before publishing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayeishev-release.py guard
+      - name: Publish Vayeishev newsletter and essay
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live articles and downloads
+        run: python3 scripts/weekly-vayeishev-release.py published
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-vayeishev-publication-evidence
+          path: weekly-vayeishev-*.json
+          if-no-files-found: warn
+          retention-days: 30
