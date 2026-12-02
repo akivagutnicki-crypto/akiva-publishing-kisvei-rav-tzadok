@@ -3,6 +3,7 @@ S = sys.argv[1]
 shutil.copy('dist/library/index.html', os.path.join(S, 'library/index.html'))
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'playwright'], check=True)
 subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True, stdout=subprocess.DEVNULL)
+import site, importlib; site.addsitedir(site.getusersitepackages()); importlib.invalidate_caches()
 from playwright.sync_api import sync_playwright
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=S)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
