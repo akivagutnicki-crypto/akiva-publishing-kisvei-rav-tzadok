@@ -29,13 +29,14 @@ const CALLS = [
   ['mafteach_lookup_source', { source: 'Bereishis 2:7' }, /Genesis 2:7/],
   ['mafteach_lookup_passage', { ref: 'Pri Tzaddik Vayechi 11' }, /Vayechi 11/],
   ['mafteach_search', { query: '"ויפח באפיו"' }, /Mafteach search/],
+  ['kisvei_meaning_search', { query: 'why does a person need to fall before rising', limit: 5, show_text: 1 }, /\d/],
 ];
 const fails = [], rows = [];
 try {
   const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'health-check', version: '1' } });
   if (init.status !== 200 || !init.j?.result) fails.push(`initialize: HTTP ${init.status} ${init.text.slice(0, 200)}`);
   const list = await rpc('tools/list', {});
-  const names = new Set((list.j?.result?.tools || []).map(t => t.name));
+  const names = new Set((list.j?.result?.tools || []).map(t => t.name)); globalThis.__names = names;
   if (names.size < 11) fails.push(`tools/list: ${names.size} tools`);
   for (const [name, args, expect] of CALLS) {
     let r;
@@ -47,6 +48,7 @@ try {
     else if (r.ms > SLOW_MS) fails.push(`${name} ${JSON.stringify(args)}: slow (${r.ms} ms)`);
   }
 } catch (e) { fails.push(`server unreachable: ${e.message}`); }
+console.log('tools: ' + [...(globalThis.__names||[])].join(', '));
 console.log(rows.join('\n'));
 if (fails.length) { console.log('\nMCP HEALTH CHECK FAILED:\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log(`\nMCP health: all ${CALLS.length + 2} calls OK`);
