@@ -114,6 +114,8 @@ jobs:
       - name: Publish the Parallels panel
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000   # GitHub Pages sometimes takes over 10 minutes to sync
 
       - name: Verify the new files are live
         run: python3 scripts/mafteach-release.py verify-live
