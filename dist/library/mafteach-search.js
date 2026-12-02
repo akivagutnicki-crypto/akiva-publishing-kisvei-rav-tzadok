@@ -12,8 +12,9 @@
   else root.AkivaMafteachSearch = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '20261102-mafteach-ask-v11';
+  const VERSION = '20261202-mafteach-fused-v12';
   let ASK_URL = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/ask';
+  let SEARCH_URL = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/search';
   let BASE = '../mcp-data/mafteach/';
   let PANEL_BASE = 'mafteach/';
   let LINKS_BASE = 'mafteach-links/';
@@ -22,7 +23,7 @@
   const load = url => { if (!memo.has(url)) { const p = loader(url); memo.set(url, p); p.catch(() => memo.delete(url)); } return memo.get(url); };
   const loadMaf = rel => load(BASE + rel);
   const loadShard = rel => loadMaf(rel).catch(() => []);
-  function configure(o = {}) { if (o.base) BASE = o.base; if (o.panelBase) PANEL_BASE = o.panelBase; if (o.linksBase) LINKS_BASE = o.linksBase; if (o.askUrl !== undefined) ASK_URL = o.askUrl; ANS = null; if (o.loader) loader = o.loader; memo.clear(); M = null; }
+  function configure(o = {}) { if (o.base) BASE = o.base; if (o.panelBase) PANEL_BASE = o.panelBase; if (o.linksBase) LINKS_BASE = o.linksBase; if (o.askUrl !== undefined) ASK_URL = o.askUrl; if (o.searchUrl !== undefined) SEARCH_URL = o.searchUrl; ANS = null; if (o.loader) loader = o.loader; memo.clear(); M = null; }
 
   // ------------------------------------------------------------ normalization (as cloudflare/mcp.mjs)
   function table() {
@@ -526,18 +527,32 @@ function phonLatin(s) {
     return [...byRef].map(([ref, ev]) => { ev.sort((a, b) => b[0] - a[0]); return { ref, score: ev.slice(0, 3).reduce((a, x) => a + x[0], 0), ev: ev.slice(0, 3).map(([, i]) => A.rows[i]) }; })
       .sort((a, b) => b.score - a.score).slice(0, limit);
   }
+  // The Worker's /search: paragraphs by meaning + HaMafteach lines by meaning + the headings the question names, fused per
+  // passage. Rows come back in the shape answerCardHTML and writeAnswer use; null when the server does not answer in time.
+  async function fusedLook(q, { limit = 8 } = {}) {
+    if (!SEARCH_URL || typeof fetch !== 'function') return null;
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), 9000);
+    try {
+      const r = await fetch(SEARCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: String(q).slice(0, 300), k: limit }), signal: ctl?.signal });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const list = (j.results || []).filter(x => x && x.ref).map(x => ({ ref: x.ref, fused: true, ev: (x.why || []).length ? x.why.map(w => [String(w), -1, [], 0, '']) : [['', -1, [], 0, '']] }));
+      return list.length ? list : null;
+    } catch { return null; } finally { if (timer) clearTimeout(timer); }
+  }
   const isQuestion = q => /\?|^(what|why|how|where|when|who|which|is|are|does|do|can|should|מה|למה|מדוע|איך|היכן|מי|האם)\b/i.test(String(q).trim()) || tokens(q).filter(x => x.keep).length >= 3;
   function answerCardHTML(M, q, list) {
     if (!list.length) return '';
     const items = list.map(({ ref, ev }, i) => {
       const T = ev[0][1] >= 0 ? M.byId.get(ev[0][1]) : null;
       return `<li><a class="maf-xref" href="${readLink(ref)}">${E(ref)}</a>${T ? ` <a class="maf-tag" style="text-transform:none;letter-spacing:0" href="${mafHash({ topic: T.id })}">${E(T.en)}</a>` : ''}${ev.some(r => r[3]) ? '<span class="maf-tag">treated at length</span>' : ''}
-        ${ev.slice(0, 2).map(r => `<div class="maf-why">${r[0] ? E(r[0]) : ''} <span class="maf-he" lang="he" style="opacity:.75">${E(r[4])}</span></div>`).join('')}</li>`;
+        ${ev.slice(0, 2).filter(r => r[0] || r[4]).map(r => `<div class="maf-why">${r[0] ? E(r[0]) : ''} <span class="maf-he" lang="he" style="opacity:.75">${E(r[4])}</span></div>`).join('')}</li>`;
     }).join('');
     return `<div class="maf-card maf-answer" data-answer><h2>Where to look</h2>
       <div class="maf-ai" data-ai hidden></div>
       <ol class="maf-list maf-answer-list">${items}</ol>
-      <p class="maf-meta">Ranked from HaMafteach HaShalem: the index lines that match your question, added up per passage. Open a passage to read it.</p></div>`;
+      <p class="maf-meta">${list[0].fused ? 'Ranked by combining HaMafteach HaShalem with a search by meaning over every paragraph of the library; under each passage, the index line that points to it. Open a passage to read it.' : 'Ranked from HaMafteach HaShalem: the index lines that match your question, added up per passage. Open a passage to read it.'}</p></div>`;
   }
   // A short written answer from these passages only (the worker's /ask, an AI model); every [Ref] becomes a link.
   async function writeAnswer(card, q, list) {
@@ -547,7 +562,7 @@ function phonLatin(s) {
       const passages = await Promise.all(list.slice(0, 6).map(async ({ ref, ev }) => {
         let text = '';
         try { const d = API.fetchText && await API.fetchText(ref); const x = excerpt(d, ref, 140); if (x) text = (x.en ? x.en + ' ' : '') + x.he; } catch {}
-        return { ref, lines: ev.slice(0, 3).map(r => (r[0] ? r[0] + ' — ' : '') + r[4]), text: text.slice(0, 1400) };
+        return { ref, lines: ev.slice(0, 3).map(r => [r[0], r[4]].filter(Boolean).join(' — ')), text: text.slice(0, 1400) };
       }));
       const r = await fetch(ASK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: String(q).slice(0, 300), passages }) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -955,7 +970,8 @@ function phonLatin(s) {
     const cards = [];
     let answerList = [], answerCard = '';
     if (isQuestion(q) || !(a.topics.length || a.source || a.parsha)) {
-      try { answerList = await whereToLook(q, a); } catch {}
+      answerList = (await fusedLook(q)) || [];
+      if (!answerList.length) try { answerList = await whereToLook(q, a); } catch {}
       if (answerList.length) answerCard = answerCardHTML(M, q, answerList);
     }
     if (a.source) cards.push(await sourceCard(M, a.source, corpus));
