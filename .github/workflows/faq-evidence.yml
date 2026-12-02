@@ -1,5 +1,9 @@
 name: FAQ evidence packs (live)
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      out: { description: 'output name on embed-data', default: 'faq-evidence.json' }
+permissions: { contents: write }
 jobs:
   gather:
     runs-on: ubuntu-latest
@@ -10,5 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/faq-evidence.mjs tests/faq/questions.json > evidence.json
-      - uses: actions/upload-artifact@v4
-        with: { name: evidence, path: evidence.json }
+      - run: |
+          git fetch -q origin +embed-data:refs/remotes/origin/embed-data
+          git worktree add -q data origin/embed-data
+          cp evidence.json data/${{ inputs.out }}
+          cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "FAQ evidence packs" && for i in 1 2 3 4; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && exit 0; sleep 10; done; exit 1
