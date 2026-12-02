@@ -1,0 +1,17 @@
+name: Shiur transcripts for the meaning search
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with: { sparse-checkout: "scripts/embeddings\nsources/mafteach/shiurim.json\ndist/library/audio/transcripts" }
+      - run: pip install -q python-docx
+      - run: |
+          git fetch -q origin +embed-data:refs/remotes/origin/embed-data
+          git worktree add -q data origin/embed-data
+          python3 scripts/embeddings/prep-shiurim.py sources/mafteach/shiurim.json dist/library data/shiurim-paragraphs.jsonl.gz
+          cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "Shiur transcript paragraphs for the meaning search" && git push -q origin HEAD:embed-data
