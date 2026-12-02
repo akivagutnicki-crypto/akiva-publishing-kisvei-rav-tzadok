@@ -8,7 +8,7 @@ Modes:
   guard           main and the live publication are still the pinned ones
   verify-live     the new files are being served
 """
-import hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request
+import urllib.error, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 REPO = 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok'
@@ -31,8 +31,13 @@ def digest(file):
 def api(route):
     headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
     if os.environ.get('GITHUB_TOKEN'): headers['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
-    with urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/' + REPO + route, headers=headers), timeout=60) as r:
-        return json.load(r)
+    for attempt in range(5):                     # GitHub's API answers 502/503 now and then
+        try:
+            with urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/' + REPO + route, headers=headers), timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == 4: raise
+            __import__('time').sleep(10 * (attempt + 1))
 
 
 def publishers():
