@@ -689,7 +689,7 @@ const TOOLS = [
         books: { type: 'array', items: { type: 'string' }, description: 'Limit to these books (titles as kisvei_list_books gives them).' },
         limit: { type: 'integer', minimum: 1, maximum: 50, default: 12, description: 'Number of paragraphs to return.' },
         show_text: { type: 'integer', minimum: 0, maximum: 6, default: 3, description: 'How many of the best results to show with their text.' },
-        weights: { type: 'object', description: 'Advanced (testing): fused-ranking weights {p, l, h, rrf, hal}.', properties: { p: { type: 'number' }, l: { type: 'number' }, h: { type: 'number' }, rrf: { type: 'number' }, hal: { type: 'number' } }, additionalProperties: false },
+        weights: { type: 'object', description: 'Advanced (testing): fused-ranking weights {p, l, h, rrf, hal}.', properties: { p: { type: 'number' }, l: { type: 'number' }, h: { type: 'number' }, rrf: { type: 'number' }, hal: { type: 'number' }, s: { type: 'number' } }, additionalProperties: false },
         mode: { type: 'string', enum: ['fused', 'meaning'], default: 'fused', description: 'fused (default): paragraphs by meaning combined with HaMafteach index lines by meaning and the index headings the question names. meaning: paragraphs by meaning only.' },
       },
       required: ['query'],
@@ -1984,6 +1984,7 @@ async function meaningTool({ query, books, limit, show_text, mode = 'fused', wei
     : `${hits.length} passages for "${query}", ranked by combining meaning search over the paragraphs with HaMafteach HaShalem's index lines (higher is better). "Index:" gives the index line that points there:`, ''];
   hits.forEach((h, i) => { out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`); for (const w of h.why || []) out.push(`   Index: ${w}`); });
   if (hits.unknown.length) out.push('', `(Not recognized as book titles, so not searched: ${hits.unknown.join(', ')})`);
+  if (hits.shiurim?.length) { out.push('', 'Shiurim that discuss this (Akiva Publishing transcripts):'); for (const x of hits.shiurim.slice(0, 5)) out.push(`- ${x.title}${x.speaker ? ' — ' + x.speaker : ''}${x.head ? ' · section "' + x.head + '"' : ''} · ${SITE_LIB + x.pdf}`); }
   if (mode !== 'meaning' && !hits.linesUsed) out.push('', `(HaMafteach index lines were not available for this search${hits.linesError ? ': ' + hits.linesError : ''}; ranked by meaning only.)`);
   for (const h of hits.slice(0, show_text)) { const t = await textOf(h.ref, 1400); if (t) out.push('', '---', t); }
   return out.join('\n');
@@ -1999,6 +2000,11 @@ async function study({ question, shape, books }) {
   for (const h of hits) { const b = bookOf(h.ref); if (seen.has(b)) continue; seen.add(b); best.push(h); if (best.length === 5) break; }
   out.push('', '## The strongest passages');
   for (const h of best) { const t = await textOf(h.ref, 1800); if (t) out.push('', t); }
+  if (hits.shiurim?.length) {
+    out.push('', '## Shiurim that discuss this (Akiva Publishing transcripts)');
+    for (const x of hits.shiurim.slice(0, 6)) out.push(`- ${x.title}${x.speaker ? ' — ' + x.speaker : ''}${x.head ? ' · section "' + x.head + '"' : ''} (paragraph ${x.para}) · ${SITE_LIB + x.pdf}`);
+    out.push('Cite a shiur by speaker and title, as a shiur; its ideas may be paraphrased, but quote the sefarim themselves only from kisvei_get_text.');
+  }
   out.push('', '## Parallels of the strongest');
   for (const h of best.slice(0, 2)) {
     try { out.push('', `### ${h.ref}`, await findParallels({ ref: h.ref.replace(/:\d+$/, ''), school: 'all', limit: 8, response_format: 'markdown' })); } catch {}

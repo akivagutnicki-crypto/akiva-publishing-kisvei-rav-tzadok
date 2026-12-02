@@ -83,6 +83,20 @@ async function loadLines(origin, v) {
   })().catch(e => { LX = null; throw e; });
   return LX;
 }
+let SX = null, SX_V = '';
+async function loadShiurim(origin, v) {
+  if (SX && SX_V === v) return SX;
+  SX_V = v;
+  SX = (async () => {
+    const q = '?v=' + encodeURIComponent(v);
+    const meta = await get(origin, 'shiurim/index.json' + q, 'json');
+    const [parts, info] = await Promise.all([Promise.all(meta.files.map(f => get(origin, 'shiurim/' + f + q))), get(origin, 'shiurim/' + meta.info + q, 'json')]);
+    const vec = new Int8Array(parts.reduce((a, p) => a + p.byteLength, 0)); let o = 0;
+    for (const p of parts) { vec.set(new Int8Array(p), o); o += p.byteLength; }
+    return { meta, vec, ...info };
+  })().catch(e => { SX = null; throw e; });
+  return SX;
+}
 function project(ix, raw) {
   const F = ix.meta.full, D = ix.meta.dims;
   let n = 0; for (let i = 0; i < F; i++) n += raw[i] * raw[i]; n = Math.sqrt(n) || 1;
@@ -105,10 +119,10 @@ function topK(vec, D, N, y, k, keep) {
 }
 const sectionOf = ref => ref.replace(/:\d+$/, '');
 // Tuned 2 Dec 2026 on the 150 index-worded questions, confirmed on the 150 reworded ones (top-5 70%→75%, first result 39%→55%).
-export const DEFAULT_WEIGHTS = { p: 0.5, l: 1.5, h: 0.5, rrf: 30, hal: 0.5 };
+export const DEFAULT_WEIGHTS = { p: 0.5, l: 1.5, h: 0.5, rrf: 30, hal: 0.5, s: 0.5 };
 // headings: Set of HaMafteach heading ids that the question names (found by the caller with the index's own matcher).
 export async function fusedSearch({ ai, origin, q, k = 20, books = null, headings = null, weights: W = {} }) {
-  const weights = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5, ...DEFAULT_WEIGHTS, ...W };
+  const weights = { ...DEFAULT_WEIGHTS, ...W };
   if (!ai) throw new Error('Workers AI is not available here');
   const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
   let lx = null, lxErr = null; try { lx = await loadLines(origin, IX_V); } catch (e) { lxErr = String(e?.message || e); }
@@ -143,8 +157,26 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
       }
     }
   }
+  // 4. the shiur transcripts: the closest paragraphs, best per shiur; a shiur on a passage also votes for that passage
+  let shiurim = [];
+  try {
+    const sx = await loadShiurim(origin, IX_V), SD = sx.meta.dims;
+    let n = 0; for (let j = 0; j < SD; j++) n += y[j] * y[j]; n = Math.sqrt(n) * 127 || 1;
+    const ys = new Float32Array(SD); for (let j = 0; j < SD; j++) ys[j] = y[j] * 127 / n;
+    const S = topK(sx.vec, SD, sx.s.length, ys, 60, null);
+    const best = new Map();
+    for (const [i, sc] of S) { const si = sx.s[i]; if (!best.has(si)) best.set(si, { i, sc }); }
+    let r3 = 0;
+    for (const [si, { i, sc }] of best) {
+      const m = sx.shiurs[si];
+      shiurim.push({ id: m.id, title: m.title, speaker: m.speaker, pdf: m.pdf, head: sx.heads[sx.h[i]], para: sx.k[i], score: Math.round(sc * 1000) / 1000 });
+      for (const ps of m.passages || []) if (inBooks(ps)) add(ps, weights.s * halacha(ps), r3, o => { if (o.why.length < 2) o.why.push('Taught in the shiur: ' + m.title + (m.speaker ? ' (' + m.speaker + ')' : '')); });
+      r3++;
+    }
+    shiurim = shiurim.slice(0, 8);
+  } catch {}
   const out = [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k)
     .map(o => ({ ref: o.ref || o.section, section: o.section, score: Math.round(o.fused * 10000) / 10000, why: o.why }));
-  out.linesUsed = lx ? lx.T.length : 0; out.linesError = lxErr;
+  out.linesUsed = lx ? lx.T.length : 0; out.linesError = lxErr; out.shiurim = shiurim;
   return out;
 }
