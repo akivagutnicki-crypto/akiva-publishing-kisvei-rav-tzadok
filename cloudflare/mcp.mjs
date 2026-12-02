@@ -1945,8 +1945,11 @@ async function mafBuild({ parsha, topic, shape = 'outline', per_sefer = 4, respo
 const bookOf = ref => ref.replace(/[ ,]+[\d:ab-]+$/, '').replace(/:\d+$/, '');
 async function meaningHits(query, books, k) {
   if (!AI) throw new ToolError('search by meaning runs on the Cloudflare server; it is not available here.');
-  const list = books && books.length ? (await findBooks(books)).map(b => b.title) : null;
-  return meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: list });
+  const found = books && books.length ? await findBooks(books) : null;
+  if (found && !found.books.length) throw new ToolError(`No book matches ${found.unknown.join(', ')}; kisvei_list_books gives the titles.`);
+  const hits = await meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: found ? found.books.map(b => b.title) : null });
+  hits.unknown = found ? found.unknown : [];
+  return hits;
 }
 async function textOf(ref, max_chars = 1600) {
   try { return await getText({ ref, view: 'both', include_notes: false, include_citations: false, max_chars }); } catch { return null; }
@@ -1956,6 +1959,7 @@ async function meaningTool({ query, books, limit, show_text }) {
   if (!hits.length) return `Nothing found by meaning for "${query}".`;
   const out = [`${hits.length} paragraphs closest in meaning to "${query}" (score 0–1, higher is closer):`, ''];
   hits.forEach((h, i) => out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`));
+  if (hits.unknown.length) out.push('', `(Not recognized as book titles, so not searched: ${hits.unknown.join(', ')})`);
   for (const h of hits.slice(0, show_text)) { const t = await textOf(h.ref, 1400); if (t) out.push('', '---', t); }
   return out.join('\n');
 }
