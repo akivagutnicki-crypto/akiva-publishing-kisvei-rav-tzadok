@@ -19,7 +19,7 @@ const book = r => r.replace(/[ ,]+[^ ,]*\d.*$/, '');
 const qs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const out = [];
 for (const [n, q] of qs.entries()) {
-  const t = await call('kisvei_meaning_search', { query: q.q, limit: 10, show_text: 0 });
+  const t = await call('kisvei_meaning_search', { query: q.q, limit: 10, show_text: 0, ...(q.books ? { books: q.books, mode: 'meaning' } : {}) });
   const hits = []; let cur = null;
   for (const l of t.split('\n')) {
     const m = l.match(/^\d+\. (.+?) — [\d.]+ ·/); if (m) { cur = { ref: m[1], why: [] }; hits.push(cur); continue; }
