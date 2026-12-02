@@ -17,7 +17,7 @@
   "Beit Yaakov on Torah": {
    "file": "beit-yaakov-on-torah.json",
    "passages": 646,
-   "bytes": 296045
+   "bytes": 300710
   },
   "Divrei Chalomot": {
    "file": "divrei-chalomot.json",
@@ -27,7 +27,7 @@
   "Divrei Soferim": {
    "file": "divrei-soferim.json",
    "passages": 37,
-   "bytes": 40960
+   "bytes": 41406
   },
   "Et HaOchel": {
    "file": "et-haochel.json",
@@ -37,7 +37,7 @@
   "Kometz HaMinchah": {
    "file": "kometz-haminchah.json",
    "passages": 189,
-   "bytes": 116543
+   "bytes": 116825
   },
   "Machshavot Charutz": {
    "file": "machshavot-charutz.json",
@@ -57,7 +57,7 @@
   "Ohr Zarua LaTzadik": {
    "file": "ohr-zarua-latzadik.json",
    "passages": 55,
-   "bytes": 40424
+   "bytes": 41069
   },
   "Poked Akarim": {
    "file": "poked-akarim.json",
@@ -67,7 +67,7 @@
   "Resisei Layla": {
    "file": "resisei-layla.json",
    "passages": 58,
-   "bytes": 80053
+   "bytes": 80618
   },
   "Sefer HaZikhronot": {
    "file": "sefer-hazikhronot.json",
@@ -77,7 +77,7 @@
   "Takanat HaShavin": {
    "file": "takanat-hashavin.json",
    "passages": 16,
-   "bytes": 14483
+   "bytes": 14790
   },
   "Toldos HaKohen": {
    "file": "toldos-hakohen.json",
@@ -87,12 +87,12 @@
   "Tzidkat HaTzadik": {
    "file": "tzidkat-hatzadik.json",
    "passages": 236,
-   "bytes": 30505
+   "bytes": 31260
   },
   "Dover Tzedek": {
    "file": "dover-tzedek.json",
    "passages": 15,
-   "bytes": 14721
+   "bytes": 14861
   },
   "Likkutei Maamarim": {
    "file": "likkutei-maamarim.json",
@@ -127,22 +127,22 @@
   "Peri Tzadik, Lech Lecha": {
    "file": "peri-tzadik-lech-lecha.json",
    "passages": 11,
-   "bytes": 6249
+   "bytes": 6569
   },
   "Peri Tzadik, Vayera": {
    "file": "peri-tzadik-vayera.json",
    "passages": 10,
-   "bytes": 5377
+   "bytes": 5655
   },
   "Peri Tzadik, Chayei Sara": {
    "file": "peri-tzadik-chayei-sara.json",
    "passages": 11,
-   "bytes": 25328
+   "bytes": 25462
   },
   "Peri Tzadik, Toldot": {
    "file": "peri-tzadik-toldot.json",
    "passages": 10,
-   "bytes": 11523
+   "bytes": 11664
   },
   "Peri Tzadik, Rosh Chodesh Kislev": {
    "file": "peri-tzadik-rosh-chodesh-kislev.json",
@@ -152,7 +152,7 @@
   "Peri Tzadik, Chanukah": {
    "file": "peri-tzadik-chanukah.json",
    "passages": 25,
-   "bytes": 16954
+   "bytes": 17088
   },
   "Peri Tzadik, Rosh Chodesh Shvat": {
    "file": "peri-tzadik-rosh-chodesh-shvat.json",
@@ -167,7 +167,7 @@
   "Peri Tzadik, Vayetzei": {
    "file": "peri-tzadik-vayetzei.json",
    "passages": 10,
-   "bytes": 11959
+   "bytes": 12106
   },
   "Peri Tzadik, Vayishlach": {
    "file": "peri-tzadik-vayishlach.json",
@@ -192,7 +192,7 @@
   "Peri Tzadik, Vayechi": {
    "file": "peri-tzadik-vayechi.json",
    "passages": 17,
-   "bytes": 6321
+   "bytes": 6457
   },
   "Peri Tzadik, Shemot": {
    "file": "peri-tzadik-shemot.json",
@@ -232,12 +232,12 @@
   "Peri Tzadik, Parshat Shekalim": {
    "file": "peri-tzadik-parshat-shekalim.json",
    "passages": 15,
-   "bytes": 7078
+   "bytes": 7279
   },
   "Peri Tzadik, Rosh Chodesh Adar": {
    "file": "peri-tzadik-rosh-chodesh-adar.json",
    "passages": 11,
-   "bytes": 7095
+   "bytes": 7360
   },
   "Peri Tzadik, Purim Katan": {
    "file": "peri-tzadik-purim-katan.json",
@@ -252,7 +252,7 @@
   "Peri Tzadik, Terumah": {
    "file": "peri-tzadik-terumah.json",
    "passages": 13,
-   "bytes": 7179
+   "bytes": 7330
   },
   "Peri Tzadik, Tetzaveh": {
    "file": "peri-tzadik-tetzaveh.json",
@@ -262,7 +262,7 @@
   "Peri Tzadik, Parshat Zachor": {
    "file": "peri-tzadik-parshat-zachor.json",
    "passages": 13,
-   "bytes": 6159
+   "bytes": 6313
   },
   "Peri Tzadik, Purim": {
    "file": "peri-tzadik-purim.json",
@@ -292,7 +292,7 @@
   "Peri Tzadik, Pekudei": {
    "file": "peri-tzadik-pekudei.json",
    "passages": 10,
-   "bytes": 4547
+   "bytes": 4676
   },
   "Peri Tzadik, Parshat HaChodesh": {
    "file": "peri-tzadik-parshat-hachodesh.json",
@@ -322,12 +322,12 @@
   "Peri Tzadik, Pesach": {
    "file": "peri-tzadik-pesach.json",
    "passages": 54,
-   "bytes": 18155
+   "bytes": 18292
   },
   "Peri Tzadik, Shmini": {
    "file": "peri-tzadik-shmini.json",
    "passages": 11,
-   "bytes": 19870
+   "bytes": 20125
   },
   "Peri Tzadik, Rosh Chodesh Iyar": {
    "file": "peri-tzadik-rosh-chodesh-iyar.json",
@@ -337,7 +337,7 @@
   "Peri Tzadik, Tazria": {
    "file": "peri-tzadik-tazria.json",
    "passages": 11,
-   "bytes": 15642
+   "bytes": 15792
   },
   "Peri Tzadik, Metzora": {
    "file": "peri-tzadik-metzora.json",
@@ -352,7 +352,7 @@
   "Peri Tzadik, Kedoshim": {
    "file": "peri-tzadik-kedoshim.json",
    "passages": 14,
-   "bytes": 19519
+   "bytes": 19682
   },
   "Peri Tzadik, Pesach Sheni": {
    "file": "peri-tzadik-pesach-sheni.json",
@@ -372,7 +372,7 @@
   "Peri Tzadik, Behar": {
    "file": "peri-tzadik-behar.json",
    "passages": 17,
-   "bytes": 24924
+   "bytes": 25054
   },
   "Peri Tzadik, Bechukotai": {
    "file": "peri-tzadik-bechukotai.json",
@@ -382,7 +382,7 @@
   "Peri Tzadik, Kuntres Amalah shel Torah": {
    "file": "peri-tzadik-kuntres-amalah-shel-torah.json",
    "passages": 6,
-   "bytes": 2309
+   "bytes": 2605
   },
   "Peri Tzadik, Bamidbar": {
    "file": "peri-tzadik-bamidbar.json",
@@ -392,27 +392,27 @@
   "Peri Tzadik, Rosh Chodesh Sivan": {
    "file": "peri-tzadik-rosh-chodesh-sivan.json",
    "passages": 5,
-   "bytes": 2744
+   "bytes": 2896
   },
   "Peri Tzadik, Shavuot": {
    "file": "peri-tzadik-shavuot.json",
    "passages": 26,
-   "bytes": 10086
+   "bytes": 10362
   },
   "Peri Tzadik, Nasso": {
    "file": "peri-tzadik-nasso.json",
    "passages": 19,
-   "bytes": 23999
+   "bytes": 24132
   },
   "Peri Tzadik, Beha'alotcha": {
    "file": "peri-tzadik-beha-alotcha.json",
    "passages": 14,
-   "bytes": 21272
+   "bytes": 21676
   },
   "Peri Tzadik, Sh'lach": {
    "file": "peri-tzadik-sh-lach.json",
    "passages": 15,
-   "bytes": 22272
+   "bytes": 22541
   },
   "Peri Tzadik, Rosh Chodesh Tammuz": {
    "file": "peri-tzadik-rosh-chodesh-tammuz.json",
@@ -432,7 +432,7 @@
   "Peri Tzadik, Balak": {
    "file": "peri-tzadik-balak.json",
    "passages": 15,
-   "bytes": 25104
+   "bytes": 25227
   },
   "Peri Tzadik, Pinchas": {
    "file": "peri-tzadik-pinchas.json",
@@ -447,7 +447,7 @@
   "Peri Tzadik, Masei": {
    "file": "peri-tzadik-masei.json",
    "passages": 15,
-   "bytes": 21699
+   "bytes": 22019
   },
   "Peri Tzadik, Rosh Chodesh Av": {
    "file": "peri-tzadik-rosh-chodesh-av.json",
@@ -467,7 +467,7 @@
   "Peri Tzadik, The Fifteenth of Av": {
    "file": "peri-tzadik-the-fifteenth-of-av.json",
    "passages": 6,
-   "bytes": 6287
+   "bytes": 6569
   },
   "Peri Tzadik, Eikev": {
    "file": "peri-tzadik-eikev.json",
@@ -492,7 +492,7 @@
   "Peri Tzadik, Ki Teitzei": {
    "file": "peri-tzadik-ki-teitzei.json",
    "passages": 17,
-   "bytes": 25290
+   "bytes": 25431
   },
   "Peri Tzadik, Ki Tavo": {
    "file": "peri-tzadik-ki-tavo.json",
@@ -507,12 +507,12 @@
   "Peri Tzadik, Rosh Hashanah": {
    "file": "peri-tzadik-rosh-hashanah.json",
    "passages": 28,
-   "bytes": 12319
+   "bytes": 12849
   },
   "Peri Tzadik, Vayeilech and Shabbat Shuvah": {
    "file": "peri-tzadik-vayeilech-and-shabbat-shuvah.json",
    "passages": 21,
-   "bytes": 7406
+   "bytes": 7701
   },
   "Peri Tzadik, Erev Yom Kippur": {
    "file": "peri-tzadik-erev-yom-kippur.json",
@@ -532,12 +532,12 @@
   "Peri Tzadik, Sukkot": {
    "file": "peri-tzadik-sukkot.json",
    "passages": 51,
-   "bytes": 10414
+   "bytes": 10570
   },
   "Sichat Malakhei HaSharet": {
    "file": "sichat-malakhei-hasharet.json",
    "passages": 28,
-   "bytes": 30560
+   "bytes": 30682
   },
   "Sichat Shedim": {
    "file": "sichat-shedim.json",
@@ -547,7 +547,7 @@
   "Sod Yesharim": {
    "file": "sod-yesharim.json",
    "passages": 68,
-   "bytes": 24991
+   "bytes": 25763
   },
   "Yisrael Kedoshim": {
    "file": "yisrael-kedoshim.json",
@@ -557,12 +557,12 @@
   "Tiferet Yosef": {
    "file": "tiferet-yosef.json",
    "passages": 49,
-   "bytes": 13314
+   "bytes": 14227
   },
   "Sha'ar HaEmunah VeYesod HaChasidut": {
    "file": "sha-ar-haemunah-veyesod-hachasidut.json",
    "passages": 53,
-   "bytes": 20046
+   "bytes": 20325
   },
   "Mei HaShiloach, Volume I": {
    "file": "mei-hashiloach-volume-i.json",
@@ -592,22 +592,22 @@
   "Beit Yaakov, Moadim": {
    "file": "beit-yaakov-moadim.json",
    "passages": 120,
-   "bytes": 40718
+   "bytes": 41131
   },
   "Beit Yaakov, Shemos": {
    "file": "beit-yaakov-shemos.json",
    "passages": 673,
-   "bytes": 261843
+   "bytes": 262259
   },
   "Beit Yaakov, Vayikra": {
    "file": "beit-yaakov-vayikra.json",
    "passages": 403,
-   "bytes": 203006
+   "bytes": 203852
   },
   "Ne'ot Deshe": {
    "file": "ne-ot-deshe.json",
    "passages": 61,
-   "bytes": 26218
+   "bytes": 26513
   },
   "Tiferet HaChanokhi": {
    "file": "tiferet-hachanokhi.json",
@@ -617,7 +617,7 @@
   "Ein HaTekhelet": {
    "file": "ein-hatekhelet.json",
    "passages": 38,
-   "bytes": 10649
+   "bytes": 10825
   },
   "Ptil Tekhelet": {
    "file": "ptil-tekhelet.json",
@@ -632,12 +632,12 @@
   "Orchot Chaim and Eser Milin": {
    "file": "orchot-chaim-and-eser-milin.json",
    "passages": 68,
-   "bytes": 19842
+   "bytes": 19996
   },
   "Otzar HaMelekh": {
    "file": "otzar-hamelekh.json",
    "passages": 32,
-   "bytes": 11822
+   "bytes": 12134
   },
   "Tiferet Tzvi, Part I": {
    "file": "tiferet-tzvi-part-i.json",
@@ -657,7 +657,7 @@
   "Sidrei Taharot, Kelim": {
    "file": "sidrei-taharot-kelim.json",
    "passages": 239,
-   "bytes": 50022
+   "bytes": 50165
   },
   "Torat Emet": {
    "file": "torat-emet.json",

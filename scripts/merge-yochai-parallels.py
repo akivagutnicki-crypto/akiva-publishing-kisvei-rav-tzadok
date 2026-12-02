@@ -6,7 +6,7 @@ import json, os, re
 D = 'dist/library/genre-parallels'
 y = json.load(open('sources/mafteach/yochai-parallels.json'))['passages']
 sp = json.load(open('sources/mafteach/sefaria-cited-parallels.json'))['passages'] if os.path.exists('sources/mafteach/sefaria-cited-parallels.json') else {}
-qp = json.load(open('sources/mafteach/quote-parallels.json'))['passages'] if os.path.exists('sources/mafteach/quote-parallels.json') else {}
+qp = json.load(open('sources/mafteach/quote-checked.json'))['passages'] if os.path.exists('sources/mafteach/quote-checked.json') else {}
 idx = json.load(open(f'{D}/index.json'))
 SHOW = {'Genesis': 'Bereishis', 'Exodus': 'Shemos', 'Leviticus': 'Vayikra', 'Numbers': 'Bamidbar', 'Deuteronomy': 'Devarim', 'Isaiah': 'Yeshayahu',
         'Jeremiah': 'Yirmiyahu', 'Ezekiel': 'Yechezkel', 'Psalms': 'Tehillim', 'Proverbs': 'Mishlei', 'Ecclesiastes': 'Koheles', 'Song of Songs': 'Shir HaShirim',
@@ -29,7 +29,7 @@ def load(k):
     return files[k][1]
 # drop earlier Yochai items everywhere
 for k in list(idx['books']):
-    for items in load(k)['passages'].values(): items[:] = [x for x in items if x[4] not in ('yochai', 'cites', 'quotes')]
+    for items in load(k)['passages'].values(): items[:] = [x for x in items if x[4] not in ('yochai', 'cites', 'quotes', 'teaching')]
 for src_, tier in ((y, 'yochai'), (sp, 'cites'), (qp, 'quotes')):
     for ref, leads in src_.items():
         k = key_of(ref)
@@ -39,7 +39,9 @@ for src_, tier in ((y, 'yochai'), (sp, 'cites'), (qp, 'quotes')):
         for sref, he, genre, via, *how in leads:
             if sref in have: continue
             why = f'Yochai: both cite {show(via)}' if tier == 'yochai' else f'quotes {how[1]} words of {show(via)}, which this passage quotes or cites' if tier == 'quotes' else f"{'quotes' if (how or ['quotes'])[0] == 'quotes' else 'cites'} {show(via)}, as this passage's note does (Sefaria's links)"
-            items.append([sref, he, genre, 1.0, tier, [], why]); have.add(sref); added += 1
+            t_ = 'teaching' if tier == 'quotes' and how and how[0] == 'teaching' else tier
+            if t_ == 'teaching': why = f'teaches the same point; both build on {show(via)}'
+            items.append([sref, he, genre, 1.0, t_, [], why]); have.add(sref); added += 1
 for k, (f, data) in files.items():
     p = f'{D}/{f}'
     json.dump(data, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
