@@ -2,13 +2,15 @@
  "model": "BAAI/bge-m3 (@cf/baai/bge-m3 for questions)",
  "full": 1024,
  "dims": 384,
- "count": 47552,
+ "count": 50454,
  "files": [
   "vectors-0.bin",
-  "vectors-1.bin"
+  "vectors-1.bin",
+  "vectors-2.bin"
  ],
  "pca": "pca.bin",
  "mean": "mean.bin",
  "refs": "refs.json",
- "variance_kept": 0.943
+ "variance_kept": 0.943,
+ "version": "5f3b03c2c956"
 }

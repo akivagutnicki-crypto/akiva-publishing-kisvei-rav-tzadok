@@ -12,7 +12,7 @@ D = int(os.environ.get('DIMS', '384'))
 refs, V = [], []
 drop = json.load(open(os.environ['DROP_BOOKS'])) if os.environ.get('DROP_BOOKS') else []
 newf = set(os.environ.get('REPLACE_FILES', '').split())
-gone = lambda r: any(r.startswith(b + ',') or r.startswith(b + ' ') for b in drop)
+gone = lambda r: any(r.startswith(b + ',') or __import__('re').match(__import__('re').escape(b) + r' \d', r) for b in drop)   # not 'Mei HaShiloach Yahrzeit…'
 seen = {}
 for f in sorted(files, key=lambda f: f in newf):          # earlier vectors first, replacements last
     for l in open(f):
