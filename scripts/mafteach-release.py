@@ -46,6 +46,22 @@ def publishers():
 
 
 def latest_publication():
+    """Wait until GitHub's run list has caught up with the newest Pages deployment, so a release never restores an
+    older publication than the one live (a release started minutes after another once rolled it back)."""
+    import time
+    from datetime import datetime
+    ts = lambda x: datetime.fromisoformat(x.replace('Z', '+00:00')).timestamp()
+    for attempt in range(12):
+        pub = _latest_publication()
+        ok = [d for d in api('/deployments?environment=github-pages&per_page=6')
+              if (api('/deployments/' + str(d['id']) + '/statuses?per_page=1') or [{}])[0].get('state') == 'success']   # failed tries don't count
+        newest = ts(ok[0]['created_at']) if ok else 0
+        if newest <= ts(pub['deployedAt']) + 300: return pub
+        print('A newer Pages deployment exists than the run list shows; waiting', flush=True); time.sleep(60)
+    raise AssertionError('The newest Pages deployment is not among the known publications; refusing an older baseline')
+
+
+def _latest_publication():
     """The run whose deploy-pages step most recently succeeded on main, and its github-pages artifact."""
     known = publishers()
     current_run = str(os.environ.get('GITHUB_RUN_ID', ''))

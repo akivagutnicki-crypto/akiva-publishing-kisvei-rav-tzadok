@@ -1,0 +1,26 @@
+name: Inspect the live publication (read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: 'path of a python script in the repo, run with the site folder as argv[1]', required: true }
+permissions: { contents: read, actions: read, deployments: read, pages: read }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - id: baseline
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: python3 scripts/mafteach-release.py metadata
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/site-art
+          merge-multiple: true
+      - run: |
+          mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/site-art/artifact.tar" -C "$RUNNER_TEMP/site"
+          python3 "${{ inputs.script }}" "$RUNNER_TEMP/site"
