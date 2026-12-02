@@ -1,0 +1,14 @@
+name: Evaluate meaning search (live)
+on: { workflow_dispatch: {} }
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "scripts\ntests" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: OUT=eval.json node scripts/eval-meaning.mjs tests/meaning/questions.json
+      - uses: actions/upload-artifact@v4
+        with: { name: eval, path: eval.json }
