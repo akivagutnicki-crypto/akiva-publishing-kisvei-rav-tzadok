@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       out: { description: 'output name on embed-data', default: 'faq-evidence.json' }
+      questions: { description: 'questions file', default: 'tests/faq/questions.json' }
 permissions: { contents: write }
 jobs:
   gather:
@@ -13,7 +14,7 @@ jobs:
         with: { sparse-checkout: "scripts\ntests" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/faq-evidence.mjs tests/faq/questions.json > evidence.json
+      - run: node scripts/faq-evidence.mjs ${{ inputs.questions }} > evidence.json
       - run: |
           git fetch -q origin +embed-data:refs/remotes/origin/embed-data
           git worktree add -q data origin/embed-data
