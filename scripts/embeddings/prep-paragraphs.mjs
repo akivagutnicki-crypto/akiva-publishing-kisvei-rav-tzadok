@@ -20,7 +20,7 @@ for (const book of catalog) {
       if (typeof p === 'string') he = p;
       else if (Array.isArray(p.p)) { he = p.p.map(x => Array.isArray(x) ? x[0] : x).join(' '); en = p.p.map(x => Array.isArray(x) ? (x[1] || '') : '').join(' '); }
       else { he = p.he || ''; en = p.en || ''; }
-      const t = (clean(he) + (en ? ' || ' + clean(en) : '')).slice(0, 1400);
+      const t = (clean(he) + (en ? ' || ' + clean(en) : '')).slice(0, Number(process.env.MAX_CHARS || 1400));
       if (t.length < 40) return;
       lines.push(JSON.stringify({ ref: `${n.ref}:${num}`, book: book.title, t })); chars += t.length;
     });

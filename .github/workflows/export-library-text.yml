@@ -1,0 +1,42 @@
+name: Export the full library text (for matching index entries)
+# Writes every library paragraph, untruncated, to embed-data/library-full-<n>.jsonl.gz (each under 10 MB).
+on: { workflow_dispatch: {} }
+permissions: { contents: write, actions: read, deployments: read, pages: read }
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - id: baseline
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: python3 scripts/mafteach-release.py metadata
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/site-art
+          merge-multiple: true
+      - run: |
+          mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/site-art/artifact.tar" -C "$RUNNER_TEMP/site"
+          MAX_CHARS=200000 node scripts/embeddings/prep-paragraphs.mjs "$RUNNER_TEMP/site/library" "$RUNNER_TEMP/full.jsonl.gz"
+          git fetch -q origin +embed-data:refs/remotes/origin/embed-data
+          git worktree add -q data origin/embed-data
+          python3 - "$RUNNER_TEMP/full.jsonl.gz" <<'PY'
+          import gzip, sys
+          rows = gzip.open(sys.argv[1], 'rt').read().split('\n'); n = 0; part = []; size = 0
+          def flush():
+              global n, part, size
+              if part: gzip.open(f'data/library-full-{n}.jsonl.gz', 'wt').write('\n'.join(part)); n += 1; part = []; size = 0
+          for r in rows:
+              part.append(r); size += len(r.encode())
+              if size > 30_000_000: flush()
+          flush(); print('parts', n)
+          PY
+          cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "Full library text for index matching"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
