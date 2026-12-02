@@ -26,6 +26,8 @@ export async function embed(ai, text) {
   return v;
 }
 // -> [{ref, score}] best first. books: optional list of title prefixes to keep.
+const FRONT = /(?:Approbations?|Haskamo|Notice|Title Page|Public Appeal|Colophon|Chronology|Sources|Bibliography|Introduction of the Publisher|Publisher's|Table of Contents)(?:[ ,:]|$)/i;
+const HALACHA = /^(?:Sidrei Taharot|Otzar HaMelekh|Tiferet Tzvi)/;
 export async function meaningSearch({ ai, origin, q, k = 20, books = null, exclude = null }) {
   if (!ai) throw new Error('Workers AI is not available here');
   const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
@@ -35,6 +37,10 @@ export async function meaningSearch({ ai, origin, q, k = 20, books = null, exclu
   for (let i = 0; i < F; i++) { const x = raw[i] / n - ix.mean[i]; if (x) for (let j = 0, b = i * D; j < D; j++) y[j] += x * ix.pca[b + j]; }
   let yn = 0; for (let j = 0; j < D; j++) yn += y[j] * y[j]; yn = Math.sqrt(yn) * 127 || 1;
   const keep = books && books.length ? r => books.some(b => r === b || r.startsWith(b + ' ') || r.startsWith(b + ',') || r.startsWith(b + ':')) : null;
+  // Front matter (approbations, notices, title pages, chronologies, source lists) never answers a question.
+  const skip = r => FRONT.test(r);
+  // Halachic works answer halachic questions; for a general question they get a small handicap unless asked for by name.
+  const handicap = keep ? (() => 0) : (r => HALACHA.test(r) ? 0.03 : 0);
   const top = [];   // small sorted list, best first
   const N = ix.refs.length, vec = ix.vec;
   for (let r = 0, b = 0; r < N; r++, b += D) {
@@ -42,7 +48,9 @@ export async function meaningSearch({ ai, origin, q, k = 20, books = null, exclu
     s /= yn;
     if (top.length < k * 3 || s > top[top.length - 1].score) {
       const ref = ix.refs[r];
-      if ((keep && !keep(ref)) || (exclude && exclude(ref))) continue;
+      if ((keep && !keep(ref)) || (exclude && exclude(ref)) || skip(ref)) continue;
+      s -= handicap(ref);
+      if (top.length >= k * 3 && s <= top[top.length - 1].score) continue;
       top.push({ ref, score: s }); top.sort((a, c) => c.score - a.score); if (top.length > k * 3) top.pop();
     }
   }
