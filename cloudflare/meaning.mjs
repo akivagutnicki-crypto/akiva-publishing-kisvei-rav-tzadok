@@ -104,7 +104,8 @@ function topK(vec, D, N, y, k, keep) {
   return top;
 }
 const sectionOf = ref => ref.replace(/:\d+$/, '');
-export const DEFAULT_WEIGHTS = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5 };
+// Tuned 2 Dec 2026 on the 150 index-worded questions, confirmed on the 150 reworded ones (top-5 70%→75%, first result 39%→55%).
+export const DEFAULT_WEIGHTS = { p: 0.5, l: 1.5, h: 0.5, rrf: 30, hal: 0.5 };
 // headings: Set of HaMafteach heading ids that the question names (found by the caller with the index's own matcher).
 export async function fusedSearch({ ai, origin, q, k = 20, books = null, headings = null, weights: W = {} }) {
   const weights = { p: 1, l: 1, h: 1, rrf: 60, hal: 0.5, ...DEFAULT_WEIGHTS, ...W };
@@ -137,7 +138,7 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
       for (const [i] of list) {
         for (const si of lx.r[i]) {
           const s0 = lx.sections[si]; if (seenL.has(s0) || !inBooks(s0)) continue; seenL.add(s0);
-          add(s0, w * halacha(s0), r2++, o => { if (o.why.length < 2 && lx.en[i] && !o.why.includes(lx.en[i])) o.why.push(lx.en[i]); });
+          add(s0, w * halacha(s0), r2++, o => { if (o.why.length < 2 && lx.en[i] && !lx.en[i].includes('[?]') && !o.why.includes(lx.en[i])) o.why.push(lx.en[i]); });
         }
       }
     }
