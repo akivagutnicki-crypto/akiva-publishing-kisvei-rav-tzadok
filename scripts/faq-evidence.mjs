@@ -30,7 +30,7 @@ for (const [n, q] of qs.entries()) {
   for (const h of hits) {
     if (texts.length >= 4) break;
     const b = book(h.ref); if (seen.has(b)) continue; seen.add(b);
-    const x = await call('kisvei_get_text', { ref: h.ref, view: 'both', include_notes: false, include_citations: false, max_chars: 1500 });
+    const x = await call('kisvei_get_text', { ref: h.ref, view: 'both', include_notes: false, include_citations: false, max_chars: 2000 });
     if (x && !/^Error|not found/i.test(x)) texts.push({ ref: h.ref, text: x.replace(/^Reader: .*$/m, '').replace(/\n{3,}/g, '\n\n').slice(0, 1500) });
   }
   out.push({ n, theme: q.theme, q: q.q, hits, shiurim, texts });
