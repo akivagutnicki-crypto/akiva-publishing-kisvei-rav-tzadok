@@ -18,6 +18,7 @@ with sync_playwright() as p:
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:8765/library/#/read/{ref}'); pg.wait_for_timeout(6000)
         print(name, 'errors', errs[:3], 'il sections', pg.locator('.sec.il').count())
+        if pg.locator('.seg-il').count(): pg.locator('.seg-il').first.scroll_into_view_if_needed(); pg.wait_for_timeout(500)
         out(name, pg.screenshot(type='jpeg', quality=55))
         m = pg.locator('.seg-il .footnote-marker').first
         print(name, 'marker count', m.count())

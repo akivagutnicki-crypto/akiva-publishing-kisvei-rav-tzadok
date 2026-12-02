@@ -277,8 +277,8 @@ body.panel-open .text{max-width:860px}
 .text[data-layout="flow"] .seg-il .ph{display:inline;padding:0;border:0;margin:0}
 .text[data-layout="flow"] .seg-il .ph-he{display:inline;unicode-bidi:isolate;direction:rtl;text-align:right;font-weight:400;font-size:calc(1.3rem * var(--fs));line-height:1.85}
 .text[data-layout="flow"] .seg-il .ph-en{display:inline;margin:0;color:var(--ink);font-weight:700;font-size:calc(1.08rem * var(--fs));line-height:1.85}
-.text[data-layout="flow"] .seg-il .ph-he::after{content:" \2013 ";unicode-bidi:isolate;direction:ltr;font-weight:400;color:var(--muted)}
-.text[data-layout="flow"] .seg-il .ph-en::after{content:" \2013 ";font-weight:400;color:var(--muted)}
+.text[data-layout="flow"] .seg-il .ph-en::before{content:" \2013  ";font-weight:400;color:var(--muted)}
+.text[data-layout="flow"] .seg-il .ph-en::after{content:" \2013  ";font-weight:400;color:var(--muted)}
 .text[data-layout="flow"] .seg-il .ph:last-child .ph-en::after{content:""}
 .text[data-layout="flow"] .seg-il .reader-footnote,.text[data-layout="flow"] .seg-il i.footnote{display:none!important}
 .text[data-layout="flow"] .seg-il .source-paragraph{display:block;margin:0 0 .9em}
