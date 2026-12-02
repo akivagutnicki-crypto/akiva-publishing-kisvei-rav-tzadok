@@ -9,7 +9,9 @@ def one(text, old, new):
     return text.replace(old, new)
 def patch(text):
     if 'data-v="flow">Paragraph' in text: return text
-    text = one(text, '<button data-v="inter">Interlinear</button>', '<button data-v="inter">Interlinear</button><button data-v="flow">Paragraph</button>')
+    a = text.index('data-pref="layout">'); b = '<button data-v="inter">Interlinear</button>'
+    k = text.index(b, a); assert k - a < 80, 'layout buttons not where expected'
+    text = text[:k + len(b)] + '<button data-v="flow">Paragraph</button>' + text[k + len(b):]
     text = one(text, '.segment-annotations-label{', CSS + '.segment-annotations-label{')
     text = one(text, "      if (fn && fn.classList.contains('footnote')) {\n", CLICK + "      if (fn && fn.classList.contains('footnote')) {\n")
     text = one(text, 'function closeOpenFootnotes(keep) {', DIALOG + 'function closeOpenFootnotes(keep) {')
