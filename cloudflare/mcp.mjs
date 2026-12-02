@@ -215,6 +215,25 @@ async function textAt(book, indices) {
   return { book, paras, byRef: R.byRef, partial: true };
 }
 const range = (from, count) => Array.from({ length: count }, (_, i) => from + i);
+// A section's paragraphs. The catalog stores where each section starts; when a book's text is rebuilt (new editions
+// added) those positions can go stale and point into another section (Pri Tzaddik Sukkos 1 once opened Purim 5).
+// So check that the paragraphs belong to the section, and if not, find them by their refs, in the section's edition.
+const ofSec = (p, sec) => p && (p.r === sec.ref || p.r.startsWith(sec.ref + ':'));
+async function secParas(book, sec) {
+  const t = await textAt(book, range(sec.first, sec.count));
+  const paras = t.paras.slice(sec.first, sec.first + sec.count);
+  if (paras.length && paras.every(p => ofSec(p, sec))) return { t, paras };
+  const R = await refIndex(book);
+  const all = R ? null : t.paras;
+  const idx = R ? R.r.flatMap((r, i) => (r === sec.ref || r.startsWith(sec.ref + ':')) ? [i] : []) : all.flatMap((p, i) => ofSec(p, sec) ? [i] : []);
+  if (!idx.length) return { t, paras };
+  const t2 = R ? await textAt(book, idx) : t;
+  let found = idx.map(i => t2.paras[i]).filter(Boolean);
+  const same = found.filter(p => !!p.p === !!sec.il);        // the study edition has phrase pairs; the Lublin Hebrew has text
+  if (same.length) found = same;
+  const seen = new Set(); found = found.filter(p => !seen.has(p.r) && seen.add(p.r));
+  return { t: t2, paras: found };
+}
 
 // Titles people write in other transliterations (most variants are already caught by skel()).
 const TITLE_ALIASES = {
@@ -826,8 +845,7 @@ async function getText({ ref, view, include_notes, include_citations, edition, m
   const r = await resolveRef(ref, edition);
   if (r.error) throw new ToolError(r.error + (r.suggest?.length ? ` Try: ${r.suggest.slice(0, 15).join('; ')}.` : ''));
   const { book, sec } = r;
-  const t = await textAt(book, range(sec.first, sec.count));
-  let paras = t.paras.slice(sec.first, sec.first + sec.count);
+  let { t, paras } = await secParas(book, sec);
   if (r.from != null) {
     const sel = paras.filter(p => { const n = +p.r.slice(p.r.search(/\d+$/)); return n >= r.from && n <= r.to; });
     if (!sel.length) {
@@ -1315,8 +1333,7 @@ async function findCiting({ source, books: bookNames, offset, limit, response_fo
 async function getCited({ ref, edition, response_format }) {
   const r = await resolveRef(ref, edition);
   if (r.error) throw new ToolError(r.error + (r.suggest?.length ? ` Try: ${r.suggest.slice(0, 15).join('; ')}.` : ''));
-  const t = await textAt(r.book, range(r.sec.first, r.sec.count));
-  let paras = t.paras.slice(r.sec.first, r.sec.first + r.sec.count);
+  let { t, paras } = await secParas(r.book, r.sec);
   if (r.from != null) paras = paras.filter(p => { const n = +p.r.match(/\d+$/)[0]; return n >= r.from && n <= r.to; });
   const rows = paras.map(p => ({ ref: p.r, cites: (p.c || []).map(([source, category]) => ({ source, category })) }));
   const total = rows.reduce((n, x) => n + x.cites.length, 0);
@@ -1335,8 +1352,7 @@ const readerSlug = slug => (slug === 'mei-hashiloach' ? 'mei-ha-shiloach' : slug
 async function findParallels({ ref, school, limit, response_format }) {
   const r = await resolveRef(ref, undefined);
   if (r.error) throw new ToolError(r.error + (r.suggest?.length ? ` Try: ${r.suggest.slice(0, 15).join('; ')}.` : ''));
-  const t = await textAt(r.book, range(r.sec.first, r.sec.count));
-  let paras = t.paras.slice(r.sec.first, r.sec.first + r.sec.count);
+  let { t, paras } = await secParas(r.book, r.sec);
   if (r.from != null) paras = paras.filter(p => { const n = +p.r.match(/\d+$/)[0]; return n >= r.from && n <= r.to; });
   let data, words;
   try { [data, words] = await Promise.all([load(`parallels/${readerSlug(r.book.slug)}.json`), load('parallels/words.json')]); }
