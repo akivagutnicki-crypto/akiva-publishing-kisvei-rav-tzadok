@@ -175,8 +175,21 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
     }
     shiurim = shiurim.slice(0, 8);
   } catch {}
-  const out = [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k)
-    .map(o => ({ ref: o.ref || o.section, section: o.section, score: Math.round(o.fused * 10000) / 10000, why: o.why }));
+  const top = [...sec.values()].sort((a, b) => b.fused - a.fused).slice(0, k);
+  // A section found through an index line or a shiur: point to its paragraph closest to the question (refs are sorted).
+  for (const o of top) {
+    if (o.ref) continue;
+    const pre = o.section + ':'; let lo = 0, hi = ix.refs.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (ix.refs[m] < pre) lo = m + 1; else hi = m; }
+    let bi = -1, bs = -Infinity;
+    for (let i = lo; i < ix.refs.length && ix.refs[i].startsWith(pre); i++) {
+      if (!/^\d+$/.test(ix.refs[i].slice(pre.length))) continue;
+      let sc = 0; for (let j = 0, b = i * D; j < D; j++) sc += ix.vec[b + j] * y[j];
+      if (sc > bs) { bs = sc; bi = i; }
+    }
+    if (bi >= 0) o.ref = ix.refs[bi];
+  }
+  const out = top.map(o => ({ ref: o.ref || o.section, section: o.section, score: Math.round(o.fused * 10000) / 10000, why: o.why }));
   out.linesUsed = lx ? lx.T.length : 0; out.linesError = lxErr; out.shiurim = shiurim;
   return out;
 }

@@ -26,12 +26,19 @@ for (const [n, q] of qs.entries()) {
     const w = l.match(/^\s+Index: (.+)$/); if (w && cur) cur.why.push(w[1]);
   }
   const shiurim = [...t.matchAll(/^- (.+?) · (https:\S+)$/gm)].map(m => ({ label: m[1], url: m[2] }));
-  const texts = [], seen = new Set();
+  const texts = [], perBook = new Map();
   for (const h of hits) {
     if (texts.length >= 4) break;
-    const b = book(h.ref); if (seen.has(b)) continue; seen.add(b);
+    const b = book(h.ref); if ((perBook.get(b) || 0) >= 2) continue;
     const x = await call('kisvei_get_text', { ref: h.ref, view: 'both', include_notes: false, include_citations: false, max_chars: 2000 });
-    if (x && !/^Error|not found/i.test(x)) texts.push({ ref: h.ref, text: x.replace(/^Reader: .*$/m, '').replace(/\n{3,}/g, '\n\n').slice(0, 1500) });
+    if (!x || /^Error/i.test(x)) continue;
+    const lines = x.split('\n'); const at = lines.findIndex(l => l.startsWith('[' + h.ref + ']'));
+    const body = (at >= 0 ? lines.slice(at + 1) : lines.filter(l => !/^(#|Ref:|Edition:|Also in|Reader:|\*\*)/.test(l))).join('\n').replace(/\[\d+\]/g, '');
+    const parts = body.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+    const he = parts.filter(t => /[\u05d0-\u05ea]/.test(t) && !/[a-z]{4}/i.test(t)).join(' ').slice(0, 700);
+    const en = parts.filter(t => /[a-z]{4}/i.test(t) && !/stopped at the length limit/.test(t)).join(' ').slice(0, 800);
+    if (!he && !en) continue;
+    texts.push({ ref: h.ref, he, en }); perBook.set(b, (perBook.get(b) || 0) + 1);
   }
   out.push({ n, theme: q.theme, q: q.q, hits, shiurim, texts });
   console.error(n, q.q.slice(0, 50), hits.length, shiurim.length, texts.length);
