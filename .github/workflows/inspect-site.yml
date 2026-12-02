@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: 'path of a python script in the repo, run with the site folder as argv[1]', required: true }
-permissions: { contents: read, actions: read, deployments: read, pages: read }
+permissions: { contents: write, actions: read, deployments: read, pages: read }
 jobs:
   inspect:
     runs-on: ubuntu-latest
@@ -24,3 +24,7 @@ jobs:
       - run: |
           mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/site-art/artifact.tar" -C "$RUNNER_TEMP/site"
           python3 "${{ inputs.script }}" "$RUNNER_TEMP/site"
+      - run: |
+          git fetch -q origin +embed-data:refs/remotes/origin/embed-data && git worktree add -q ed origin/embed-data
+          mkdir -p ed/preview-shots && cp /tmp/shots/*.jpg ed/preview-shots/ && cd ed && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm "preview shots" && git push -q origin HEAD:embed-data

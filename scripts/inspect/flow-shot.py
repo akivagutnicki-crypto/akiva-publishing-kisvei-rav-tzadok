@@ -7,8 +7,9 @@ import site, importlib; site.addsitedir(site.getusersitepackages()); importlib.i
 from playwright.sync_api import sync_playwright
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=S)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+os.makedirs('/tmp/shots', exist_ok=True)
 def out(name, png):
-    print('SHOT', name, base64.b64encode(png).decode())
+    open(f'/tmp/shots/{name}.jpg', 'wb').write(png); print('SHOT', name, len(png))
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, ref, w, h in [('tzidkas', 'Tzidkat_HaTzadik_2', 1280, 900), ('pri-mobile', 'Peri_Tzadik,_Vayechi_1', 420, 900)]:
@@ -19,7 +20,9 @@ with sync_playwright() as p:
         print(name, 'errors', errs[:3], 'il sections', pg.locator('.sec.il').count())
         out(name, pg.screenshot(type='jpeg', quality=55))
         m = pg.locator('.seg-il .footnote-marker').first
+        print(name, 'marker count', m.count())
         if m.count():
+            print(name, 'markers', pg.locator('.seg-il .footnote-marker').count(), 'visible', m.is_visible())
             m.click(); pg.wait_for_timeout(800)
             print(name, 'dialog open', pg.locator('#noteDialog[open]').count())
             out(name + '-note', pg.screenshot(type='jpeg', quality=55))
