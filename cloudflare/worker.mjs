@@ -1,6 +1,7 @@
 // Cloudflare Workers entry point for Akiva Publishing's existing read-only MCP server.
 // The searchable texts remain published by GitHub Pages (same content as the reader).
 import mcp from './mcp.mjs';
+import { meaningSearch, MEANING_MODEL } from './meaning.mjs';
 import ocr from './ocr.mjs';
 import providerOcr, { PROVIDER_OCR_PATH } from './provider-ocr.mjs';
 import audio, { AUDIO_PATH } from './audio.mjs';
@@ -82,6 +83,31 @@ async function ask(request, env) {
   return new Response(out, { headers });
 }
 
+// ---- /search: paragraphs closest in meaning to a question (cloudflare/meaning.mjs), for the reader's Mafteach search.
+async function searchMeaning(request, env) {
+  const headers = { ...corsHeaders(request), 'Content-Type': 'application/json; charset=utf-8' };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (request.method !== 'POST') return new Response(JSON.stringify({ error: 'POST a question' }), { status: 405, headers });
+  if (!env.AI) return new Response(JSON.stringify({ error: 'AI is not enabled for this Worker' }), { status: 503, headers });
+  let body; try { body = JSON.parse((await request.text()).slice(0, 4000)); } catch { return new Response(JSON.stringify({ error: 'bad JSON' }), { status: 400, headers }); }
+  const q = String(body.q || '').trim().slice(0, 300);
+  const k = Math.max(1, Math.min(50, +body.k || 20));
+  const books = Array.isArray(body.books) ? body.books.slice(0, 40).map(String) : null;
+  if (q.length < 2) return new Response(JSON.stringify({ error: 'need a question' }), { status: 400, headers });
+  const key = new Request('https://meaning-cache.akiva/' + encodeURIComponent(JSON.stringify([q, k, books])));
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(await hit.text(), { headers });
+  try {
+    const results = await meaningSearch({ ai: env.AI, origin: env.MCP_SITE_ORIGIN, q, k, books });
+    const out = JSON.stringify({ results, model: MEANING_MODEL });
+    if (cache) await cache.put(key, new Response(out, { headers: { 'Cache-Control': 'max-age=86400' } }));
+    return new Response(out, { headers });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: 'search unavailable' }), { status: 503, headers });
+  }
+}
+
 import bigFiles from './big-files.json' with { type: 'json' };
 
 // Shiur recordings kept in R2 (bucket akiva-audio). Public, read-only, with byte ranges for seeking.
@@ -135,6 +161,7 @@ export default {
     if (pathname === '/sefer-studio-api/ocr') return ocr.fetch(request, env);
     if (pathname === '/health' && request.method === 'GET') return health(env);
     if (pathname === '/ask' || pathname === '/ask/') return ask(request, env);
+    if (pathname === '/search' || pathname === '/search/') return searchMeaning(request, env);
     const big = bigFiles[decodeURIComponent(pathname).replace(/^\/+/, '')];
     if (big) return Response.redirect(RELEASE + encodeURIComponent(big), 302);
     if (pathname === '/' && request.method === 'GET') {
@@ -150,6 +177,7 @@ export default {
     }
     return mcp(request, {
       siteOrigin: env.MCP_SITE_ORIGIN,
+      ai: env.AI,
       // Avoid background full-index warmup on Cloudflare's free per-request CPU budget.
       disableWarm: true,
       waitUntil: promise => context.waitUntil(promise),

@@ -1,6 +1,8 @@
 // Kisvei Rav Tzadok Library: an MCP (Model Context Protocol) server for the texts in the library reader.
 //
 // Add https://<this site>/mcp to Claude as a custom connector. There is no sign-in; every tool is read-only:
+//   kisvei_meaning_search        paragraphs closest in meaning to a question (every sefer; open model bge-m3)
+//   mafteach_study               everything on a question, for a detailed answer or a shiur
 //   kisvei_list_books            the books, editions and licenses
 //   kisvei_get_contents          a book's table of contents, with refs
 //   kisvei_get_text              exact text of a section or paragraphs (Hebrew/English phrase pairs, notes)
@@ -30,7 +32,9 @@ HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is s
 
 // ---------------------------------------------------------------- data
 
+import { meaningSearch } from "./meaning.mjs";
 let ORIGIN = '';
+let AI = null;            // Cloudflare Workers AI binding (meaning search), passed by the Worker
 const cache = new Map();
 function load(file) {
   let p = cache.get(file);
@@ -673,6 +677,39 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'Shiur, blog and parsha builder', ...RO },
+  },
+  {
+    name: 'kisvei_meaning_search',
+    title: 'Search by meaning',
+    description: 'Find passages by what they mean, not by their words: a question or an idea in English, Hebrew or transliteration ("why can sins become merits", "the light of Chanukah and the Oral Torah", "שמחה בעבודת השם"). Every paragraph of every sefer in the library is searched with an open multilingual model (bge-m3). Returns paragraph refs best first with a similarity score, and the text of the first few. Use kisvei_search when the exact words are known; use this when they are not. Open each passage with kisvei_get_text before quoting it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'The question or idea, in any language.' },
+        books: { type: 'array', items: { type: 'string' }, description: 'Limit to these books (titles as kisvei_list_books gives them).' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 12, description: 'Number of paragraphs to return.' },
+        show_text: { type: 'integer', minimum: 0, maximum: 6, default: 3, description: 'How many of the best results to show with their text.' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Search by meaning', ...RO },
+  },
+  {
+    name: 'mafteach_study',
+    title: 'Study a question in depth',
+    description: 'Gather everything the library holds on a question, for a detailed answer or a shiur: the paragraphs closest in meaning across every sefer (grouped by sefer and school), the full text of the strongest, and the parallels of the strongest in Kisvei Rav Tzadok, Izhbitz-Radzin and the wider tradition. Then answer from these passages only, quoting each exactly with its ref (open any you quote with kisvei_get_text), or, for shape "shiur", lay out an opening question, the sources in teaching order with Hebrew and English, the thread that joins them and questions for discussion. Use mafteach_build for a parsha or Yom Tov, and this for a question or idea.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        question: { type: 'string', description: 'The question or idea, in any language.' },
+        shape: { type: 'string', enum: ['answer', 'shiur'], default: 'answer', description: 'answer: material for a detailed written answer; shiur: material and a plan for a shiur.' },
+        books: { type: 'array', items: { type: 'string' }, description: 'Limit to these books.' },
+      },
+      required: ['question'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Study a question in depth', ...RO },
   },
 ];
 
@@ -1904,7 +1941,49 @@ async function mafBuild({ parsha, topic, shape = 'outline', per_sefer = 4, respo
   return out.join('\n');
 }
 
+// ---- kisvei_meaning_search / mafteach_study (cloudflare/meaning.mjs)
+const bookOf = ref => ref.replace(/[ ,]+[\d:ab-]+$/, '').replace(/:\d+$/, '');
+async function meaningHits(query, books, k) {
+  if (!AI) throw new ToolError('search by meaning runs on the Cloudflare server; it is not available here.');
+  const list = books && books.length ? (await findBooks(books)).map(b => b.title) : null;
+  return meaningSearch({ ai: AI, origin: ORIGIN, q: query, k, books: list });
+}
+async function textOf(ref, max_chars = 1600) {
+  try { return await getText({ ref, view: 'both', include_notes: false, include_citations: false, max_chars }); } catch { return null; }
+}
+async function meaningTool({ query, books, limit, show_text }) {
+  const hits = await meaningHits(query, books, limit);
+  if (!hits.length) return `Nothing found by meaning for "${query}".`;
+  const out = [`${hits.length} paragraphs closest in meaning to "${query}" (score 0–1, higher is closer):`, ''];
+  hits.forEach((h, i) => out.push(`${i + 1}. ${h.ref} — ${h.score} · ${readerLink(h.ref)}`));
+  for (const h of hits.slice(0, show_text)) { const t = await textOf(h.ref, 1400); if (t) out.push('', '---', t); }
+  return out.join('\n');
+}
+async function study({ question, shape, books }) {
+  const hits = await meaningHits(question, books, 30);
+  if (!hits.length) return `Nothing found by meaning for "${question}".`;
+  const by = new Map();
+  for (const h of hits) { const b = bookOf(h.ref); if (!by.has(b)) by.set(b, []); by.get(b).push(h); }
+  const out = [`# Study: ${question}`, '', `## Closest passages by meaning, by sefer (${hits.length})`];
+  for (const [b, L] of by) out.push(`- **${b}**: ${L.map(h => `${h.ref} (${h.score})`).join('; ')}`);
+  const best = []; const seen = new Set();
+  for (const h of hits) { const b = bookOf(h.ref); if (seen.has(b)) continue; seen.add(b); best.push(h); if (best.length === 5) break; }
+  out.push('', '## The strongest passages');
+  for (const h of best) { const t = await textOf(h.ref, 1800); if (t) out.push('', t); }
+  out.push('', '## Parallels of the strongest');
+  for (const h of best.slice(0, 2)) {
+    try { out.push('', `### ${h.ref}`, await findParallels({ ref: h.ref.replace(/:\d+$/, ''), school: 'all', limit: 8, response_format: 'markdown' })); } catch {}
+  }
+  out.push('', '## How to use this',
+    shape === 'shiur'
+      ? 'Build the shiur from these passages: an opening question; 4–8 sources in teaching order, each with its Hebrew and English quoted exactly (open each with kisvei_get_text); the thread that joins them; and questions for discussion. Name every source by its ref.'
+      : 'Answer from these passages only. Quote each exactly as kisvei_get_text returns it, with its ref; say where the passages differ; end with the passages to read inside. Do not add sources that are not here unless you have opened them.');
+  return out.join('\n');
+}
+
 const HANDLERS = {
+  kisvei_meaning_search: meaningTool,
+  mafteach_study: study,
   mafteach_build: mafBuild,
   mafteach_find_topic: mafFindTopic,
   mafteach_lookup_source: mafLookupSource,
@@ -2032,6 +2111,7 @@ function warm() {
 
 export default async (req, context) => {
   ORIGIN = context?.siteOrigin || process.env.MCP_SITE_ORIGIN || new URL(req.url).origin;
+  AI = context?.ai || null;
   const res = await handle(req);
   if (req.method === 'POST' && res.status < 300 && !warming && !context?.disableWarm && typeof context?.waitUntil === 'function') context.waitUntil(warm());
   return res;
