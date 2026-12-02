@@ -120,7 +120,7 @@ export async function fusedSearch({ ai, origin, q, k = 20, books = null, heading
     let o = sec.get(s); if (!o) sec.set(s, o = { section: s, fused: 0, sim: 0, ref: null, why: [] });
     o.fused += w / (RRF + rank); if (extra) extra(o);
   };
-  const halacha = r => (books && books.length) ? 0 : HALACHA.test(r) ? 0.5 : 1;
+  const halacha = r => (books && books.length) ? 1 : HALACHA.test(r) ? 0.5 : 1;
   let rank = 0; const seenP = new Set();
   for (const [i, s] of P) {
     const s0 = sectionOf(ix.refs[i]); if (seenP.has(s0)) continue; seenP.add(s0);
