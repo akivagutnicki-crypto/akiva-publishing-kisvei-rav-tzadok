@@ -1,7 +1,7 @@
 import os, sys, shutil, subprocess, base64, time, threading, http.server, functools
 S = sys.argv[1]
 sys.path.insert(0, 'scripts'); import reader_flow
-f = os.path.join(S, 'library/index.html'); open(f, 'w').write(reader_flow.patch(open(f).read())); print('patched live page')
+f = os.path.join(S, 'library/index.html'); t = reader_flow.patch(open(f).read()); open(f, 'w').write(t); print('patched live page')
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'playwright'], check=True)
 subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True, stdout=subprocess.DEVNULL)
 import site, importlib; site.addsitedir(site.getusersitepackages()); importlib.invalidate_caches()
