@@ -1,0 +1,25 @@
+import os, sys, shutil, subprocess, base64, time, threading, http.server, functools
+S = sys.argv[1]
+shutil.copy('dist/library/index.html', os.path.join(S, 'library/index.html'))
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'playwright'], check=True)
+subprocess.run([sys.executable, '-m', 'playwright', 'install', '--with-deps', 'chromium'], check=True, stdout=subprocess.DEVNULL)
+from playwright.sync_api import sync_playwright
+H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=S)
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+def out(name, png):
+    print('SHOT', name, base64.b64encode(png).decode())
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for name, ref, w, h in [('tzidkas', 'Tzidkat_HaTzadik_2', 1280, 900), ('pri-mobile', 'Peri_Tzadik,_Vayechi_1', 420, 900)]:
+        pg = b.new_page(viewport={'width': w, 'height': h})
+        pg.add_init_script("localStorage.setItem('rtl.lang','\"bi\"');localStorage.setItem('rtl.layout','\"flow\"')")
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(f'http://127.0.0.1:8765/library/#/read/{ref}'); pg.wait_for_timeout(6000)
+        print(name, 'errors', errs[:3], 'il sections', pg.locator('.sec.il').count())
+        out(name, pg.screenshot(type='jpeg', quality=55))
+        m = pg.locator('.seg-il .footnote-marker').first
+        if m.count():
+            m.click(); pg.wait_for_timeout(800)
+            print(name, 'dialog open', pg.locator('#noteDialog[open]').count())
+            out(name + '-note', pg.screenshot(type='jpeg', quality=55))
+    b.close()
