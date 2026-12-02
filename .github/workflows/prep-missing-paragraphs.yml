@@ -45,6 +45,22 @@ jobs:
           open('data/coverage-report.txt', 'w').write('\n'.join(rep) + '\n')
           with gzip.open('data/paragraphs-extra.jsonl.gz', 'wt') as f:
               f.write('\n'.join(json.dumps(r, ensure_ascii=False) for r in extra))
+          # Every sefer with a new or a renumbered paragraph is embedded again in full (v2 inputs: English first, then Hebrew),
+          # so no stale vector stays under a ref whose text has changed.
+          now = {x['ref'] for x in rows}
+          stale = [r for r in have if r not in now]
+          ts = sorted({x['book'] for x in rows}, key=len, reverse=True)
+          bookof = lambda r: next((t for t in ts if r.startswith(t + ',') or r.startswith(t + ' ')), None)
+          changed = {r['book'] for r in extra} | {bookof(r) for r in stale}
+          changed.discard(None)
+          def v2(r):
+              he, _, en = r['t'].partition(' || ')
+              return {**r, 't': (en[:900] + ' || ' + he[:600]) if en else he[:1400]}
+          upd = [v2(r) for r in rows if r['book'] in changed]
+          with gzip.open('data/paragraphs-update.jsonl.gz', 'wt') as f:
+              f.write('\n'.join(json.dumps(r, ensure_ascii=False) for r in upd))
+          json.dump(sorted(changed), open('data/paragraphs-update-books.json', 'w'), ensure_ascii=False, indent=1)
+          print('stale', len(stale), 'changed books', len(changed), sorted(changed), 'to embed', len(upd))
           print('\n'.join(rep)); print('new paragraphs', len(extra))
           PY
           cd data && git config user.name "github-actions" && git config user.email "actions@github.com"
