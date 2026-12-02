@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: scripts }
+        with: { sparse-checkout: "scripts\ntests" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: OUT=probe.json node scripts/probe-meaning.mjs ${{ inputs.questions }}
