@@ -15,9 +15,13 @@ GUARDS = ['index.html', 'library/index.html', 'library/sw.js', 'library/data/cat
 START, END = '/* panel-preview:start */', '/* panel-preview:end */'
 ANCHOR = "/* The Android wrapper intentionally blocks third-party cookies."
 
+DIRS = ['accuracy', 'meaning']     # meaning/: the meaning-search index read by the Worker's /search and the connector
 def assets():
-    d = Path('dist/library/accuracy')
-    return ['accuracy/' + str(p.relative_to(d)) for p in sorted(d.rglob('*')) if p.is_file()] if d.exists() else []
+    out = []
+    for name in DIRS:
+        d = Path('dist/library') / name
+        if d.exists(): out += [name + '/' + str(p.relative_to(d)) for p in sorted(d.rglob('*')) if p.is_file()]
+    return out
 
 def allowed():
     return {'library/index.html', 'library/sw.js'} | {'library/' + x for x in assets()}

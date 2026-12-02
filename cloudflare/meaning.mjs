@@ -1,0 +1,50 @@
+// Search by meaning over every reader paragraph. The paragraphs were embedded with the open model BAAI/bge-m3 in GitHub
+// Actions (scripts/embeddings/), reduced to 384 dimensions and stored as int8 in library/meaning/; the question is embedded
+// here with the same model on Cloudflare Workers AI, so nothing leaves Cloudflare.
+export const MEANING_MODEL = '@cf/baai/bge-m3';
+let IX = null;
+async function get(origin, path, kind) {
+  const r = await fetch(origin + '/library/meaning/' + path, { cf: { cacheTtl: 86400, cacheEverything: true } });
+  if (!r.ok) throw new Error('meaning index: ' + path + ' ' + r.status);
+  return kind === 'json' ? r.json() : r.arrayBuffer();
+}
+export function loadMeaning(origin) {
+  IX = IX || (async () => {
+    const meta = await get(origin, 'index.json', 'json');
+    const [parts, pca, mean, refs] = await Promise.all([
+      Promise.all(meta.files.map(f => get(origin, f))), get(origin, meta.pca), get(origin, meta.mean), get(origin, meta.refs, 'json')]);
+    const vec = new Int8Array(parts.reduce((a, p) => a + p.byteLength, 0)); let o = 0;
+    for (const p of parts) { vec.set(new Int8Array(p), o); o += p.byteLength; }
+    return { meta, vec, pca: new Float32Array(pca), mean: new Float32Array(mean), refs };
+  })().catch(e => { IX = null; throw e; });
+  return IX;
+}
+export async function embed(ai, text) {
+  const r = await ai.run(MEANING_MODEL, { text: [String(text).slice(0, 2000)] });
+  const v = r?.data?.[0] || r?.response?.[0];
+  if (!v || v.length < 100) throw new Error('no embedding');
+  return v;
+}
+// -> [{ref, score}] best first. books: optional list of title prefixes to keep.
+export async function meaningSearch({ ai, origin, q, k = 20, books = null, exclude = null }) {
+  if (!ai) throw new Error('Workers AI is not available here');
+  const [ix, raw] = await Promise.all([loadMeaning(origin), embed(ai, q)]);
+  const F = ix.meta.full, D = ix.meta.dims;
+  let n = 0; for (let i = 0; i < F; i++) n += raw[i] * raw[i]; n = Math.sqrt(n) || 1;
+  const y = new Float32Array(D);
+  for (let i = 0; i < F; i++) { const x = raw[i] / n - ix.mean[i]; if (x) for (let j = 0, b = i * D; j < D; j++) y[j] += x * ix.pca[b + j]; }
+  let yn = 0; for (let j = 0; j < D; j++) yn += y[j] * y[j]; yn = Math.sqrt(yn) * 127 || 1;
+  const keep = books && books.length ? r => books.some(b => r === b || r.startsWith(b + ' ') || r.startsWith(b + ',') || r.startsWith(b + ':')) : null;
+  const top = [];   // small sorted list, best first
+  const N = ix.refs.length, vec = ix.vec;
+  for (let r = 0, b = 0; r < N; r++, b += D) {
+    let s = 0; for (let j = 0; j < D; j++) s += vec[b + j] * y[j];
+    s /= yn;
+    if (top.length < k * 3 || s > top[top.length - 1].score) {
+      const ref = ix.refs[r];
+      if ((keep && !keep(ref)) || (exclude && exclude(ref))) continue;
+      top.push({ ref, score: s }); top.sort((a, c) => c.score - a.score); if (top.length > k * 3) top.pop();
+    }
+  }
+  return top.slice(0, k).map(t => ({ ref: t.ref, score: Math.round(t.score * 1000) / 1000 }));
+}
