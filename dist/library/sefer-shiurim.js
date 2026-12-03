@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'sefer-shiurim-20261203-teitelbaum';
+  const V = 'sefer-shiurim-20261203-audio-os';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -20,8 +20,12 @@
   ]).then(([map, idx, cat, titles]) => {
     const byId = new Map(idx.map(t => [t.id, {...t, src: t.audio ? R2 + t.audio : ''}]));
     for (const t of cat.tracks || []) if (!byId.has(t.id)) byId.set(t.id, {...t, src: t.audio || ''});
-    for (const [id, about] of Object.entries(titles || {})) if (byId.has(id)) byId.get(id).about = about;
-    return {map, byId};
+    for (const [id, about] of Object.entries(titles || {})) if (typeof about === 'string' && byId.has(id)) byId.get(id).about = about;
+    // Where each shiur sits in the sefarim, for the os label in the Audio section.
+    const refsOf = new Map();
+    for (const [ref, ids] of Object.entries(map)) for (const id of ids) (refsOf.get(id) || refsOf.set(id, []).get(id)).push(ref);
+    for (const [id, twin] of Object.entries((titles || {})._same || {})) if (!refsOf.has(id) && refsOf.has(twin)) refsOf.set(id, refsOf.get(twin));
+    return {map, byId, titles: titles || {}, refsOf};
   }).catch(e => { data = null; throw e; }));
 
   // "Peri Tzadik, Chanukah 15" -> "Pri Tzaddik, Chanukah · Os Tes-Vav"
@@ -78,6 +82,39 @@
   }
 
   const render = P.render, mount = P.mount;
+  // Audio section: give each shiur its descriptive title and the os it teaches.
+  const osOf = (D, id) => [...new Set((D.refsOf.get(id) || []).map(osLabel).filter(Boolean))].join('; ');
+  const titleOf = (D, id) => typeof D.titles[id] === 'string' ? D.titles[id] : '';
+  const decorate = D => {
+    document.querySelectorAll('a.al-row[href^="#/audio/shiur/"]:not([data-sl])').forEach(a => {
+      a.dataset.sl = '1';
+      const id = decodeURIComponent(a.getAttribute('href').slice('#/audio/shiur/'.length));
+      const t = titleOf(D, id), os = osOf(D, id);
+      const strong = a.querySelector('strong'), meta = a.querySelector('.al-row-meta');
+      if (t && strong) strong.textContent = t;
+      if (os && meta) meta.textContent = os + ' · ' + meta.textContent;
+    });
+    const m = /^#\/audio\/shiur\/([^/?#]+)/.exec(location.hash);
+    const h1 = m && document.querySelector('h1.al-title:not([data-sl])');
+    if (h1) {
+      h1.dataset.sl = '1';
+      const id = decodeURIComponent(m[1]), t = titleOf(D, id), os = osOf(D, id);
+      if (t) h1.textContent = t;
+      const meta = h1.nextElementSibling;
+      if (os && meta && meta.classList.contains('al-row-meta')) meta.textContent = os + ' · ' + meta.textContent;
+    }
+  };
+  let queued = false;
+  const watch = () => {
+    if (queued || !document.querySelector('a.al-row:not([data-sl]), h1.al-title:not([data-sl])')) return;
+    queued = true;
+    requestAnimationFrame(() => load().then(D => { queued = false; decorate(D); }, () => { queued = false; }));
+  };
+  if (typeof MutationObserver === 'function' && document.body) {
+    new MutationObserver(watch).observe(document.body, {childList: true, subtree: true});
+    watch();
+  }
+
   P.render = ref => render(ref) + `<div class="sefer-shiurim" data-ref="${esc(ref)}" hidden></div>`;
   P.mount = section => {
     const first = mount(section); let gone = false; const cleanups = [];
