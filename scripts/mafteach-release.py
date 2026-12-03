@@ -17,7 +17,7 @@ STATE = Path('mafteach-release-state.json')
 PANEL_V = '20261202-same-teaching-v14'
 SEARCH_V = '20261202-mafteach-faq-v19'
 NEW_DIRS = ['library/mafteach', 'library/ml-parallels', 'library/genre-parallels', 'library/genre-reverse', 'library/mafteach-links']
-ALLOWED = re.compile(r'^(index\.html|editions/tzidkas-hatzaddik[^/]*|editions/tzidkas-hatzaddik-pages/page-\d\d\.webp|editions/sample\.(js|html)|library/editions/sample\.html|library/index\.html|library/sw\.js|library/mafteach-panel\.js|library/mafteach-search\.js|library/(mafteach|ml-parallels|genre-parallels|genre-reverse|mafteach-links)/.+|mcp-data/mafteach/.+|mcp-data/search/.+|mcp-data/text-chunks/.+|library/data/peri-tzadik/(16[6-9]|17[0-9]|18[0-6]|80[1-9]|810|toc|links)\.json|library/data/(catalog|files)\.json|library/data/cited/[a-z0-9-]+\.json|mcp-data/(catalog|text/peri-tzadik)\.json)$')   # + the reviewed Chayei Sarah edition
+ALLOWED = re.compile(r'^(index\.html|editions/tzidkas-hatzaddik[^/]*|editions/tzidkas-hatzaddik-pages/page-\d\d\.webp|editions/sample\.(js|html)|library/editions/sample\.html|library/index\.html|library/sw\.js|library/mafteach-panel\.js|library/mafteach-search\.js|library/(mafteach|ml-parallels|genre-parallels|genre-reverse|mafteach-links)/.+|mcp-data/mafteach/.+|mcp-data/search/.+|mcp-data/text-chunks/.+|library/data/peri-tzadik/(16[6-9]|17[0-9]|18[0-6]|80[1-9]|810|toc|links)\.json|library/data/(catalog|files)\.json|library/data/sod-yesharim/\d+\.json|library/data/cited/[a-z0-9-]+\.json|mcp-data/(catalog|text/peri-tzadik)\.json)$')   # + the reviewed Chayei Sarah edition
 MAX_BYTES = 10_000_000
 
 
@@ -199,6 +199,9 @@ def apply(site):
         print('Sefer Bereishis edition is live: the earlier Chayei Sarah, Toldos and Vayetzei overlays are superseded.')
     # the Tzidkas HaTzaddik two-volume section on the homepage: scripts/tzidkas-homepage/apply.py
     subprocess.run([sys.executable, 'scripts/tzidkas-homepage/apply.py', str(site)], check=True)
+    # Sod Yesharim maamar headlines and paragraph sub-headlines (scripts/sod-yesharim/build_headings.py -> scripts/sod_yesharim_headings.py)
+    if Path('sources/akiva/emes-yesharim-editions/sod-yesharim-headings.json').exists():
+        import sod_yesharim_headings; sod_yesharim_headings.apply(site)
     after = inventory(site)
     changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
     removed = [k for k in before if k not in after]
@@ -238,13 +241,14 @@ elif mode == 'guard':
 elif mode == 'verify-live':
     for name in ('library/mafteach-panel.js', 'library/mafteach-search.js', 'library/mafteach/index.json', 'library/ml-parallels/index.json',
                  'library/genre-parallels/index.json', 'library/mafteach-links/topics-01.json', 'mcp-data/mafteach/glossary.json',
-                 'library/data/peri-tzadik/168.json'):
+                 'library/data/peri-tzadik/168.json', 'library/data/sod-yesharim/8.json'):
         for k in range(20):
             try:
                 with urllib.request.urlopen(PUBLIC + name + '?check=' + str(time.time_ns()), timeout=60) as r:
                     body = r.read()
                     assert r.status == 200
                     if name.endswith('/168.json'): assert 'Parallels beyond the library'.encode() in body, 'old Chayei Sarah still live'
+                    if name.endswith('sod-yesharim/8.json'): assert '§ Maamar'.encode() in body, 'Sod Yesharim headings not live yet'
                     print('live:', name); break
             except Exception:
                 time.sleep(15)
