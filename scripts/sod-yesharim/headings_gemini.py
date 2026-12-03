@@ -7,7 +7,7 @@ Reads sources/akiva/emes-yesharim-editions/Sod_Yesharim.part{1,2}.json.gz. Draft
 import json, os, sys, gzip, time, re, urllib.request, urllib.error
 
 KEY = os.environ['GEMINI_API_KEY']; API = 'https://generativelanguage.googleapis.com'
-MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-latest,gemini-2.5-flash,gemini-flash-lite-latest,gemini-2.5-flash-lite').split(',') if m]
+MODELS = [m for m in os.environ.get('GEMINI_MODELS', 'gemini-flash-lite-latest,gemini-3.1-flash-lite,gemini-flash-latest,gemini-2.5-flash-lite').split(',') if m]
 OUT = sys.argv[1]
 PROMPT = """You are an editor of Akiva Publishing's Hebrew-English edition of Sod Yesharim by Rabbi Gershon Henoch Leiner of Radzin (Izhbitz-Radzin chassidus), section: {section}.
 The original print runs each section as one continuous stream of paragraphs. Several separate maamarim (discourses, often from different Shabbosos or years) follow one another with no marking. Your job is to mark where each maamar begins and to give clear headings.
@@ -37,7 +37,8 @@ def call(model, prompt):
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf-8', 'replace')[:300]
             if e.code == 429: raise RuntimeError(('daily:' if 'PerDay' in body or 'per day' in body else 'rate:') + body)
-            if e.code in (500, 503) and attempt < 5: time.sleep(20 * (attempt + 1)); continue
+            if e.code in (500, 503) and attempt < 1: time.sleep(10); continue
+            if e.code == 404: raise RuntimeError('gone:' + body)
             raise RuntimeError(f'{e.code}: {body}')
         except Exception:
             if attempt < 5: time.sleep(15); continue
@@ -60,7 +61,7 @@ def ask(prompt, ns):
                 return got, m
             except RuntimeError as e:
                 s = str(e)
-                if s.startswith('daily'): dead.add(m); print('  daily limit:', m, flush=True)
+                if s.startswith('daily') or s.startswith('gone'): dead.add(m); print('  dropped:', m, s[:60], flush=True)
                 elif s.startswith('rate'): time.sleep(30)
                 else: print('  ', m, s[:150], flush=True)
             except Exception as e:
@@ -100,7 +101,7 @@ for s in secs:
     size = 0
     for it in paras:
         L = sum(len(x[1]) for x in it['p'])
-        if chunk and size + L > 24000: flush(chunk); chunk, size = [], 0
+        if chunk and size + L > 60000: flush(chunk); chunk, size = [], 0
         chunk.append(it); size += L
     flush(chunk)
 print('done', sum(len(v) for v in out.values()), 'paragraphs')
