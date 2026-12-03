@@ -29,10 +29,10 @@ jobs:
           mkdir -p /tmp/ed/sy-headings
       - name: Draft
         run: |
-          python3 scripts/sod-yesharim/headings_gemini.py /tmp/ed/sy-headings/drafts.json &
+          python3 -u scripts/sod-yesharim/headings_gemini.py /tmp/ed/sy-headings/drafts.json > /tmp/ed/sy-headings/log.txt 2>&1 &
           PID=$!
-          while kill -0 $PID 2>/dev/null; do sleep 600; ( cd /tmp/ed && git add -A sy-headings && git -c user.name=gh -c user.email=gh@x commit -q -m "Sod Yesharim heading drafts (progress)" && for i in 1 2 3; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && break; sleep 5; done ) || true; done
-          wait $PID
+          while kill -0 $PID 2>/dev/null; do sleep 150; ( cd /tmp/ed && git add -A sy-headings && git -c user.name=gh -c user.email=gh@x commit -q -m "Sod Yesharim heading drafts (progress)" && for i in 1 2 3; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && break; sleep 5; done ) || true; done
+          wait $PID; S=$?; tail -40 /tmp/ed/sy-headings/log.txt; exit $S
       - name: Save
         if: always()
         run: |
