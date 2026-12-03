@@ -1,0 +1,75 @@
+name: Publish passage-to-shiur links while preserving the existing reader
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the passage-link files
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /dist/library/sefer-shiurim.js
+            /dist/library/audio/sefer-shiurim.json
+            /dist/library/audio/shiur-titles.json
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sefer-shiurim-links-release.py metadata
+      - name: Download the current complete publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/links-baseline
+          merge-multiple: true
+      - name: Restore the published site and add the passage links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/sefer-shiurim-links-release.py restore "$RUNNER_TEMP/links-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/links-baseline"
+          python3 scripts/sefer-shiurim-links-release.py apply
+          python3 scripts/sefer-shiurim-links-release.py verify
+          node --check .sefer-shiurim-links-site/library/sefer-shiurim.js
+      - name: Recheck the current publication before upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sefer-shiurim-links-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the complete preserved site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .sefer-shiurim-links-site
+          retention-days: 14
+      - name: Publish the passage links
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the live passage links
+        run: python3 scripts/sefer-shiurim-links-release.py published

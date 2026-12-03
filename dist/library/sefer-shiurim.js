@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'sefer-shiurim-20261201b';
+  const V = 'sefer-shiurim-20261203-titles';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -12,13 +12,39 @@
   let data = null;
   const load = () => data || (data = Promise.all([
     fetch('audio/sefer-shiurim.json?v=' + V).then(r => r.json()),
-    fetch('audio/shiurim-transcripts.json?v=' + V).then(r => r.json())
-  ]).then(([map, idx]) => ({map, byId: new Map(idx.map(t => [t.id, t]))})).catch(e => { data = null; throw e; }));
+    fetch('audio/shiurim-transcripts.json?v=' + V).then(r => r.json()),
+    // Collection shiurim (e.g. Vayeishev and Chanukah) keep their recordings on this site, not in R2.
+    fetch('audio/catalog.json?v=' + V).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []})),
+    // A short title saying what each shiur is about, taken from its transcript.
+    fetch('audio/shiur-titles.json?v=' + V).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  ]).then(([map, idx, cat, titles]) => {
+    const byId = new Map(idx.map(t => [t.id, {...t, src: t.audio ? R2 + t.audio : ''}]));
+    for (const t of cat.tracks || []) if (!byId.has(t.id)) byId.set(t.id, {...t, src: t.audio || ''});
+    for (const [id, about] of Object.entries(titles || {})) if (byId.has(id)) byId.get(id).about = about;
+    return {map, byId};
+  }).catch(e => { data = null; throw e; }));
 
-  const card = t => `<aside class="shiur-audio sefer-shiur" data-id="${esc(t.id)}">
-      <h3>🎧 ${esc(clean(t.title))}</h3>
+  // "Peri Tzadik, Chanukah 15" -> "Pri Tzaddik, Chanukah · Os Tes-Vav"
+  const ONES = ['', 'Aleph', 'Beis', 'Gimmel', 'Daled', 'Heh', 'Vav', 'Zayin', 'Ches', 'Tes'];
+  const TENS = ['', 'Yud', 'Kaf', 'Lamed', 'Mem', 'Nun', 'Samech', 'Ayin', 'Pei', 'Tzadi'];
+  const HUNDREDS = ['', 'Kuf', 'Reish', 'Shin', 'Tav'];
+  const osName = n => {
+    const parts = [HUNDREDS[Math.floor(n / 100)] || ''];
+    let r = n % 100;
+    if (r === 15) parts.push('Tes', 'Vav'); else if (r === 16) parts.push('Tes', 'Zayin');
+    else parts.push(TENS[Math.floor(r / 10)], ONES[r % 10]);
+    return parts.filter(Boolean).join('-');
+  };
+  const osLabel = ref => {
+    const m = /^(.*\D)\s(\d+)$/.exec(String(ref || ''));
+    if (!m || +m[2] < 1 || +m[2] > 499) return '';
+    return `${m[1].replace(/^Peri Tzadik\b/, 'Pri Tzaddik').replace(/,\s*$/, '')} · Os ${osName(+m[2])}`;
+  };
+  const card = (t, ref) => `<aside class="shiur-audio sefer-shiur" data-id="${esc(t.id)}">
+      <h3>🎧 ${esc(t.about || clean(t.title))}</h3>
+      ${(osLabel(ref) || t.about) ? `<p class="shiur-audio-meta sefer-shiur-os">${esc(osLabel(ref) || clean(t.title))}</p>` : ''}
       <p class="shiur-audio-meta">${esc(t.speaker)} · ${esc(t.series)}${t.duration ? ' · ' + esc(t.duration) : ''}</p>
-      ${t.audio ? `<audio controls preload="none" src="${esc(R2 + t.audio)}" aria-label="${esc(t.speaker)}, ${esc(clean(t.title))}"></audio>
+      ${t.src ? `<audio controls preload="none" src="${esc(t.src)}" aria-label="${esc(t.speaker)}, ${esc(clean(t.title))}"></audio>
       <div class="shiur-audio-controls"><label>Speed <select class="sefer-shiur-speed" aria-label="Playback speed">${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
         <button class="btn sefer-shiur-resume" type="button" hidden>Resume</button>
         <a class="btn" href="#/audio/shiur/${esc(t.id)}">Open in Shiurim</a></div>` : `<p class="shiur-audio-meta">The transcript is below; there is no recording for this shiur.</p>`}
@@ -60,7 +86,7 @@
       if (gone) return;
       const list = (map[host.dataset.ref] || []).map(id => byId.get(id)).filter(Boolean);
       if (!list.length) return;
-      host.innerHTML = `<h3 class="sefer-shiurim-title">Shiurim on this passage${list.length > 1 ? ` (${list.length})` : ''}</h3>` + list.map(card).join('');
+      host.innerHTML = `<h3 class="sefer-shiurim-title">Shiurim on this passage${list.length > 1 ? ` (${list.length})` : ''}</h3>` + list.map(t => card(t, host.dataset.ref)).join('');
       host.hidden = false;
       host.querySelectorAll('.sefer-shiur').forEach(el => cleanups.push(mountCard(el, byId.get(el.dataset.id), () => gone)));
     }).catch(() => {});
