@@ -1,0 +1,40 @@
+name: Draft Sod Yesharim headings with Gemini
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sy-headings
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            scripts/sod-yesharim
+            sources/akiva/emes-yesharim-editions
+      - name: Get earlier drafts
+        run: |
+          git clone -q --depth 1 -b embed-data "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ed
+          mkdir -p /tmp/ed/sy-headings
+      - name: Draft
+        run: |
+          python3 scripts/sod-yesharim/headings_gemini.py /tmp/ed/sy-headings/drafts.json &
+          PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 600; ( cd /tmp/ed && git add -A sy-headings && git -c user.name=gh -c user.email=gh@x commit -q -m "Sod Yesharim heading drafts (progress)" && for i in 1 2 3; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && break; sleep 5; done ) || true; done
+          wait $PID
+      - name: Save
+        if: always()
+        run: |
+          cd /tmp/ed && git add -A sy-headings && git -c user.name=gh -c user.email=gh@x commit -q -m "Sod Yesharim heading drafts" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && break; sleep 10; done
