@@ -23,7 +23,7 @@
     ['Shavuos', /shavuos|shavuot/i], ['Three Weeks', /three weeks|3 weeks|tisha b|menachem av/i], ["Tu B'Av", /tu b.?av/i],
     ['Rosh Chodesh', /rosh chodesh/i]
   ];
-  const SEFARIM = [['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i], ['Sefer HaZichronos', /zichronos/i]];
+  const SEFARIM = [['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Sod Yesharim', /sod yesharim/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i], ['Sefer HaZichronos', /zichronos/i]];
 
   function parshaOf(t) {
     const words = t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/);
@@ -55,24 +55,34 @@
     return {...tr, parsha, chumash: parsha ? chumashOf(parsha) : null, moed, sefer};
   }
 
-  let DATA = null;
+  // Addition order is independent of the recording date. Unindexed new IDs go first.
+  function recentTracks(tracks, order, limit = 30) {
+    const rank = new Map((order || []).map((id, i) => [id, i]));
+    const unique = [...new Map(tracks.map(t => [t.id, t])).values()];
+    return unique.map((t, i) => ({t, rank: rank.has(t.id) ? rank.get(t.id) : rank.size + i}))
+      .sort((a, b) => b.rank - a.rank).slice(0, limit).map(x => x.t);
+  }
+  let DATA = null, loadedAt = 0;
   async function load() {
-    if (DATA) return DATA;
-    const [a, b] = await Promise.all([
-      fetch('audio/shiurim-transcripts.json?v=20261201b').then(r => r.ok ? r.json() : []),
-      fetch('audio/catalog.json?v=20261201').then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
+    if (DATA && Date.now() - loadedAt < 30000) return DATA;
+    const [a, b, extra] = await Promise.all([
+      fetch('audio/shiurim-transcripts.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Transcript catalog unavailable'); return r.json();}),
+      fetch('audio/catalog.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
+      fetch('audio/sefer-extra-tracks.json?v=20261204-recent', {cache: 'no-store'}).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
     ]);
     const tracks = [];
     for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - |Sefer HaZichronos - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
       audio: t.audio ? R2 + t.audio : null, pdf: t.pdf, docx: t.docx}));
     for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx}));
+    for (const t of extra.tracks || []) if (!tracks.some(x => x.id === t.id)) tracks.push(classify(t));
     const series = new Map();
     for (const t of tracks) {
       const k = slug(t.speaker + ' ' + t.series);
       if (!series.has(k)) series.set(k, {key: k, speaker: t.speaker, title: t.series, tracks: []});
       series.get(k).tracks.push(t);
     }
-    DATA = {tracks, series: [...series.values()], byId: new Map(tracks.map(t => [t.id, t]))};
+    DATA = {tracks, recent: recentTracks(tracks, b.additionOrder), series: [...series.values()], byId: new Map(tracks.map(t => [t.id, t]))};
+    loadedAt = Date.now();
     return DATA;
   }
 
@@ -86,7 +96,7 @@
     'Sefer HaZichronos': 'Rav Tzadok HaKohen’s Sefer HaZichronos on emunah and Kabbalah, section by section.',
     'Rav Tzadok HaKohen': 'Shiurim on the writings of Rav Tzadok HaKohen.'
   };
-  const TABS = [['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];
+  const TABS = [['recent', 'Recently Added Shiurim'], ['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];
 
   function seriesCard(s, filterLabel, href) {
     return `<a class="al-card" href="${esc(href || '#/audio/series/' + s.key)}"><h3>${esc(filterLabel || s.title)}</h3><p class="al-card-who">${esc(s.speaker)}</p>
@@ -97,10 +107,12 @@
       <span class="al-row-meta">${[t.speaker, t.duration].filter(Boolean).map(esc).join(' · ')}</span></span></a>`;
   }
 
-  function home(app, D, tab) {
-    tab = TABS.some(([k]) => k === tab) ? tab : 'parsha';
+  function home(app, D, tab, cleanup) {
+    tab = TABS.some(([k]) => k === tab) ? tab : 'recent';
     let body = '';
-    if (tab === 'parsha') {
+    if (tab === 'recent') {
+      body = `<h2>Recently Added Shiurim</h2><p class="audio-library-intro">The 30 most recently added shiurim, newest first. This list updates as shiurim are added.</p><div class="al-list" id="alRecent">${D.recent.map(row).join('')}</div>`;
+    } else if (tab === 'parsha') {
       body = Object.keys(CHUMASH).map(c => {
         const ps = CHUMASH[c].filter(p => D.tracks.some(t => t.parsha === p));
         if (!ps.length) return '';
@@ -131,6 +143,18 @@
       const hits = D.tracks.filter(t => [t.title, t.speaker, t.series, t.parsha, t.moed, t.sefer].join(' ').toLowerCase().includes(q));
       box.innerHTML = `<p class="al-count">${hits.length} Shiurim</p><div class="al-list">${hits.slice(0, 200).map(row).join('')}</div>`;
     });
+    if (tab === 'recent') {
+      const timer = setInterval(async () => {
+        try {
+          const fresh = await load();
+          if (!app.contains(box)) return;
+          D = fresh;
+          body = `<h2>Recently Added Shiurim</h2><p class="audio-library-intro">The 30 most recently added shiurim, newest first. This list updates as shiurim are added.</p><div class="al-list" id="alRecent">${D.recent.map(row).join('')}</div>`;
+          if (!input.value.trim()) box.innerHTML = body;
+        } catch {} // Keep the last complete list while offline.
+      }, 60000);
+      cleanup.push(() => clearInterval(timer));
+    }
   }
 
   function listPage(app, D, title, sub, tracks, back) {
@@ -228,7 +252,7 @@
     if (what === 'parsha') { const p = Object.values(CHUMASH).flat().find(x => slug(x) === arg); if (p) return listPage(app, D, 'Parshas ' + p, 'Every speaker’s shiurim on this parsha.', D.tracks.filter(t => t.parsha === p), '#/audio/parsha'); }
     if (what === 'moed') { const m = MOADIM.find(([x]) => slug(x) === arg); if (m) return listPage(app, D, m[0], 'Shiurim for this Yom Tov and season, from every speaker.', D.tracks.filter(t => t.moed === m[0]), '#/audio/moadim'); }
     if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => t.sefer === s[0]), '#/audio/sefarim'); }
-    return home(app, D, what);
+    return home(app, D, what, cleanupFns);
   }
-  window.AkivaAudioLibrary = {render, load, showPdf};
+  window.AkivaAudioLibrary = {render, load, showPdf, recentTracks};
 })();

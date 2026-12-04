@@ -43,6 +43,18 @@ def digest(file):
 
 
 def write_json(path, value):
+    # Keep a durable insertion order whenever an audio publisher updates its catalog.
+    # Recording dates and transcript revisions must never move an older shiur up.
+    path = Path(path)
+    if path.name == 'catalog.json' and path.parent.name == 'audio' and isinstance(value, dict) and 'tracks' in value:
+        old = json.loads(path.read_text()) if path.exists() else {}
+        order = list(dict.fromkeys(old.get('additionOrder', value.get('additionOrder', []))))
+        known = set(order)
+        for track in value['tracks']:
+            if track['id'] not in known:
+                order.append(track['id'])
+                known.add(track['id'])
+        value['additionOrder'] = order
     Path(path).write_text(json.dumps(value, indent=2) + '\n')
 
 

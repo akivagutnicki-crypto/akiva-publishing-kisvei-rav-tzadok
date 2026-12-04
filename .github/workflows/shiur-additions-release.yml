@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: contains(github.event.head_commit.message, '[shiur-additions-release]') || contains(github.event.head_commit.message, '[shiur-additions-preview]')
+    if: (contains(github.event.head_commit.message, '[shiur-additions-release]') || contains(github.event.head_commit.message, '[shiur-additions-preview]')) && !contains(github.event.head_commit.message, '[weinrib-chanukah-release]')
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     environment:
