@@ -44,7 +44,8 @@ def upload():
         subprocess.run(['aws', 's3', 'cp', str(source), 's3://akiva-audio/' + source.name,
                         '--endpoint-url', endpoint, '--content-type', 'audio/mpeg',
                         '--metadata', 'sha256=' + track['audioSha256'], '--only-show-errors'], check=True)
-    with urllib.request.urlopen(track['audio'], timeout=120) as response:
+    request = urllib.request.Request(track['audio'], headers={'User-Agent': 'akiva-audio-check'})
+    with urllib.request.urlopen(request, timeout=120) as response:
         digest = hashlib.sha256(); size = 0
         while block := response.read(1024 * 1024):
             digest.update(block); size += len(block)
@@ -118,7 +119,7 @@ def published():
     report = json.loads(release.REPORT.read_text())
     for name, digest in report['expected'].items():
         assert release.base.live_digest(name) == digest, 'Live content differs: ' + name
-    request = urllib.request.Request(track['audio'], headers={'Range': 'bytes=0-1023'})
+    request = urllib.request.Request(track['audio'], headers={'Range': 'bytes=0-1023', 'User-Agent': 'akiva-audio-check'})
     with urllib.request.urlopen(request, timeout=30) as response:
         assert response.status == 206
         assert response.headers['Content-Range'] == f"bytes 0-1023/{track['audioBytes']}"

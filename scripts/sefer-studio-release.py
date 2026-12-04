@@ -50,7 +50,13 @@ def write_json(path, value):
         old = json.loads(path.read_text()) if path.exists() else {}
         order = list(dict.fromkeys(old.get('additionOrder', value.get('additionOrder', []))))
         known = set(order)
-        for track in value['tracks']:
+        tracks = []
+        for name in ['shiurim-transcripts.json', 'sefer-extra-tracks.json']:
+            sibling = path.with_name(name)
+            if sibling.exists():
+                items = json.loads(sibling.read_text())
+                tracks.extend(items if isinstance(items, list) else items.get('tracks', []))
+        for track in tracks + value['tracks']:
             if track['id'] not in known:
                 order.append(track['id'])
                 known.add(track['id'])
