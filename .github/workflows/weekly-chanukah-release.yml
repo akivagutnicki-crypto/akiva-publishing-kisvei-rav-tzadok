@@ -1,0 +1,96 @@
+name: Publish Chanukah essay Two Mountains One Light
+on:
+  push:
+    branches: [main]
+    paths:
+      - incoming/weekly-chanukah-5787/**
+      - dist/library/blog/two-mountains-one-light/**
+      - dist/library/blog/pdfs/two-mountains-one-light.pdf
+      - dist/library/blog/docs/two-mountains-one-light.docx
+      - scripts/weekly-chanukah-release.py
+      - .github/workflows/weekly-chanukah-release.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[weekly-chanukah-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the exact article edition
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/sefer-studio-release.py
+            /scripts/weekly-chanukah-release.py
+            /incoming/weekly-chanukah-5787/
+            /dist/library/blog/two-mountains-one-light/
+            /dist/library/blog/pdfs/two-mountains-one-light.pdf
+            /dist/library/blog/docs/two-mountains-one-light.docx
+      - name: Identify the current complete Reader publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-chanukah-release.py metadata
+      - name: Download the complete current Reader edition
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/weekly-chanukah-baseline
+          merge-multiple: true
+      - name: Restore and preserve the complete current site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/weekly-chanukah-release.py restore "$RUNNER_TEMP/weekly-chanukah-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/weekly-chanukah-baseline"
+      - name: Add the essay, artwork, shiur player and two downloads
+        run: |
+          python3 scripts/weekly-chanukah-release.py apply
+          python3 scripts/weekly-chanukah-release.py verify
+          node --check .weekly-chanukah-site/library/sw.js
+      - name: Confirm the live edition has not changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-chanukah-release.py guard
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the preserved Reader with the new essay
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .weekly-chanukah-site
+          retention-days: 14
+      - name: Recheck immediately before publishing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-chanukah-release.py guard
+      - name: Publish Chanukah essay Two Mountains One Light
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live articles and downloads
+        run: python3 scripts/weekly-chanukah-release.py published
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-chanukah-publication-evidence
+          path: weekly-chanukah-*.json
+          if-no-files-found: warn
+          retention-days: 30
