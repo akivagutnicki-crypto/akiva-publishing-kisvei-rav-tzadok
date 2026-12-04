@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Publish the passage-to-shiur links (Shiurim on this passage) onto the current complete Pages artifact.
 
-Only three paths may change: library/sefer-shiurim.js, library/audio/sefer-shiurim.json,
-and the sefer-shiurim.js version tag in library/index.html. Everything else is kept byte for byte.
+Only these paths may change: library/sefer-shiurim.js, library/audio/sefer-shiurim.json,
+library/audio/shiur-titles.json, library/audio/sefer-extra-tracks.json with the Word and PDF transcripts
+of the shiurim it lists, and the sefer-shiurim.js version tag in library/index.html. Everything else is kept byte for byte.
 """
 import importlib.util, json, os, re, shutil, sys, tarfile, time
 from pathlib import Path, PurePosixPath
@@ -11,7 +12,15 @@ spec = importlib.util.spec_from_file_location('preserved', Path(__file__).with_n
 base = importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
 ROOT = Path('.sefer-shiurim-links-site')
 META, STATE, REPORT = Path('sefer-shiurim-links-publication.json'), Path('sefer-shiurim-links-baseline.json'), Path('sefer-shiurim-links-verification.json')
-ASSETS = ['sefer-shiurim.js', 'audio/sefer-shiurim.json', 'audio/shiur-titles.json']
+ASSETS = ['sefer-shiurim.js', 'audio/sefer-shiurim.json', 'audio/shiur-titles.json', 'audio/sefer-extra-tracks.json']
+EXTRA = json.loads(Path('dist/library/audio/sefer-extra-tracks.json').read_text()).get('tracks', [])
+R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/'
+for _t in EXTRA:
+    assert _t['audio'].startswith(R2) and re.fullmatch(r'[a-z0-9-]+', _t['id']), 'Bad extra track: ' + _t['id']
+    for _k in ('pdf', 'docx'):
+        assert re.fullmatch(r'audio/transcripts/shiurim/' + re.escape(_t['id']) + r'\.' + _k, _t[_k]), 'Bad transcript path: ' + _t[_k]
+        assert base.digest(Path('dist/library') / _t[_k]) == _t[_k + 'Sha256'], _k + ' differs from its record: ' + _t['id']
+        ASSETS.append(_t[_k])
 GUARDS = ['index.html', 'library/index.html', 'library/sw.js', 'library/audio/catalog.json']
 
 def version():
@@ -55,10 +64,12 @@ def restore(archive):
 def apply():
     patch_reader(ROOT)
     for name in ASSETS:
-        shutil.copyfile(Path('dist/library') / name, ROOT / 'library' / name)
+        dest = ROOT / 'library' / name; dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path('dist/library') / name, dest)
     links = json.loads((ROOT / 'library/audio/sefer-shiurim.json').read_text())
     known = {t['id'] for t in json.loads((ROOT / 'library/audio/shiurim-transcripts.json').read_text())}
     known |= {t['id'] for t in json.loads((ROOT / 'library/audio/catalog.json').read_text()).get('tracks', [])}
+    known |= {t['id'] for t in EXTRA}
     missing = sorted({i for ids in links.values() for i in ids} - known)
     assert not missing, 'Linked shiurim not published: ' + ', '.join(missing)
     print(f'{sum(map(len, links.values()))} passage links to {len(links)} passages, all to published shiurim.')

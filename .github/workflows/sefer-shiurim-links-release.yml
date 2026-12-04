@@ -34,6 +34,8 @@ jobs:
             /dist/library/sefer-shiurim.js
             /dist/library/audio/sefer-shiurim.json
             /dist/library/audio/shiur-titles.json
+            /dist/library/audio/sefer-extra-tracks.json
+            /dist/library/audio/transcripts/shiurim/
       - name: Identify the current complete publication
         id: baseline
         env:

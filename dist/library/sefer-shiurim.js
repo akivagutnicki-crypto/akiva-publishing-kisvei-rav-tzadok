@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'sefer-shiurim-20261204-toc-audio';
+  const V = 'sefer-shiurim-20261204-chanukah15';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -16,10 +16,13 @@
     // Collection shiurim (e.g. Vayeishev and Chanukah) keep their recordings on this site, not in R2.
     fetch('audio/catalog.json?v=' + V).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []})),
     // A short title saying what each shiur is about, taken from its transcript.
-    fetch('audio/shiur-titles.json?v=' + V).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  ]).then(([map, idx, cat, titles]) => {
+    fetch('audio/shiur-titles.json?v=' + V).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    // Newly added shiurim that the Audio section does not list yet.
+    fetch('audio/sefer-extra-tracks.json?v=' + V).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
+  ]).then(([map, idx, cat, titles, extra]) => {
     const byId = new Map(idx.map(t => [t.id, {...t, src: t.audio ? R2 + t.audio : ''}]));
     for (const t of cat.tracks || []) if (!byId.has(t.id)) byId.set(t.id, {...t, src: t.audio || ''});
+    for (const t of (extra && extra.tracks) || []) if (!byId.has(t.id)) byId.set(t.id, {...t, src: t.audio || '', extra: true});
     for (const [id, about] of Object.entries(titles || {})) if (typeof about === 'string' && byId.has(id)) byId.get(id).about = about;
     // Where each shiur sits in the sefarim, for the os label in the Audio section.
     const refsOf = new Map();
@@ -51,7 +54,7 @@
       ${t.src ? `<audio controls preload="none" src="${esc(t.src)}" aria-label="${esc(t.speaker)}, ${esc(clean(t.title))}"></audio>
       <div class="shiur-audio-controls"><label>Speed <select class="sefer-shiur-speed" aria-label="Playback speed">${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
         <button class="btn sefer-shiur-resume" type="button" hidden>Resume</button>
-        <a class="btn" href="#/audio/shiur/${esc(t.id)}">Open in Shiurim</a></div>` : `<p class="shiur-audio-meta">The transcript is below; there is no recording for this shiur.</p>`}
+        ${t.extra ? '' : `<a class="btn" href="#/audio/shiur/${esc(t.id)}">Open in Shiurim</a>`}</div>` : `<p class="shiur-audio-meta">The transcript is below; there is no recording for this shiur.</p>`}
       <details class="sefer-shiur-pdf"><summary>📄 Preview the shiur transcript</summary>
         <div class="al-pdf sefer-shiur-pages"></div>
         <div class="shiur-audio-actions"><a class="btn" href="${esc(t.pdf)}" target="_blank" rel="noopener noreferrer">Open or download PDF ↗</a><a class="btn" href="${esc(t.docx)}" download>↓ Word</a></div>
