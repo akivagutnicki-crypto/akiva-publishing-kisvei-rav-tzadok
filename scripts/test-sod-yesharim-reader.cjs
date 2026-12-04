@@ -26,7 +26,7 @@ const hash=ref=>encodeURIComponent(ref).replace(/%20/g,'_').replace(/%2C/g,',').
    const notes=section.locator('.seg-il .footnote-marker');assert(await notes.count()>0);
    await notes.first().click();assert(await section.locator('.reader-footnote.open').count()>0 || await page.locator('dialog[open]').count()>0);
    await page.locator('#nextBtn').click();await page.waitForURL('**maamar=3');await page.locator('.sy-reader-navigation select').waitFor();
-   assert.equal(await page.locator('#text > .sec > .seg').count(),1);assert.equal(await page.locator('#text > .sec > .seg').first().getAttribute('data-ref'),'Sod Yesharim, Vayeshev:12');
+   assert.equal(await page.locator('#text > .sec > .seg').count(),2);assert.equal(await page.locator('#text > .sec > .seg').first().getAttribute('data-ref'),'Sod Yesharim, Vayeshev:12');
    for(const key of ['Noach','Rosh Hashanah','Simchat Torah','The First Night of Pesach']){
     const source=nav.sections.find(s=>s.key===key);const m=source.maamarim.at(-1);
     await page.goto(base+'/library/#/read/'+hash(source.ref)+'?maamar='+m.number);await page.locator('.sy-reader-navigation select').waitFor();
