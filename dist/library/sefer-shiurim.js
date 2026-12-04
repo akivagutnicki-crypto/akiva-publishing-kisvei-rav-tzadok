@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'sefer-shiurim-20261204-zakutinsky';
+  const V = 'sefer-shiurim-20261204-toc-audio';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -104,11 +104,71 @@
       if (os && meta && meta.classList.contains('al-row-meta')) meta.textContent = os + ' · ' + meta.textContent;
     }
   };
+  // Table of contents: an audio mark on every entry that has shiurim, which opens them.
+  const TOC = '#toc a[href^="#/read/"]:not([data-sa])';
+  const tocRef = href => { try { return decodeURIComponent(href.slice('#/read/'.length).split('?')[0].replace(/_/g, ' ')); } catch (e) { return ''; } };
+  const live = (D, ids) => (ids || []).filter(id => D.byId.has(id));
+  const countOf = (D, ref) => live(D, D.map[ref] || D.map[ref.replace(/ (\d+) (\d+)$/, ' $1:$2')]).length;
+  // A section, parsha or sefer that holds passages with shiurim: how many shiurim are inside it.
+  const under = D => {
+    if (D.under) return D.under;
+    const u = new Map();
+    for (const [ref, ids] of Object.entries(D.map)) {
+      const ok = live(D, ids); if (!ok.length) continue;
+      const parts = [];
+      let r = ref;
+      for (;;) {
+        const m = r.match(/^(.*\S)(?::\d+|,? [^,]+?)$/);
+        if (!m || m[1] === r) break;
+        r = m[1].replace(/,$/, ''); parts.push(r);
+      }
+      for (const p of parts) { if (!u.has(p)) u.set(p, new Set()); ok.forEach(id => u.get(p).add(id)); }
+    }
+    return (D.under = u);
+  };
+  const style = () => {
+    if (document.getElementById('sefer-toc-audio-css')) return;
+    const st = document.createElement('style'); st.id = 'sefer-toc-audio-css';
+    st.textContent = '.sefer-toc-audio{display:inline-block;white-space:nowrap;font:700 .78rem/1.5 var(--ui,sans-serif);color:var(--forest,#2f5d50);background:var(--soft,#eef3ef);border:1px solid var(--line,#d8ded9);border-radius:999px;padding:1px 9px;margin-inline-start:10px;cursor:pointer;vertical-align:middle}.sefer-toc-audio:hover{background:var(--hl,#e3ece6)}.sefer-toc-audio.inside{cursor:inherit;font-weight:600;opacity:.85}.chapters a.sefer-toc-chip{position:relative;box-shadow:inset 0 0 0 2px var(--forest,#2f5d50)}.sefer-toc-chip .sefer-toc-dot{position:absolute;top:-7px;inset-inline-end:-7px;font-size:.7rem;line-height:1;background:var(--paper,#fff);border-radius:999px;padding:1px}';
+    document.head.appendChild(st);
+  };
+  const jumpTo = (a, ref) => e => { e.preventDefault(); e.stopPropagation(); try { sessionStorage.setItem('sefer-shiurim-jump', ref); } catch (x) {} location.hash = a.getAttribute('href'); };
+  const decorateToc = D => {
+    document.querySelectorAll(TOC).forEach(a => {
+      a.dataset.sa = '1';
+      const ref = tocRef(a.getAttribute('href')); if (!ref) return;
+      const n = countOf(D, ref);
+      const inside = n ? 0 : ((under(D).get(ref) || under(D).get(ref.replace(/ (\d+) (\d+)$/, ' $1:$2')) || {}).size || 0);
+      if (!n && !inside) return;
+      style();
+      if (a.parentElement && a.parentElement.classList.contains('chapters')) {
+        // A numbered os or chapter in a grid: a small headphones mark on the number.
+        a.classList.add('sefer-toc-chip');
+        const k = n || inside;
+        a.title = (a.title ? a.title + ' · ' : '') + (k === 1 ? 'A shiur' : k + ' shiurim');
+        const dot = document.createElement('span'); dot.className = 'sefer-toc-dot'; dot.setAttribute('aria-hidden', 'true'); dot.textContent = '🎧';
+        a.appendChild(dot);
+        if (n) a.addEventListener('click', () => { try { sessionStorage.setItem('sefer-shiurim-jump', ref); } catch (x) {} });
+        return;
+      }
+      const b = document.createElement('span');
+      b.className = 'sefer-toc-audio' + (n ? '' : ' inside');
+      if (n) {
+        b.setAttribute('role', 'button'); b.tabIndex = 0;
+        b.title = n === 1 ? 'A shiur on this passage' : n + ' shiurim on this passage';
+        const go = jumpTo(a, ref);
+        b.addEventListener('click', go);
+        b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+      } else b.title = inside === 1 ? 'A shiur in this section' : inside + ' shiurim in this section';
+      b.setAttribute('aria-label', b.title); b.textContent = '🎧 ' + (n || inside);
+      (a.querySelector('.en') || a).appendChild(b);
+    });
+  };
   let queued = false;
   const watch = () => {
-    if (queued || !document.querySelector('a.al-row:not([data-sl]), h1.al-title:not([data-sl])')) return;
+    if (queued || !document.querySelector('a.al-row:not([data-sl]), h1.al-title:not([data-sl]), ' + TOC)) return;
     queued = true;
-    requestAnimationFrame(() => load().then(D => { queued = false; decorate(D); }, () => { queued = false; }));
+    requestAnimationFrame(() => load().then(D => { queued = false; decorate(D); decorateToc(D); }, () => { queued = false; }));
   };
   if (typeof MutationObserver === 'function' && document.body) {
     new MutationObserver(watch).observe(document.body, {childList: true, subtree: true});
@@ -126,6 +186,8 @@
       host.innerHTML = `<h3 class="sefer-shiurim-title">Shiurim on this passage${list.length > 1 ? ` (${list.length})` : ''}</h3>` + list.map(t => card(t, host.dataset.ref)).join('');
       host.hidden = false;
       host.querySelectorAll('.sefer-shiur').forEach(el => cleanups.push(mountCard(el, byId.get(el.dataset.id), () => gone)));
+      let jump = ''; try { jump = sessionStorage.getItem('sefer-shiurim-jump') || ''; } catch (e) {}
+      if (jump && jump === host.dataset.ref) { try { sessionStorage.removeItem('sefer-shiurim-jump'); } catch (e) {} setTimeout(() => host.scrollIntoView({behavior: 'smooth', block: 'start'}), 150); }
     }).catch(() => {});
     return () => { gone = true; cleanups.forEach(f => f()); if (first) first(); };
   };
