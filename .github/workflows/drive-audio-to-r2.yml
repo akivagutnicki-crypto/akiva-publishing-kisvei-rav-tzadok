@@ -1,0 +1,51 @@
+name: Copy one shared Google Drive recording to Cloudflare R2 as MP3
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_id:
+        description: Google Drive file id (the file must be shared to anyone with the link)
+        required: true
+      key:
+        description: R2 object name, ending in .mp3
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r2-audio-upload
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2: https://a0d02d4a20cbc470a8d4c8efd601f930.r2.cloudflarestorage.com
+      BUCKET: akiva-audio
+      FILE_ID: ${{ inputs.file_id }}
+      KEY: ${{ inputs.key }}
+    steps:
+      - name: Download, convert and upload
+        run: |
+          set -euo pipefail
+          [[ "$FILE_ID" =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "bad file id"; exit 1; }
+          [[ "$KEY" =~ ^[a-z0-9-]+\.mp3$ ]] || { echo "bad key"; exit 1; }
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+          curl -sSfL -o in.bin "https://drive.usercontent.google.com/download?id=${FILE_ID}&export=download&confirm=t"
+          ffprobe -v error -show_entries format=duration,format_name -of default=nw=1 in.bin
+          ffmpeg -nostdin -v error -i in.bin -vn -map_metadata -1 -ac 1 -ar 44100 -codec:a libmp3lame -b:a 96k "$KEY"
+          bytes=$(stat -c %s "$KEY"); sha=$(sha256sum "$KEY" | cut -d' ' -f1)
+          dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$KEY")
+          aws s3 cp "$KEY" "s3://$BUCKET/$KEY" --endpoint-url "$R2" --content-type audio/mpeg --only-show-errors
+          have=$(aws s3api head-object --endpoint-url "$R2" --bucket "$BUCKET" --key "$KEY" --query ContentLength --output text)
+          test "$have" = "$bytes"
+          echo "RESULT key=$KEY bytes=$bytes sha256=$sha duration=$dur"
+          echo "RESULT key=$KEY bytes=$bytes sha256=$sha duration=$dur" >> "$GITHUB_STEP_SUMMARY"
