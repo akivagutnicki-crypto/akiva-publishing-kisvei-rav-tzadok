@@ -15,29 +15,30 @@ const hash=ref=>encodeURIComponent(ref).replace(/%20/g,'_').replace(/%2C/g,',').
   const nav=JSON.parse(fs.readFileSync(path.join(root,'library/data/sod-yesharim/navigation.json')));
   for(const width of [1280,390]){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   const ready=(ref,n)=>page.waitForFunction(({ref,n})=>document.querySelector('#text > .sec')?.dataset.ref===ref && document.querySelector('.sy-reader-navigation select')?.value===String(n),{ref,n});
    await page.goto(base+'/library/#/book/Sod_Yesharim');await page.locator('.sy-contents').waitFor();
    assert.equal(await page.locator('[data-sy-section]').count(),74);assert.equal(await page.locator('a[data-sy-maamar]').count(),628);assert.equal(await page.locator('.sy-topic-list a').count(),1587);
    const v=page.locator('[data-sy-section="Sod Yesharim, Vayeshev"]');await v.locator(':scope > details > summary').click();
    await v.locator('a[data-sy-maamar="2"]').click();
-   let section=page.locator('#text > .sec').first();await page.locator('.sy-reader-navigation select').waitFor();
+   let section=page.locator('#text > .sec').first();await ready('Sod Yesharim, Vayeshev',2);
    assert.equal(await section.locator(':scope > .seg').count(),4);assert.equal(await section.locator(':scope > .seg').first().getAttribute('data-ref'),'Sod Yesharim, Vayeshev:8');
    assert.equal(await page.locator('.sy-reader-navigation select').inputValue(),'2');
    assert(await section.locator('.subhead.en-head').count()>=4);assert(await section.locator('.seg-il .ph-he').count()>0);assert(await section.locator('.seg-il .ph-en').count()>0);
    const notes=section.locator('.seg-il .footnote-marker');assert(await notes.count()>0);
    await notes.first().click();assert(await section.locator('.reader-footnote.open').count()>0 || await page.locator('dialog[open]').count()>0);
-   await page.locator('#nextBtn').click();await page.waitForURL('**maamar=3');await page.locator('.sy-reader-navigation select').waitFor();
+   await page.locator('#nextBtn').click();await page.waitForURL('**maamar=3');await ready('Sod Yesharim, Vayeshev',3);
    assert.equal(await page.locator('#text > .sec > .seg').count(),2);assert.equal(await page.locator('#text > .sec > .seg').first().getAttribute('data-ref'),'Sod Yesharim, Vayeshev:12');
    for(const key of ['Noach','Rosh Hashanah','Simchat Torah','The First Night of Pesach']){
     const source=nav.sections.find(s=>s.key===key);const m=source.maamarim.at(-1);
-    await page.goto(base+'/library/#/read/'+hash(source.ref)+'?maamar='+m.number);await page.locator('.sy-reader-navigation select').waitFor();
+    await page.goto(base+'/library/#/read/'+hash(source.ref)+'?maamar='+m.number);await ready(source.ref,m.number);
     assert.equal(await page.locator('#text > .sec > .seg').count(),m.paragraphs.length);
     assert.equal(await page.locator('#text > .sec > .seg').last().getAttribute('data-ref'),source.ref+':'+m.end);
    }
-   await page.goto(base+'/library/#/read/Sod_Yesharim,_Vayeshev:7');await page.locator('.sy-reader-navigation select').waitFor();
+   await page.goto(base+'/library/#/read/Sod_Yesharim,_Vayeshev:7');await ready('Sod Yesharim, Vayeshev',1);
    assert.equal(await page.locator('.sy-reader-navigation select').inputValue(),'1');
    await page.locator('.sefer-shiur[data-id="weinrib-chanukah-in-ishbitz-5787-you-can-change-your-destiny"]').waitFor();
    assert.equal(await page.locator('#text > .sec > .seg').count(),7);
-   await page.locator('.sy-reader-navigation select').selectOption('2');await page.waitForURL('**maamar=2');await page.locator('.sy-reader-navigation select').waitFor();
+   await page.locator('.sy-reader-navigation select').selectOption('2');await page.waitForURL('**maamar=2');await ready('Sod Yesharim, Vayeshev',2);
    await page.waitForFunction(()=>document.querySelector('.sefer-shiurim')?.hidden===true);
    assert.equal(await page.locator('.sefer-shiur[data-id="weinrib-chanukah-in-ishbitz-5787-you-can-change-your-destiny"]').count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

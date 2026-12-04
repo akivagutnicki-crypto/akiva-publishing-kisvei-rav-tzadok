@@ -11,6 +11,7 @@
 //
 // To add a book, drop its Sefaria JSON export into sources/sefaria and rerun.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { gunzipSync } from 'node:zlib';
@@ -987,6 +988,12 @@ writeFile(path.join(OUT, 'packs', 'index.json'), JSON.stringify([
   ['Tanakh', TANAKH.map(([g, books]) => [g, books.map(b => b[0])])],
   ['Talmud Bavli', SHAS.map(([g, ts]) => [g, ts.map(t => t[0])])],
 ]));
+
+// Keep the Sod Yesharim maamar contents in ordinary future builds and offline ZIPs.
+if (fs.existsSync('sources/akiva/emes-yesharim-editions/sod-yesharim-headings.json')
+    && fs.existsSync(path.join(OUT, 'sod-yesharim/toc.json'))) {
+  execFileSync('python3', ['-c', "import sys; sys.path.insert(0, 'scripts'); import sod_yesharim_headings; sod_yesharim_headings.apply(" + JSON.stringify(path.resolve(OUT, '../..')) + ")"], {stdio:'inherit'});
+}
 
 // Every data file, for the web app's "download for offline reading".
 const files = [];
