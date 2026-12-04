@@ -35,6 +35,8 @@ def apply():
         p=root/'library'/name;text=p.read_text()
         for asset in ['sefer-shiurim.js','mafteach-search.js']:
             text=re.sub(re.escape(asset)+r"\?v=[^'\"<>\s]+",asset+'?v='+MARK,text)
+        if name=='sw.js' and "rel.startsWith('data/sod-yesharim/')" not in text:
+            text=text.replace("rel.startsWith('data/takanat-hashavin/')", "rel.startsWith('data/sod-yesharim/') || rel.startsWith('data/takanat-hashavin/')", 1)
         if name=='sw.js' and MARK+'-' not in text:
             text=text.replace('const SHELL = `','const SHELL = `'+MARK+'-',1)
             text=text.replace('const SHELL_FILES = [',"const SHELL_FILES = [\n  './sod-yesharim-navigation.js?v="+MARK+"', './sod-yesharim-navigation.css?v="+MARK+"', './data/sod-yesharim/navigation.json',",1)
