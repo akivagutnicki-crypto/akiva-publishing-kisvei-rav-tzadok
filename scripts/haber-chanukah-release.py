@@ -59,7 +59,7 @@ def upload():
         subprocess.run(['aws', 's3', 'cp', str(source), 's3://akiva-audio/' + key,
                         '--endpoint-url', endpoint, '--content-type', 'audio/mpeg',
                         '--metadata', 'sha256=' + track['audioSha256'], '--only-show-errors'], check=True)
-    req = urllib.request.Request(track['audio'] + '?verify=' + str(time.time_ns()))
+    req = urllib.request.Request(track['audio'] + '?verify=' + str(time.time_ns()), headers={'User-Agent': 'akiva-audio-check'})
     with urllib.request.urlopen(req, timeout=120) as response:
         import hashlib
         digest = hashlib.sha256()
@@ -139,7 +139,7 @@ def published():
         try:
             actual = {k: release.base.live_digest(k) for k in expected}
             assert actual == expected, 'Published bytes have not converged'
-            req = urllib.request.Request(track['audio'], headers={'Range': 'bytes=0-1023'})
+            req = urllib.request.Request(track['audio'], headers={'Range': 'bytes=0-1023', 'User-Agent': 'akiva-audio-check'})
             with urllib.request.urlopen(req, timeout=45) as response:
                 assert response.status == 206
                 assert response.headers['Content-Range'] == f"bytes 0-1023/{track['audioBytes']}"
