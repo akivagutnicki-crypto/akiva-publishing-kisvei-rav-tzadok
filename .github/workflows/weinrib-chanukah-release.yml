@@ -14,7 +14,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: weinrib-chanukah-release
   cancel-in-progress: false
 jobs:
   publish:
