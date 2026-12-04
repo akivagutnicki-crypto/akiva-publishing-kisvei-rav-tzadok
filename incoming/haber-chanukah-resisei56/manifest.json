@@ -1,0 +1,47 @@
+{
+  "mark": "haber-chanukah-20261204",
+  "recording": "incoming/haber-chanukah-resisei56/haber-chanukah-resisei-layla-56.mp3",
+  "refs": [
+    "Resisei Layla 56"
+  ],
+  "track": {
+    "id": "haber-chanukah-resisei-layla-56",
+    "title": "Rav Tzadok on Chanukah: Resisei Layla 56 — Night, Dawn, and Hidden Providence",
+    "hebrewTitle": "רְסִיסֵי לַיְלָה אוֹת נ״ו — חֲנֻכָּה",
+    "speaker": "Rabbi Yaakov Haber",
+    "series": "Rav Tzadok on Chanukah",
+    "duration": "54:31",
+    "description": "Bilingual shiur transcript and annotated source compendium on the opening of Resisei Layla 56, with headings and subheadings.",
+    "audio": "https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/haber-chanukah-resisei-layla-56.mp3",
+    "pdf": "audio/transcripts/shiurim/haber-chanukah-resisei-layla-56.pdf",
+    "docx": "audio/transcripts/shiurim/haber-chanukah-resisei-layla-56.docx",
+    "audioBytes": 32353293,
+    "audioSha256": "ae6ae0b26611f8f78e5c2738de194e163a3f4fed3299c547402b99c2f84fef54",
+    "sourceRef": "Resisei Layla 56",
+    "pdfSha256": "6ae2013ac963a7a0ad213f9b66427b4fd08a09328a2048e7b2782828e23f2a3a",
+    "docxSha256": "f865a86a5de5af82a2f3b7056f0df80e3bd0938cad0800157f8d7b237940bf60",
+    "pdfPages": 23
+  },
+  "chunks": [
+    {
+      "path": "incoming/haber-chanukah-resisei56/recording.part01",
+      "bytes": 9000000,
+      "sha256": "b2aea1dc30c875943e6386dc4a93eec69e3656a86f51064b4d97fcf53a330644"
+    },
+    {
+      "path": "incoming/haber-chanukah-resisei56/recording.part02",
+      "bytes": 9000000,
+      "sha256": "3c4f11dcfc68fd78c59cc04846f372910e9acebf3058bb662436eb7213aecca6"
+    },
+    {
+      "path": "incoming/haber-chanukah-resisei56/recording.part03",
+      "bytes": 9000000,
+      "sha256": "325978dfd90ced1d01f29c68d30c5abca7fa3e056b7e35b9a5466fd715b0b6ab"
+    },
+    {
+      "path": "incoming/haber-chanukah-resisei56/recording.part04",
+      "bytes": 5353293,
+      "sha256": "65eb9eb9813f31bac01df8f0761cb62e11282ab9e674d115b60b8394f1cb847c"
+    }
+  ]
+}
