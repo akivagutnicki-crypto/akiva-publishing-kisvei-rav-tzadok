@@ -44,15 +44,27 @@ def os_numbers(paras):
 def apply(site):
     site = Path(site); heads = json.loads(SRC.read_text(encoding='utf-8'))
     d = site / 'library/data/sod-yesharim'
-    toc = json.loads((d / 'toc.json').read_text(encoding='utf-8'))
-    toc = toc.get('toc', toc)
+    toc_document = json.loads((d / 'toc.json').read_text(encoding='utf-8'))
+    toc = toc_document.get('toc', toc_document)
     byref = {l.get('ref'): l for l in leaves(toc)}
-    added = 0
+    added = 0; navigation = []
     for key, paras in heads.items():
         leaf = byref.get(f'{BOOK}, {key}')
         assert leaf, 'No reader section for ' + key
         f = d / f"{leaf['id']}.json"
         rows = [r for r in json.loads(f.read_text(encoding='utf-8')) if not r.get('sy')]
+        maamarim = []
+        for row in rows:
+            if not row.get('p'): continue
+            number = row['n']; h = paras[str(number)]
+            if not maamarim or maamarim[-1]['number'] != h['maamar']:
+                assert h.get('headline'), 'Missing maamar headline'
+                maamarim.append({'number':h['maamar'], 'title':h['headline'], 'start':number, 'end':number, 'paragraphs':[]})
+            m = maamarim[-1]; m['end'] = number
+            m['paragraphs'].append({'n':number, 'os':len(m['paragraphs']) + 1, 'title':h.get('sub') or h['headline']})
+        leaf['maamarim'] = maamarim
+        navigation.append({'key':key, 'ref':leaf['ref'], 'en':leaf['en'], 'he':leaf['he'],
+                           'paragraphs':sum(len(m['paragraphs']) for m in maamarim), 'maamarim':maamarim})
         out = []; osn = os_numbers(paras)
         for r in rows:
             h = paras.get(str(r.get('n'))) if r.get('p') else None
@@ -62,6 +74,11 @@ def apply(site):
                 if h.get('sub'): out.append({'h': h['sub'], 'sy': 1}); added += 1
             out.append(r)
         f.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    toc['syMaamarToc'] = True
+    (d / 'toc.json').write_text(json.dumps(toc_document, ensure_ascii=False, separators=(',', ':')))
+    (d / 'navigation.json').write_text(json.dumps({'version':'sod-yesharim-maamarim-20261204', 'book':BOOK, 'editorial':True,
+        'sections':navigation, 'counts':{'sections':len(navigation), 'maamarim':sum(len(s['maamarim']) for s in navigation),
+                                        'paragraphs':sum(s['paragraphs'] for s in navigation)}}, ensure_ascii=False, separators=(',', ':')))
     manifest(site)
     print('Sod Yesharim headings:', added)
     return added

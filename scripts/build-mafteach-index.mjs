@@ -156,7 +156,10 @@ function concordance(glossary) {
   if (!fs.existsSync(tf) || !fs.existsSync(ef)) return [];
   const have = new Set(glossary.terms.map(t => t.id));
   for (const t of JSON.parse(fs.readFileSync(tf, 'utf8'))) if (!have.has(t.id)) glossary.terms.push(t);
-  const out = zlib.gunzipSync(fs.readFileSync(ef)).toString('utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+  let out = zlib.gunzipSync(fs.readFileSync(ef)).toString('utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+  const syNavigation = path.join(SRC, 'sod-yesharim-navigation.json');
+  if (fs.existsSync(syNavigation)) out = out.filter(e => !String(e.id || '').startsWith('ax-sy-'))
+    .concat(JSON.parse(fs.readFileSync(syNavigation, 'utf8')));
   console.log(`Mafteach concordance: ${out.length} entries`);
   return out;
 }

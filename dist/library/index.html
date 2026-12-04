@@ -686,6 +686,8 @@ section.weekly-study[data-ref^="Akiva Publishing Weekly Torah, Chayei Sarah"] .r
 <script src="chayei-sarah-study.js?v=20261101-chayei-sarah-native-v1"></script>
 <link rel="stylesheet" href="../editions/print-refresh.css?v=20261111-shemos-amazon-live">
 <link rel="stylesheet" href="audio-library.css?v=audio-library-20261201">
+<link rel="stylesheet" href="sod-yesharim-navigation.css?v=sod-yesharim-maamarim-20261204">
+<script src="sod-yesharim-navigation.js?v=sod-yesharim-maamarim-20261204"></script>
 </head>
 <body>
 <header class="top">
@@ -1974,6 +1976,7 @@ async function renderBook(title) {
   }
 }
 function renderLocalNode(node, isRoot) {
+  if (window.AkivaSodYesharim?.hasContents(node)) return window.AkivaSodYesharim.renderContents(node, isRoot);
   let body;
   if (node.children && node.children.every(c => !c.children && c.depth === 1)) {
     body = `<div class="toc-list">${node.children.filter(c => c.shape > 0).map(c => `<a href="#/read/${toHash(c.ref)}"><span class="en">${c.ois ? `<span class="toc-ois">Ois ${c.ois}</span>` : ''}${esc(c.en)}</span><span class="he" lang="he" dir="rtl">${esc(c.he)}</span></a>`).join('')}</div>`;
@@ -2205,6 +2208,7 @@ async function renderReader(ref, jump = new URLSearchParams()) {
       store.set('studySeen.' + first.book, true);
       syncPrefs();
     }
+    if (window.AkivaSodYesharim) first = await window.AkivaSodYesharim.prepare(first, ref, jump, highlight);
     R.book = first.book;
     const zipBook = localBook(first.book);
     if (zipBook) { $('#readerZip').href = bookZipFile(zipBook.slug); $('#readerZip').hidden = false; }
@@ -2214,7 +2218,8 @@ async function renderReader(ref, jump = new URLSearchParams()) {
     rememberRecent(first);
     $('#tocBtn').href = '#/book/' + toHash(first.book || ref.split(/[ ,]\d/)[0]);
     updateTitle(first.sectionRef);
-    setupInfinite();
+    if (first.syMaamar) window.AkivaSodYesharim.mount(first);
+    else setupInfinite();
     if ((jump.has('heading') || jump.has('topic')) && document.fonts) await document.fonts.ready;
     if (highlight) {
       const el = text.querySelector(`.seg[data-ref="${CSS.escape(highlight)}"]`);
@@ -2585,6 +2590,7 @@ function updateTitle(ref) {
   R.firstPrev = idx > 0 ? R.sections[idx - 1].sectionRef : R.sections[0] && R.sections[0].prev;
   $('#prevBtn').disabled = !R.firstPrev;
   document.title = `${d?.displayTitle || ref} · Rav Tzadok Library`;
+  window.AkivaSodYesharim?.updateNavigation(d);
 }
 function rememberRecent(d) {
   const list = store.get('recent', []).filter(r => r.book !== d.book);
