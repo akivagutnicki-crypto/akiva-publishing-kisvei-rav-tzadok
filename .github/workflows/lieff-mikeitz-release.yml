@@ -34,7 +34,9 @@ jobs:
             /scripts/
             /incoming/lieff-mikeitz-20261206/
             /dist/library/audio-library.js
-            /dist/library/audio/transcripts/shiurim/lieff-mikeitz-*
+            /dist/library/audio/transcripts/shiurim/lieff-light-of-oral-torah-*
+            /dist/library/audio/transcripts/shiurim/lieff-yosef-and-the-counsel-*
+            /dist/library/audio/transcripts/shiurim/lieff-two-kinds-of-darkness-*
       - name: Verify the three recordings
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

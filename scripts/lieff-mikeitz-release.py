@@ -20,6 +20,7 @@ manifest = json.loads(Path('incoming/lieff-mikeitz-20261206/manifest.json').read
 ENTRIES, MARK = manifest['entries'], manifest['mark']
 TRACKS = [e['track'] for e in ENTRIES]
 IDS = [t['id'] for t in TRACKS]
+OLD = [e['replaces'] for e in ENTRIES if e.get('replaces')]
 DOCS = [t[k] for t in TRACKS for k in ('pdf', 'docx')]
 ASSETS = ['index.html', 'sw.js', 'audio-library.js', 'sefer-shiurim.js',
           'audio/catalog.json', 'audio/sefer-shiurim.json'] + DOCS
@@ -46,6 +47,11 @@ def apply():
     links = json.loads((root / 'audio/sefer-shiurim.json').read_text())
     release.base.write_json('lieff-mikeitz-original.json', {'catalog': catalog, 'links': links})
     assert catalog.get('additionOrder'), 'Recent list order missing from the live catalog'
+    # Earlier names of these same three shiurim (before subject titles): drop them so each shiur appears once.
+    catalog['tracks'] = [t for t in catalog['tracks'] if t['id'] not in OLD]
+    catalog['additionOrder'] = [i for i in catalog['additionOrder'] if i not in OLD]
+    for ref in list(links):
+        links[ref] = [i for i in links[ref] if i not in OLD]
     for e in ENTRIES:
         t = e['track']
         old = next((x for x in catalog['tracks'] if x['id'] == t['id']), None)
@@ -86,14 +92,17 @@ def verify():
     root = release.ROOT / 'library'
     before = json.loads(Path('lieff-mikeitz-original.json').read_text())
     after = json.loads((root / 'audio/catalog.json').read_text())
-    keep = lambda c: [t for t in c['tracks'] if t['id'] not in IDS]
+    keep = lambda c: [t for t in c['tracks'] if t['id'] not in IDS + OLD]
     assert keep(after) == keep(before['catalog'])
     assert after.get('collections') == before['catalog'].get('collections')
     assert after['additionOrder'][-3:] == IDS
     assert len(after['additionOrder']) == len(set(after['additionOrder']))
     links = json.loads((root / 'audio/sefer-shiurim.json').read_text())
     for ref, ids in before['links'].items():
+        ids = [i for i in ids if i not in OLD]
         assert links[ref][:len(ids)] == ids
+    assert not any(i in OLD for ids in links.values() for i in ids)
+    assert not any(t['id'] in OLD for t in after['tracks']) and not set(OLD) & set(after['additionOrder'])
     for e in ENTRIES:
         t = e['track']
         assert all(t['id'] in links[ref] for ref in e['refs'])

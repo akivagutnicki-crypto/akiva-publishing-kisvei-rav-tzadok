@@ -33,6 +33,7 @@ const route = ref => '#/read/' + ref.replace(/ /g, '_');
       await page.locator('#alRecent .al-row').first().waitFor();
       const recent = await page.locator('#alRecent .al-row').evaluateAll(as => as.map(a => a.getAttribute('href')));
       assert.deepEqual(recent.slice(0, 3), entries.map(e => '#/audio/shiur/' + e.track.id).reverse());
+      for (const e of entries) assert(!recent.includes('#/audio/shiur/' + e.replaces), 'earlier name gone from the recent list');
       for (const [hash, ids] of [
         ['#/audio/parsha/mikeitz', entries.map(e => e.track.id)],
         ['#/audio/moed/chanukah', [entries[0].track.id]],
@@ -46,7 +47,7 @@ const route = ref => '#/read/' + ref.replace(/ /g, '_');
         await page.goto(base + '/library/#/audio/shiur/' + t.id);
         const audio = page.locator('.al-player audio'); await audio.waitFor();
         assert.equal(await audio.getAttribute('src'), t.audio);
-        assert(await page.locator('h1.al-title').innerText().then(s => s.includes(t.date.slice(0, 4))), 'title has the year');
+        assert.equal((await page.locator('h1.al-title').innerText()).trim(), t.title, 'subject title shown');
         for (const [ext, label] of [['pdf','Transcript PDF'], ['docx','Word transcript']]) {
           const href = await page.getByRole('link', {name:label}).getAttribute('href');
           assert.equal(href, t[ext], 'shiur page pairs ' + t.id + ' with its own ' + ext);
@@ -62,6 +63,8 @@ const route = ref => '#/read/' + ref.replace(/ /g, '_');
           await page.goto(base + '/library/' + route(ref));
           const card = page.locator('.sefer-shiur[data-id="' + t.id + '"]');
           await card.waitFor({timeout:60000});
+          assert((await card.locator('h3').innerText()).includes(t.title.split(':')[0]), 'reader shows the subject title');
+          assert.equal(await page.locator('.sefer-shiur[data-id="' + e.replaces + '"]').count(), 0);
           assert.equal(await card.locator('audio').getAttribute('src'), t.audio, 'reader pairs the recording at ' + ref);
           assert.equal(await card.locator('a', {hasText: 'Open or download PDF'}).getAttribute('href'), t.pdf, 'reader pairs the transcript at ' + ref);
           assert.equal(await card.locator('a', {hasText: 'Word'}).getAttribute('href'), t.docx);
