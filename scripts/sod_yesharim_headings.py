@@ -1,7 +1,7 @@
 """Maamar headlines and paragraph sub-headlines for Sod Yesharim, applied to the LIVE reader data (idempotent).
 
 sources/akiva/emes-yesharim-editions/sod-yesharim-headings.json: {section key: {paragraph n: {"maamar": int, "headline": str|None, "sub": str}}}
-Each maamar opens with a major heading ("§ Maamar א · Headline", numbered in Hebrew letters); in a maamar of more than one paragraph each paragraph
+Each maamar opens with a major heading ("§ Maamar א · Headline", numbered in Hebrew letters and kept left-to-right with a Unicode isolate); in a maamar of more than one paragraph each paragraph
 is marked as its os ("אות א", "אות ב", ...), counted afresh in every maamar; every paragraph gets its sub-headline. Rows this script
 adds carry "sy": 1, so a re-run replaces them. The offline manifest (library/data/files.json) is refreshed.
 """
@@ -69,14 +69,14 @@ def apply(site):
         for r in rows:
             h = paras.get(str(r.get('n'))) if r.get('p') else None
             if h:
-                if h.get('headline'): out.append({'h': f"§ Maamar {os_letters(h['maamar'])} · {h['headline']}", 'sy': 1}); added += 1
+                if h.get('headline'): out.append({'h': f"§ \u2066Maamar {os_letters(h['maamar'])} · {h['headline']}\u2069", 'sy': 1}); added += 1
                 if str(r.get('n')) in osn: out.append({'h': 'אות ' + os_letters(osn[str(r.get('n'))]), 'sy': 1}); added += 1
                 if h.get('sub'): out.append({'h': h['sub'], 'sy': 1}); added += 1
             out.append(r)
         f.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     toc['syMaamarToc'] = True
     (d / 'toc.json').write_text(json.dumps(toc_document, ensure_ascii=False, separators=(',', ':')))
-    (d / 'navigation.json').write_text(json.dumps({'version':'sod-yesharim-maamarim-20261206', 'book':BOOK, 'editorial':True,
+    (d / 'navigation.json').write_text(json.dumps({'version':'sod-yesharim-maamarim-2026120602', 'book':BOOK, 'editorial':True,
         'sections':navigation, 'counts':{'sections':len(navigation), 'maamarim':sum(len(s['maamarim']) for s in navigation),
                                         'paragraphs':sum(s['paragraphs'] for s in navigation)}}, ensure_ascii=False, separators=(',', ':')))
     manifest(site)

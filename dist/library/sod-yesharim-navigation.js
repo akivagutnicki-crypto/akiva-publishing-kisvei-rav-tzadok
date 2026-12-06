@@ -1,7 +1,7 @@
 /* Editorial contents and individual maamar reading, retaining canonical paragraph citations. */
 (() => {
   'use strict';
-  const VERSION = 'sod-yesharim-maamarim-20261206';
+  const VERSION = 'sod-yesharim-maamarim-2026120602';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hash = ref => encodeURIComponent(ref).replace(/%20/g, '_').replace(/%2C/g, ',').replace(/%3A/g, ':');
   const href = (ref, n, paragraph) => '#/read/' + hash(ref + (paragraph ? ':' + paragraph : '')) + '?maamar=' + n;

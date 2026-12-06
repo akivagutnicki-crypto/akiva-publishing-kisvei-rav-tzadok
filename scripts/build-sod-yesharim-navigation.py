@@ -35,7 +35,7 @@ def build():
             groups[-1]['paragraphs'].append({'n': n, 'os': len(groups[-1]['paragraphs']) + 1,
                                              'title': heading.get('sub') or heading['headline']})
         result.append({'key': key, 'ref': 'Sod Yesharim, ' + key, 'en': section['en'], 'he': section['he'], 'paragraphs': len(paras), 'maamarim': groups})
-    return {'version': 'sod-yesharim-maamarim-20261206', 'book': 'Sod Yesharim', 'editorial': True,
+    return {'version': 'sod-yesharim-maamarim-2026120602', 'book': 'Sod Yesharim', 'editorial': True,
             'sections': result, 'counts': {'sections': len(result), 'maamarim': sum(len(s['maamarim']) for s in result), 'paragraphs': sum(s['paragraphs'] for s in result)}}
 
 def index_entries(nav):
