@@ -3,7 +3,7 @@
 sources/akiva/emes-yesharim-editions/sod-yesharim-headings.json: {section key: {paragraph n: {"maamar": int, "headline": str|None, "sub": str}}}
 Each maamar opens with a major heading ("§ Maamar א · Headline", numbered in Hebrew letters and kept left-to-right with a Unicode isolate); in a maamar of more than one paragraph each paragraph
 is marked as its os ("אות א", "אות ב", ...), counted afresh in every maamar; every paragraph gets its sub-headline. Rows this script
-adds carry "sy": 1, so a re-run replaces them. The offline manifest (library/data/files.json) is refreshed.
+adds carry "sy": 1, so a re-run replaces them (scripts/mafteach-release.py checks for the isolated heading). The offline manifest (library/data/files.json) is refreshed.
 """
 import json, hashlib
 from pathlib import Path
