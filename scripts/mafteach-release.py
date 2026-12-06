@@ -248,7 +248,7 @@ elif mode == 'verify-live':
                     body = r.read()
                     assert r.status == 200
                     if name.endswith('/168.json'): assert 'Parallels beyond the library'.encode() in body, 'old Chayei Sarah still live'
-                    if name.endswith('sod-yesharim/8.json'): assert '§ Maamar'.encode() in body, 'Sod Yesharim headings not live yet'
+                    if name.endswith('sod-yesharim/8.json'): assert '§ \u2066Maamar'.encode() in body, 'Sod Yesharim headings not live yet'
                     print('live:', name); break
             except Exception:
                 time.sleep(15)
