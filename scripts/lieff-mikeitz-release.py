@@ -70,7 +70,8 @@ def apply():
             assert release.base.digest(src) == t[kind + 'Sha256'], 'Document differs: ' + t[kind]
             dest = root / t[kind]; dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
-    release.base.write_json(root / 'audio/catalog.json', catalog)
+    # Written directly: the shared writer re-merges the live recent-list order, which would bring back the replaced ids.
+    (root / 'audio/catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
     release.base.write_json(root / 'audio/sefer-shiurim.json', links)
     shutil.copyfile('dist/library/audio-library.js', root / 'audio-library.js')
     p = root / 'sefer-shiurim.js'
