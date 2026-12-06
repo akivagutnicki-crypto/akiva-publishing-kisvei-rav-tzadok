@@ -1,0 +1,56 @@
+name: Fetch cited sources for footnote vetting
+
+# Reads vet/<input> (a JSON list of Sefaria refs) from the embed-data branch, fetches each from Sefaria
+# (Hebrew and English, plain text) and pushes vet/<output> back to embed-data.
+on:
+  workflow_dispatch:
+    inputs:
+      input: { description: "file under vet/ on embed-data", default: "sections.json" }
+      output: { description: "output file under vet/", default: "texts.json" }
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - run: git clone -q --depth 1 -b embed-data "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ed
+      - env: { IN: "${{ inputs.input }}", OUT: "${{ inputs.output }}" }
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.parse, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          refs = json.load(open('ed/vet/' + os.environ['IN']))
+          path = 'ed/vet/' + os.environ['OUT']
+          out = json.load(open(path)) if os.path.exists(path) else {}
+          def get(ref):
+              url = 'https://www.sefaria.org/api/v3/texts/' + urllib.parse.quote(ref.replace(' ', '_')) + '?version=hebrew&version=english&return_format=text_only'
+              err = None
+              for i in range(4):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'akiva-publishing-vetting'}), timeout=60) as r:
+                          d = json.load(r)
+                      if d.get('error'): return ref, {'error': d['error']}
+                      v = {x.get('language'): x.get('text') for x in d.get('versions', [])}
+                      return ref, {'ref': d.get('ref'), 'he': v.get('he'), 'en': v.get('en'), 'sections': d.get('sections')}
+                  except urllib.error.HTTPError as e:
+                      try: body = json.load(e)
+                      except Exception: body = {}
+                      if e.code in (400, 404): return ref, {'error': body.get('error') or f'HTTP {e.code}'}
+                      err = str(e); time.sleep(3 * (i + 1))
+                  except Exception as e:
+                      err = str(e); time.sleep(3 * (i + 1))
+              return ref, {'error': 'fetch failed: ' + str(err)}
+          todo = [r for r in refs if r not in out]
+          with ThreadPoolExecutor(6) as ex:
+              for k, (ref, res) in enumerate(ex.map(get, todo)):
+                  out[ref] = res
+                  if k % 200 == 0: print(k, len(todo), flush=True); json.dump(out, open(path, 'w'), ensure_ascii=False)
+          json.dump(out, open(path, 'w'), ensure_ascii=False)
+          print('done', len(out), sum(1 for v in out.values() if 'error' in v), 'errors')
+          PY
+      - run: |
+          cd ed && git add -A vet && git -c user.name=gh -c user.email=gh@x commit -q -m "vet: fetched sources" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin embed-data && git push -q origin HEAD:embed-data && break; sleep 10; done
