@@ -101,6 +101,9 @@ const pp = A.planParshaShiur(p, await A.ptSectionPassages(p), await A.parshaSour
 check(pp.maamarim.length >= 10 && pp.maamarim.every(m => m.ref.startsWith('Peri Tzadik, Vayeshev ')), 'parsha shiur: Pri Tzaddik maamarim');
 check(pp.pesukim.length >= 10 && pp.pesukim.every(v => { const [c, vs] = v.key.split(' ')[1].split(':').map(Number); return v.key.startsWith('Genesis ') && (c > 37 || c === 37) && (c < 40 || (c === 40 && vs <= 23)); }), 'parsha shiur: pesukim within the parsha');
 check(pp.themes.some(t => t.en === 'Joseph' || t.en === 'Jacob our Father'), 'parsha themes');
+// each pasuk keeps every source (the rest open under "+N more"), each passage once, and never shows its ref as its quote
+check(pp.pesukim.every(v => { const k = v.items.flatMap(it => it.refs.map(r => r.ref || r.text)); return k.length === new Set(k).size && v.items.every(it => it.refs.length) && v.quote !== v.key; }), 'parsha shiur: pasuk sources once each, no ref as quote');
+check(pp.pesukim.some(v => v.items.length > v.shown) && pp.pesukim.every(v => v.total === v.items.length), 'parsha shiur: the rest of each pasuk\'s sources are kept');
 for (const pr of A.PARSHIYOS) {
   const plan2 = A.planParshaShiur(pr, await A.ptSectionPassages(pr), await A.parshaSources(pr));
   check(plan2.maamarim.length + plan2.pesukim.length > 0, `parsha ${pr.key} has material`);

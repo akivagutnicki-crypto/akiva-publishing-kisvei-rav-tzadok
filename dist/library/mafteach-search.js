@@ -722,8 +722,11 @@ function phonLatin(s) {
     const pesukim = [...byVerse.values()].sort((a, b) => a.ch - b.ch || a.vs - b.vs).map(v => {
       const ranked = v.entries.map(e => ({ e, refs: e.r.map(refInfo) })).sort((a, b) => (b.refs.some(r => r.ref) - a.refs.some(r => r.ref)) || b.refs.length - a.refs.length);
       const caps = v.entries.map(e => e.t).filter(t => t.replace(/[^א-ת]/g, '').length > 5).sort((a, b) => a.length - b.length);
-      return { key: v.key, quote: caps[0] || ranked[0].e.t, total: v.entries.length,
-        items: ranked.slice(0, perPasuk).map(x => ({ caption: x.e.t, refs: x.refs })) };
+      // every source of the pasuk, each passage once (one passage can sit under several of the index's lines)
+      const seen = new Set();
+      const items = ranked.map(x => ({ caption: x.e.t, refs: x.refs.filter(r => { const k = r.ref || r.text; if (seen.has(k)) return false; seen.add(k); return true; }) })).filter(it => it.refs.length);
+      const quote = caps[0] || (/[א-ת]/.test(ranked[0].e.t) ? ranked[0].e.t : '');
+      return { key: v.key, quote: quote === v.key ? '' : quote, total: items.length, shown: perPasuk, items };
     });
     const themeCount = new Map();
     for (const m of maamarim) for (const [he, en] of m.topics) { const k = he; const c = themeCount.get(k) || { he, en, n: 0 }; c.n++; themeCount.set(k, c); }
@@ -868,6 +871,8 @@ function phonLatin(s) {
 .maf-chips a:hover{border-color:var(--forest,#2f4a3a)}
 .maf-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .maf-more{background:none;border:0;color:var(--forest,#2f4a3a);font:600 .85rem var(--ui,system-ui);cursor:pointer;padding:8px 0}
+.maf-refs[hidden]{display:none}
+.maf-src-more{display:block;padding:4px 0;text-decoration:underline;text-underline-offset:2px}
 .maf-note{font:400 .8rem var(--ui,system-ui);color:var(--muted);margin-top:18px}
 .maf-shiur h2.sec{font:600 1.12rem var(--ui,system-ui);margin:26px 0 8px;padding-top:12px;border-top:2px solid var(--line)}
 .maf-src{margin:0 0 16px}
@@ -879,7 +884,7 @@ function phonLatin(s) {
 .maf-home b{font:600 1rem var(--ui,system-ui)}.maf-home p{margin:2px 0 0;color:var(--muted);font:400 .86rem var(--ui,system-ui)}
 .maf-home form{display:flex;gap:8px;flex:1 1 340px}.maf-home input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink);font:400 .95rem var(--ui,system-ui)}
 .maf-suggest-head{padding:6px 12px 2px;font:700 .66rem var(--ui,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--faint,#999);border-top:1px solid var(--line)}
-@media print{.top,.maf-actions,.maf-form,.maf-examples,.maf-more,.offline-pill,.toast,.maf-noprint{display:none!important}.maf-page{padding:0}.maf-card{border:0;padding:0}.maf-src{break-inside:avoid}a{color:inherit;text-decoration:none}}
+@media print{.maf-refs[data-src-more]{display:flex!important}.top,.maf-actions,.maf-form,.maf-examples,.maf-more,.offline-pill,.toast,.maf-noprint{display:none!important}.maf-page{padding:0}.maf-card{border:0;padding:0}.maf-src{break-inside:avoid}a{color:inherit;text-decoration:none}}
 @media(max-width:600px){.maf-page{padding:16px 12px 50px}.maf-page h1{font-size:1.35rem}.maf-card{padding:13px 12px}}`;
   function injectCss() {
     if (typeof document === 'undefined' || document.getElementById('maf-search-css')) return;
@@ -1167,6 +1172,24 @@ function phonLatin(s) {
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
   }
+  // the words of a pasuk the index gives no quote for (the opening words, without nikkud or te'amim)
+  async function fillPesukim(el) {
+    if (!API.fetchText) return;
+    const slots = [...el.querySelectorAll('[data-pasuk-ref]')];
+    let i = 0;
+    const worker = async () => {
+      while (i < slots.length) {
+        const s = slots[i++];
+        try {
+          const d = await API.fetchText(s.dataset.pasukRef);
+          const he = Array.isArray(d?.he) ? d.he.flat(Infinity).join(' ') : String(d?.he || '');
+          const words = he.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\{[^}]*\}/g, ' ').replace(/\u05BE/g, ' ').replace(/[\u0591-\u05C7]/g, '').replace(/[()\[\]]/g, ' ').split(/\s+/).filter(w => /[א-ת]/.test(w));
+          s.textContent = words.length ? words.slice(0, 10).join(' ') + (words.length > 10 ? ' …' : '') : '';
+        } catch { s.remove(); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  }
   async function renderShiur(app, params) {
     const corpus = params.get('corpus') || 'all';
     app.innerHTML = '<div class="page maf-page maf-shiur"><div class="loading">Building the shiur from the Mafteach…</div></div>';
@@ -1218,7 +1241,17 @@ function phonLatin(s) {
       }
     });
     page.addEventListener('click', ev => { const b = ev.target.closest('[data-show-more]'); if (b) { b.parentElement.querySelectorAll('[data-more]').forEach(x => { x.hidden = false; }); b.remove(); } });
+    // "+N more" under a pasuk: open (and close again) the rest of its sources
+    page.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-show-src]'); if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.parentElement.querySelectorAll('[data-src-more]').forEach(x => { x.hidden = !open; });
+      b.setAttribute('aria-expanded', String(open));
+      if (!b.dataset.label) b.dataset.label = b.textContent;
+      b.textContent = open ? 'Show fewer' : b.dataset.label;
+    });
     fillTexts(page);
+    fillPesukim(page);
   }
   function shiurSchoolsHTML(plan) {
     const what = plan.kind === 'topic' ? { he: String(plan.title.he).replace(/\([^)]*\)/g, '').trim() } : { key: 'the parsha' };
@@ -1243,7 +1276,7 @@ function phonLatin(s) {
           ${s.items.map(it => `<div class="maf-src"><div class="cap"><span class="src-ref">${++n}. <a href="${readLink(it.ref)}">${E(it.ref)}</a></span>${it.long ? '<span class="maf-tag">treated at length</span>' : ''} — ${capHTML(it.caption, plan.title.he)}${it.en ? `<div class="maf-en">${E(it.en)}</div>` : ''}</div>
             <div class="txt" data-text-ref="${E(it.ref)}"><span class="maf-noprint" style="color:var(--muted);font-size:.85rem">Loading the text…</span></div>
             ${it.also.length ? `<div class="maf-refs" style="margin-top:6px"><span>See also:</span>${it.also.slice(0, 4).map(r => `<a href="${readLink(r)}">${E(r)}</a>`).join('')}</div>` : ''}</div>`).join('')}
-          ${s.total > s.items.length ? `<p class="maf-meta maf-noprint">${s.total - s.items.length} more in the Mafteach under this heading.</p>` : ''}`).join('')}
+          ${s.total > s.items.length ? `<p class="maf-meta maf-noprint"><a href="${mafHash({ q: plan.title.he, corpus })}">${s.total - s.items.length} more in the Mafteach under this heading</a></p>` : ''}`).join('')}
         ${shiurSchoolsHTML(plan)}
         <p class="maf-note">Captions are the Mafteach's own summary lines (OCR'd from the printed index); texts are excerpts from the library — open each passage to read it whole. <a href="${mafHash({ q: plan.title.he, corpus })}" class="maf-noprint">All entries on this topic</a></p>`;
     }
@@ -1257,8 +1290,9 @@ function phonLatin(s) {
           ${i < 12 ? `<div class="txt" data-text-ref="${E(m.ref)}" data-words="70"><span class="maf-noprint" style="color:var(--muted);font-size:.85rem">Loading the text…</span></div>` : ''}
           ${m.sources.length ? `<div class="maf-refs" style="margin-top:6px"><span>Draws on:</span>${m.sources.map(s => `<a href="${appUrl(s) || '#'}">${E(s)}</a>`).join('')}</div>` : ''}</div>`).join('')}` : ''}
       ${plan.pesukim.length ? `<h2 class="sec">The pesukim of the parsha in Rav Tzadok's sefarim</h2><p class="maf-meta">In order, each pasuk with the passages where Rav Tzadok draws on it (Mafteach part 3 and part 7).</p>
-        <ul class="maf-list">${plan.pesukim.map((v, i) => `<li${i >= 30 ? ' hidden data-more' : ''}><a class="src-ref" href="${appUrl(v.key)}">${E(v.key)}</a> <span class="maf-he" lang="he">${E(v.quote)}</span>
-          ${v.items.map(it => `<div class="maf-refs">${it.refs.map(r => r.ref ? `<a href="${readLink(r.ref)}">${E(r.ref)}</a>` : `<span>${E(r.text)}</span>`).join('')}</div>`).join('')}${v.total > v.items.length ? `<div class="maf-meta" style="margin:2px 0 0">+${v.total - v.items.length} more</div>` : ''}</li>`).join('')}</ul>
+        <ul class="maf-list">${plan.pesukim.map((v, i) => { const show = v.shown || v.items.length, rest = v.items.slice(show).reduce((n, it) => n + it.refs.length, 0);
+          return `<li${i >= 30 ? ' hidden data-more' : ''}><a class="src-ref" href="${appUrl(v.key)}">${E(v.key)}</a>${v.quote ? ` <span class="maf-he" lang="he">${E(v.quote)}</span>` : ` <span class="maf-he" lang="he" data-pasuk-ref="${E(v.key)}"></span>`}
+          ${v.items.map((it, j) => `<div class="maf-refs"${j >= show ? ' hidden data-src-more' : ''}>${it.refs.map(r => r.ref ? `<a href="${readLink(r.ref)}">${E(r.ref)}</a>` : `<span>${E(r.text)}</span>`).join('')}</div>`).join('')}${rest ? `<button type="button" class="maf-more maf-src-more" data-show-src aria-expanded="false">+${rest} more</button>` : ''}</li>`; }).join('')}</ul>
         ${plan.pesukim.length > 30 ? '<button class="maf-more" data-show-more>Show all ' + plan.pesukim.length + ' pesukim</button>' : ''}` : ''}
       ${!plan.maamarim.length && !plan.pesukim.length ? '<div class="maf-card">The Mafteach has no entries for this parsha yet.</div>' : ''}
       ${builderHTML(plan.builder)}

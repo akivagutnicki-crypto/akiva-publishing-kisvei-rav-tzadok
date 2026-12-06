@@ -1,0 +1,90 @@
+name: Publish the reader's Mafteach search script
+on:
+  push:
+    branches: [main]
+    paths:
+      - dist/library/mafteach-search.js
+      - scripts/mafteach-search-release.py
+      - .github/workflows/mafteach-search-release.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mafteach-search-release]')) && 'mafteach-search-release' || format('mafteach-search-skipped-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mafteach-search-release]')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test the Mafteach search and shiur builder
+        run: |
+          node --check dist/library/mafteach-search.js
+          node scripts/build-mafteach-index.mjs .maf-test
+          node scripts/test-mafteach-search.mjs .maf-test
+          node scripts/test-ask.mjs
+          rm -rf .maf-test
+      - name: Identify the latest complete Reader publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/mafteach-search-release.py metadata
+      - name: Download the complete current Reader
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/maf-search-baseline
+          merge-multiple: true
+      - name: Replace only the search script and its version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/mafteach-search-release.py restore "$RUNNER_TEMP/maf-search-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/maf-search-baseline"
+          python3 scripts/mafteach-search-release.py apply
+          python3 scripts/mafteach-search-release.py verify
+          node --check .maf-search-site/library/mafteach-search.js
+          node --check .maf-search-site/library/sw.js
+      - name: Recheck the complete live baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/mafteach-search-release.py guard
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .maf-search-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/mafteach-search-release.py guard
+      - name: Publish the Mafteach search script
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000
+      - name: Verify the live Reader files
+        run: python3 scripts/mafteach-search-release.py published
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mafteach-search-release-evidence
+          retention-days: 30
+          path: maf-search-*.json
