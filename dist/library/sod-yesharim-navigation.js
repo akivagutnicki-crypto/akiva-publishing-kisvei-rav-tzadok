@@ -1,7 +1,7 @@
 /* Editorial contents and individual maamar reading, retaining canonical paragraph citations. */
 (() => {
   'use strict';
-  const VERSION = 'sod-yesharim-maamarim-20261204';
+  const VERSION = 'sod-yesharim-maamarim-20261206';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hash = ref => encodeURIComponent(ref).replace(/%20/g, '_').replace(/%2C/g, ',').replace(/%3A/g, ':');
   const href = (ref, n, paragraph) => '#/read/' + hash(ref + (paragraph ? ':' + paragraph : '')) + '?maamar=' + n;
@@ -19,7 +19,7 @@
   function renderContents(node, isRoot = true) {
     if (node.maamarim) {
       return `<section class="sy-toc-section" data-sy-section="${esc(node.ref)}"><details><summary><span>${esc(node.en)}</span> <span lang="he" dir="rtl">${esc(node.he)}</span> <small>${node.maamarim.length} maamarim</small></summary>
-        <ol class="sy-maamar-list">${node.maamarim.map(m => `<li><details class="sy-toc-maamar"><summary><a data-sy-maamar="${m.number}" href="${esc(href(node.ref, m.number))}"><span class="sy-maamar-number">Maamar ${m.number}</span> ${esc(m.title)}</a></summary>
+        <ol class="sy-maamar-list">${node.maamarim.map(m => `<li><details class="sy-toc-maamar"><summary><a data-sy-maamar="${m.number}" href="${esc(href(node.ref, m.number))}"><span class="sy-maamar-number">Maamar <span lang="he">${letters(m.number)}</span></span> ${esc(m.title)}</a></summary>
           <ol class="sy-topic-list">${m.paragraphs.map(p => `<li><a href="${esc(href(node.ref, m.number, p.n))}"><span>Ois ${p.os} <span lang="he">(${letters(p.os)})</span></span> ${esc(p.title)}</a></li>`).join('')}</ol></details></li>`).join('')}</ol></details></section>`;
     }
     const children = (node.children || []).map(child => renderContents(child, false)).join('');
@@ -36,7 +36,7 @@
     }
     const index = sequence.findIndex(x => x.ref === section.ref && x.number === m.number);
     result.syMaamar = {...m, section, previous: sequence[index - 1] || null, next: sequence[index + 1] || null};
-    result.displayTitle = section.en + ' — Maamar ' + m.number + ': ' + m.title;
+    result.displayTitle = section.en + ' — Maamar ' + letters(m.number) + ': ' + m.title;
     // Each reading view ends at its maamar; navigation is supplied below.
     result.next = null; result.prev = null;
     return result;
@@ -59,7 +59,7 @@
     for (const [id, target] of [['prevBtn', d.syMaamar.previous], ['nextBtn', d.syMaamar.next]]) {
       const button = document.getElementById(id); if (!button) continue;
       button.disabled = !target;
-      button.title = target ? `${id === 'prevBtn' ? 'Previous' : 'Next'} maamar: ${target.section}, Maamar ${target.number}` : 'End of the book';
+      button.title = target ? `${id === 'prevBtn' ? 'Previous' : 'Next'} maamar: ${target.section}, Maamar ${letters(target.number)}` : 'End of the book';
       button.onclick = () => {if (target) location.hash = href(target.ref, target.number);};
     }
   }
@@ -71,7 +71,7 @@
     sec.dataset.syStart = m.start; sec.dataset.syEnd = m.end;
     const nav = document.createElement('nav'); nav.className = 'sy-reader-navigation'; nav.setAttribute('aria-label', 'Maamar navigation');
     const item = (target, label) => target ? `<a class="btn" href="${esc(href(target.ref, target.number))}">${label}</a>` : '';
-    nav.innerHTML = `<a class="btn" href="#/book/Sod_Yesharim">Table of Contents</a><label>Maamar <select aria-label="Choose maamar">${m.section.maamarim.map(x => `<option value="${x.number}"${x.number === m.number ? ' selected' : ''}>${x.number} — ${esc(x.title)}</option>`).join('')}</select></label><span class="sy-editorial">Editorial headings</span>`;
+    nav.innerHTML = `<a class="btn" href="#/book/Sod_Yesharim">Table of Contents</a><label>Maamar <select aria-label="Choose maamar">${m.section.maamarim.map(x => `<option value="${x.number}"${x.number === m.number ? ' selected' : ''}>${letters(x.number)} — ${esc(x.title)}</option>`).join('')}</select></label><span class="sy-editorial">Editorial headings</span>`;
     nav.querySelector('select').addEventListener('change', e => {location.hash = href(d.sectionRef, Number(e.target.value));});
     sec.prepend(nav);
     const end = document.createElement('nav'); end.className = 'sy-reader-navigation sy-maamar-end'; end.setAttribute('aria-label', 'Next maamar');

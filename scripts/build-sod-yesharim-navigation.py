@@ -6,6 +6,14 @@ ROOT = Path(__file__).resolve().parents[1]
 ED = ROOT / 'sources/akiva/emes-yesharim-editions'
 OUT = ROOT / 'incoming/sod-yesharim-navigation'
 
+def hebrew_number(n):
+    """Maamar number in Hebrew letters (1 → א, 15 → טו), as the Reader shows it."""
+    out = ''
+    for v, l in ((400, 'ת'), (300, 'ש'), (200, 'ר'), (100, 'ק')):
+        while n >= v: out += l; n -= v
+    if n in (15, 16): return out + ('טו' if n == 15 else 'טז')
+    return out + (' יכלמנסעפצ'[n // 10].strip() if n >= 10 else '') + (' אבגדהוזחט'[n % 10].strip() if n % 10 else '')
+
 def build():
     heads = json.loads((ED / 'sod-yesharim-headings.json').read_text())
     sections = []
@@ -27,7 +35,7 @@ def build():
             groups[-1]['paragraphs'].append({'n': n, 'os': len(groups[-1]['paragraphs']) + 1,
                                              'title': heading.get('sub') or heading['headline']})
         result.append({'key': key, 'ref': 'Sod Yesharim, ' + key, 'en': section['en'], 'he': section['he'], 'paragraphs': len(paras), 'maamarim': groups})
-    return {'version': 'sod-yesharim-maamarim-20261204', 'book': 'Sod Yesharim', 'editorial': True,
+    return {'version': 'sod-yesharim-maamarim-20261206', 'book': 'Sod Yesharim', 'editorial': True,
             'sections': result, 'counts': {'sections': len(result), 'maamarim': sum(len(s['maamarim']) for s in result), 'paragraphs': sum(s['paragraphs'] for s in result)}}
 
 def index_entries(nav):
@@ -46,7 +54,7 @@ def index_entries(nav):
                 else: entry['T'] = topic
                 entries.append(entry)
         for maamar in section['maamarim']:
-            prefix = section['en'] + ' — Maamar ' + str(maamar['number'])
+            prefix = section['en'] + ' — Maamar ' + hebrew_number(maamar['number'])
             add(maamar['title'], prefix, maamar['start'], maamar, 'maamar')
             for paragraph in maamar['paragraphs']:
                 add(paragraph['title'], prefix + ', Ois ' + str(paragraph['os']), paragraph['n'], maamar, 'sub')

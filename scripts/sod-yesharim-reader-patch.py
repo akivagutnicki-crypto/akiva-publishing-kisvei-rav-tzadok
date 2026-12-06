@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-VERSION = 'sod-yesharim-maamarim-20261204'
+VERSION = 'sod-yesharim-maamarim-20261206'
 
 def patch(text):
     if 'sod-yesharim-navigation.js' not in text:

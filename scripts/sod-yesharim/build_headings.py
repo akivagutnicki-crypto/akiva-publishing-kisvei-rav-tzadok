@@ -125,11 +125,22 @@ def build(drafts):
             row = {'maamar': None, 'headline': None, 'sub': sub}
             if new:
                 k += 1; row['maamar'] = k
-                row['headline'] = tidy(a.get('headline')) or sub
+                row['headline'] = tidy(a.get('headline'))
             else:
                 row['maamar'] = k
-            if row['headline'] and sub and sub.lower() == row['headline'].lower(): row['sub'] = None
+                if a.get('headline'): row['_borrow'] = tidy(a['headline'])   # a title drafted for a paragraph inside the maamar
             rows[str(n)] = row
+        # a maamar whose opening paragraph has no drafted title takes the first title drafted inside it, else its sub-headline
+        first = {}
+        for n, row in rows.items():
+            if row['headline'] is not None or row['maamar'] not in first: first.setdefault(row['maamar'], n)
+        for m, n0 in first.items():
+            if not rows[n0]['headline']:
+                b = next((r['_borrow'] for r in rows.values() if r['maamar'] == m and r.get('_borrow')), None)
+                rows[n0]['headline'] = b or rows[n0]['sub']
+        for row in rows.values():
+            row.pop('_borrow', None)
+            if row['headline'] and row['sub'] and row['sub'].lower() == row['headline'].lower(): row['sub'] = None
         heads[key] = rows
     return heads, missing
 

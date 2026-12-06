@@ -33,12 +33,16 @@ def apply():
     p=root/'library/sefer-shiurim.js';p.write_text(patcher.patch_audio(p.read_text()))
     for name in ['index.html','sw.js']:
         p=root/'library'/name;text=p.read_text()
-        for asset in ['sefer-shiurim.js','mafteach-search.js']:
+        for asset in ['sefer-shiurim.js','mafteach-search.js','sod-yesharim-navigation.js','sod-yesharim-navigation.css']:
             text=re.sub(re.escape(asset)+r"\?v=[^'\"<>\s]+",asset+'?v='+MARK,text)
         if name=='sw.js' and "rel.startsWith('data/sod-yesharim/')" not in text:
             text=text.replace("rel.startsWith('data/takanat-hashavin/')", "rel.startsWith('data/sod-yesharim/') || rel.startsWith('data/takanat-hashavin/')", 1)
-        if name=='sw.js' and MARK+'-' not in text:
+        if name=='sw.js' and re.search(r"const SHELL = `sod-yesharim-maamarim-\d+-",text):
+            # A new navigation version renames the cached shell, so installed Readers fetch the new contents.
+            text=re.sub(r"(const SHELL = `)sod-yesharim-maamarim-\d+-",lambda m:m.group(1)+MARK+'-',text,count=1)
+        elif name=='sw.js' and MARK+'-' not in text:
             text=text.replace('const SHELL = `','const SHELL = `'+MARK+'-',1)
+        if name=='sw.js' and './sod-yesharim-navigation.js?v=' not in text:
             text=text.replace('const SHELL_FILES = [',"const SHELL_FILES = [\n  './sod-yesharim-navigation.js?v="+MARK+"', './sod-yesharim-navigation.css?v="+MARK+"', './data/sod-yesharim/navigation.json',",1)
         p.write_text(text)
     delta=indexer.merge(root);DELTA.write_text(json.dumps(delta))
@@ -49,14 +53,14 @@ def verify():
     release.verify()
     root=release.ROOT;nav=json.loads((root/'library/data/sod-yesharim/navigation.json').read_text())
     entries=json.loads(Path('sources/mafteach/sod-yesharim-navigation.json').read_text())
-    assert len(entries)==3704
+    assert len(entries)==3697
     # Every heading resolves to one of the stable original paragraph references.
     valid={s['ref']+':'+str(p['n']) for s in nav['sections'] for m in s['maamarim'] for p in m['paragraphs']}
     assert all(e['r'][0][1] in valid for e in entries)
     for s in nav['sections']:
         nums=[p['n'] for m in s['maamarim'] for p in m['paragraphs']]
         assert len(nums)==s['paragraphs'] and len(nums)==len(set(nums))
-    print('All 1,587 paragraphs have exactly one maamar; all 3,704 Mafteach entries resolve to canonical paragraphs.')
+    print('All 1,587 paragraphs have exactly one maamar; all 3,697 Mafteach entries resolve to canonical paragraphs.')
 
 def published():
     report=json.loads(release.REPORT.read_text())
