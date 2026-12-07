@@ -47,7 +47,7 @@ def apply():
     links = json.loads((root / 'audio/sefer-shiurim.json').read_text())
     release.base.write_json('lieff-chanukah-5787-original.json', {'catalog': catalog, 'links': links})
     assert catalog.get('additionOrder'), 'Recent list order missing from the live catalog'
-    # Earlier names of these same three shiurim (before subject titles): drop them so each shiur appears once.
+    # No earlier names to replace for these two shiurim (OLD is empty); kept for parity with the Mikeitz release.
     catalog['tracks'] = [t for t in catalog['tracks'] if t['id'] not in OLD]
     catalog['additionOrder'] = [i for i in catalog['additionOrder'] if i not in OLD]
     for ref in list(links):
