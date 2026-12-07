@@ -1,0 +1,45 @@
+name: Draft KDP headings with Gemini
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Job name: reads embed-data kdp/<name>-items.json, writes kdp/<name>-tr.json"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      NAME: ${{ inputs.name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/kdp
+      - name: Get inputs
+        run: |
+          git clone -q --depth 1 -b embed-data "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ed
+          git -C /tmp/ed config user.name "github-actions"
+          git -C /tmp/ed config user.email "github-actions@users.noreply.github.com"
+      - name: Translate
+        run: |
+          set +e
+          save() {
+            cd /tmp/ed || return 0
+            git add -A kdp && git commit -q -m "KDP headings: $NAME" || return 0
+            for i in 1 2 3 4 5 6; do
+              git fetch -q origin embed-data && git rebase -q origin/embed-data && git push -q origin HEAD:embed-data && return 0
+              git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5))
+            done
+          }
+          python3 -u scripts/kdp/headings_gemini.py /tmp/ed/kdp/$NAME-items.json /tmp/ed/kdp/$NAME-out.json > /tmp/log.txt 2>&1 &
+          PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 90; (save); done
+          wait $PID; S=$?
+          tail -40 /tmp/log.txt; save; exit $S
