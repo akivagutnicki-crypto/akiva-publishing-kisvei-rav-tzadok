@@ -1,0 +1,19 @@
+name: Find the source of quoted words on Sefaria (KDP vetting)
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: "reads embed-data vet/<name>.json, writes vet/<name>-hits.json", required: true }
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with: { sparse-checkout: scripts/kdp }
+      - run: |
+          git clone -q --depth 1 -b embed-data "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ed
+          python3 scripts/kdp/find_quote_refs.py /tmp/ed/vet/${{ inputs.name }}.json /tmp/ed/vet/${{ inputs.name }}-hits.json
+          cd /tmp/ed && git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add vet && git commit -qm "Vet: quote search ${{ inputs.name }}" && git push -q origin HEAD:embed-data
