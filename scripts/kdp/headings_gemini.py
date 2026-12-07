@@ -10,7 +10,7 @@ For each item below (one siman or os of the sefer, given as its English translat
 - "k": the item's key;
 - "headline": the title of this siman/os, 2 to 7 words, Title Case, naming its central idea (examples of the house style: "Redemption Through Unconditional Love", "The Half-Shekel and the Sanctity of Wealth", "Moshe's Birth and Death in Adar", "The Duty to Ask").
   For an item of kind "sub", the headline titles only the passage given (it replaces a heading that was just the passage's opening words).
-- "subs": only for items with "long": true: one to three sub-headlines placed before later paragraphs where a new step of the argument begins, as [{"n": paragraph number (never 1), "sub": 3 to 8 words, Title Case}]; otherwise [].
+- "subs": for items with "long": true: sub-headlines placed before later paragraphs where a new step of the argument begins, as [{"n": paragraph number (never 1), "sub": 3 to 8 words, Title Case}]. For kind "head", one to three. For kind "subs" (a long stretch with no headings at all; return "headline": "" for these), one sub-headline at paragraph 1 is allowed and then one every four to six paragraphs. Otherwise [].
 
 Style rules (strict):
 - Never begin with a gerund or process word ("Examining", "Exploring", "Explaining", "Understanding", "Discussing", "Analyzing", "Tracing", "Describing", "Interpreting", "Introducing", "Reflecting").
@@ -47,11 +47,11 @@ def flush(b):
                         'paragraphs': [{'n': p['n'], 'text': p['text']} for p in it['paras']]} for it in b], ensure_ascii=False)
     res = ask(PROMPT + body)
     for r in res:
-        if isinstance(r, dict) and r.get('k') and r.get('headline'): out[r['k']] = {'headline': r['headline'], 'subs': r.get('subs') or []}
+        if isinstance(r, dict) and r.get('k') and (r.get('headline') or r.get('subs')): out[r['k']] = {'headline': r.get('headline') or '', 'subs': r.get('subs') or []}
     json.dump(out, open(out_p, 'w'), ensure_ascii=False, indent=0); print(len(out), '/', len(items), flush=True); time.sleep(4)
 for it in todo:
     L = sum(len(p['text']) for p in it['paras'])
-    if batch and (size + L > 30000 or len(batch) >= 14): flush(batch); batch, size = [], 0
+    if batch and (size + L > 26000 or len(batch) >= 14): flush(batch); batch, size = [], 0
     batch.append(it); size += L
 if batch: flush(batch)
 print('done', len(out), 'of', len(items))
