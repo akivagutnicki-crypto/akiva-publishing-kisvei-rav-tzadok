@@ -1,0 +1,106 @@
+name: Publish Rabbi Lieff Chanukah 5787 shiurim
+on:
+  push:
+    branches: [main]
+    paths:
+      - incoming/lieff-chanukah-5787/**
+      - scripts/lieff-chanukah-5787-release.py
+      - scripts/test-lieff-chanukah-5787.cjs
+      - .github/workflows/lieff-chanukah-5787-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: lieff-chanukah-5787-release
+  cancel-in-progress: true
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[lieff-chanukah-5787-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/lieff-chanukah-5787/
+            /dist/library/audio-library.js
+            /dist/library/audio/transcripts/shiurim/lieff-al-hanissim-three-kelipot-*
+            /dist/library/audio/transcripts/shiurim/lieff-hanerot-halalu-pele-*
+      - name: Verify the two recordings
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: python3 scripts/lieff-chanukah-5787-release.py upload
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/lieff-chanukah-5787-release.py metadata
+      - name: Download the complete current reader
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/lieff-baseline
+          merge-multiple: true
+      - name: Add the two paired shiurim
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/lieff-chanukah-5787-release.py restore "$RUNNER_TEMP/lieff-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/lieff-baseline"
+          python3 scripts/lieff-chanukah-5787-release.py apply
+          python3 scripts/lieff-chanukah-5787-release.py verify
+          node --check .lieff-chanukah-5787-site/library/audio-library.js
+      - name: Install browser verification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audio-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/audio-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check recent additions, placement and playback on desktop and mobile
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-lieff-chanukah-5787.cjs .lieff-chanukah-5787-site
+      - name: Check the preserved baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/lieff-chanukah-5787-release.py guard
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .lieff-chanukah-5787-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/lieff-chanukah-5787-release.py guard
+      - name: Publish Rabbi Lieff Chanukah 5787 shiurim
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live files and seeking
+        run: python3 scripts/lieff-chanukah-5787-release.py published
+      - name: Check live desktop and mobile behavior
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-lieff-chanukah-5787.cjs .lieff-chanukah-5787-site --url https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lieff-chanukah-5787-evidence
+          retention-days: 30
+          path: lieff-chanukah-5787-*.json
