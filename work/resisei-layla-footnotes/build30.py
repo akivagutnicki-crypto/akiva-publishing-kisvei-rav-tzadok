@@ -87,6 +87,13 @@ for r in p900.iter(q('r')):
     if t is not None and t.text in fix: t.text = fix[t.text]
 
 # 2. new notes
+_old = [int(fr.get(q('id'))) for i in range(876, 903) for fr in pidx[i].iter(q('footnoteReference'))]
+_before = sum(1 for i in range(0, 876) for _ in pidx[i].iter(q('footnoteReference')))
+HE_OLD = {_old[k]: v for k, v in zip(range(12), [HE_OLD[x] for x in sorted(HE_OLD)])}
+for e in NEW:
+    for seg in e[3]:
+        pass
+NEW = [(a, b, c, [(t.replace('See note 411.', 'See note %d.' % (_before + 1)), bo) for t, bo in en], he) for a, b, c, en, he in NEW]
 nid = max(int(f.get(q('id'))) for f in fns.findall(q('footnote'))) + 1
 he_notes = {}
 for (pi, phrase, occ, en, he) in NEW:
@@ -105,7 +112,7 @@ write(out_en, doc, fns)
 order = []
 for i in range(876, 903):
     for fr in pidx[i].iter(q('footnoteReference')): order.append(int(fr.get(q('id'))))
-print('siman 30 notes now', len(order), 'displayed', 411, '-', 410 + len(order))
+print('siman 30 notes now', len(order), 'displayed', _before + 1, '-', _before + len(order))
 
 # 3. Hebrew-only siman 30: keep the siman's heading and Hebrew runs, drop English runs, Hebrew notes
 hdoc = copy.deepcopy(doc); hfns = copy.deepcopy(fns)
