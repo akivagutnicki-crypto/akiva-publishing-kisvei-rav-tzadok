@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+# Vol II, simanim 53-58: notes written by hand for uncited sources (texts checked in TorahLM / Sefaria / Otzaria / Kisvei library)
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ # ---- Siman 53
+ ('add',726,'כּוֹפִין עַד שֶׁיֹּאמַר רוֹצֶה אָנִי',0,[B('Rambam, Hilchos Gerushin 2:20 — '),T('See note {id:46}.')]),
+ ('add',726,'דְּאָז נִקְרָא צַדִּיק',0,[B('Kiddushin 49b — '),T('“[If he betroths her] ‘on condition that I am righteous’ — even if he is completely wicked, she is betrothed, for perhaps he had a thought of repentance in his mind.” A single thought of teshuvah makes one “righteous”; so one who thinks of teshuvah before learning learns as a tzaddik.')]),
+ ('add',726,'אוֹתִי עָזָבוּ',0,[B('Eichah Rabbah, Pesichta 2 — '),T('“It is written: ‘They have forsaken Me and have not kept My Torah’ (Jeremiah 16:11). Would that they had forsaken Me and kept My Torah! For by occupying themselves with it, the light within it would bring them back to the good.” And there: “Learn Torah even not for its own sake, for out of ‘not for its own sake’ one comes to ‘for its own sake.’”')]),
+ ('add',732,'עוֹזְרוֹ אֵינוֹ יָכוֹל לוֹ',0,[B('Kiddushin 30b — '),T('“R. Shimon ben Levi said: A person’s inclination overpowers him every day and seeks to kill him, as it is said, ‘The wicked watches the righteous and seeks to slay him’; and were it not that the Holy One, blessed be He, helps him, he could not overcome it, as it is said, ‘God will not leave him in his hand.’” Since the victory is His, the beginning too is His.')]),
+ ('add',732,'זֶה רוּחַ הַקֹּדֶשׁ',0,[B('Rashi, Exodus 31:3 — '),T('On Betzalel: “‘Wisdom’ — what a person hears from others and learns; ‘understanding’ — he understands a matter from his own heart out of what he has learned; ‘knowledge (דַּעַת)’ — Divine inspiration (רוּחַ הַקֹּדֶשׁ).”')]),
+ ('add',735,'זֶה שְּׁמִי לְעֹלָם" כְּתִיב',0,[B('Pesachim 50a — '),T('“‘On that day Hashem will be one and His Name one’ — is His Name not one now? R. Nachman bar Yitzchak said: Not like this world is the World to Come. In this world [the Name] is written with yud-hei and read with alef-dalet; but in the World to Come it is all one: read with yud-hei and written with yud-hei. Rava thought to expound it in public; a certain elder said to him: לְעַלֵּם (to be hidden) is written.” The oneness is real now, but concealed.')]),
+ ('add',735,'עַד דְּלָא יָדַע',0,[B('Megillah 7b — '),T('See note {id:621}.')]),
+ ('add',735,'נָעוּץ סוֹפָן בִּתְחִלָּתָן',0,[B('Sefer Yetzirah 1:7 — '),T('“Ten sefiros of nothingness: their end is wedged in their beginning and their beginning in their end, like a flame bound to a coal; for the Master is One and there is no second to Him, and before One, what do you count?” The farthest point, Adar, returns to the root, Nissan.')]),
+ ('add',738,'יִצְרוֹ גָּדוֹל מִמֶּנּוּ',0,[B('Sukkah 52a — '),T('Abaye heard a man say to a woman, “Let us rise early and go on the road,” and followed them to keep them from sin; when they parted he heard them say, “The way is long but the company was pleasant.” Abaye said: “Had it been the one who hates me [i.e., I], I could not have held myself back.” He went and leaned against the doorpost in distress. An elder came and taught him: “Whoever is greater than his fellow, his inclination is greater than his.”')]),
+ ('add',738,'וּשְׁבַע מֵאוֹת תִּשְׁעִים וּשְׁלוֹשָׁה חֲלָקִים',0,[B('Rosh Hashanah 25a — '),T('Rabban Gamliel: “So I have received from the house of my father’s father: the renewal of the moon is not less than twenty-nine and a half days, two-thirds of an hour and seventy-three parts.” Half a day is twelve hours, and two-thirds of an hour is seven hundred twenty of the hour’s 1,080 parts: twenty-nine days, twelve hours and 793 parts.')]),
+ # ---- Siman 54
+ ('add',752,'יִהְיוּ בְּעֵינֶיךָ כַּחֲדָשִׁים',0,[B('Rashi, Deuteronomy 26:16 — '),T('“‘This day Hashem your God commands you’: each day let them be in your eyes as new, as though on that very day you were commanded concerning them.”')]),
+ ('add',754,'הוֹרֵנִי ה\' דֶּרֶךְ חֻקֶּיךָ',0,[B('Midrash Tehillim (Shocher Tov) 119 — '),T('“‘Teach me, Hashem, the way of Your statutes.’ What is ‘teach me’? David said: Do not say to me, Here they are before you, learn by yourself; rather, You teach me, as it is said, ‘Give me understanding and I will keep Your Torah.’”')]),
+ ('add',784,'סִיכּוּךְ מוּעָט זֶה',0,[B('Avodah Zarah 3a — '),T('See note {id:194}.')]),
+ ('add',789,'כָּאן בְּיִשְׂרָאֵל',0,[B('Rosh Hashanah 4a — '),T('“It was taught: One who says, ‘This sela is for charity so that my children may live,’ or ‘so that I may merit through it the life of the World to Come,’ is a completely righteous man. — It is no difficulty: here, regarding Israel; there, regarding the nations.” Rav Tzadok directs the reader to Rashi there, s.v. “here, regarding Israel.”')]),
+ ('add',792,'אוּשְׁפִּיזָךְ',0,[B('Moed Katan 9b — '),T('The disciples of R. Shimon bar Yochai blessed his son: “May your house be destroyed and your inn (אוּשְׁפִּיזָךְ) endure.” R. Shimon explained: “This world is your inn, and that world is the home, as it is written, ‘their grave is their home forever.’”')]),
+ ('add',820,'וְלֵיתַב אוּשְׁפִּיזָךְ',0,[B('Moed Katan 9b — '),T('The blessing is found in Moed Katan 9b: “this world is your inn, and that world is the home.” The righteous ask that their lodging in this world endure, for here is the place of the work.')]),
+ ('add',827,'וּכְלֵי הַמַּעֲשֶׂה גּוֹמְרִים',0,[B('Rashi, Numbers 15:39 — '),T('“‘And do not stray after your heart and after your eyes’: the heart and the eyes are the spies of the body, brokering sins for it: the eye sees, the heart covets, and the body commits the sin.”')]),
+ ('add',832,'דְּפֵאָה',0,[B('Jerusalem Talmud, Pe’ah 1:1 — '),T('See note {id:386}.')]),
+ ('add',833,'צוּר לְבָבִי',0,[B('Shir HaShirim Rabbah 5:2 — '),T('See note {id:247}.')]),
+ ('add',834,'שְׂאוֹר שֶׁבַּעִיסָּה',0,[B('Berachos 17a — '),T('See note {id:45}.')]),
+ ('add',845,'מַרְבֶּה נְכָסִים מַרְבֶּה דְאָגָה',0,[B('Avos 2:7 — '),T('Hillel: “More flesh, more worms; more possessions, more worry … more Torah, more life … one who has acquired words of Torah has acquired for himself the life of the World to Come.”')]),
+ ('add',864,'עַטְרוֹתֵיהֶם בְּרָאשֵׁיהֶם',0,[B('Berachos 17a — '),T('See note {id:16}.')]),
+ ('add',877,'מִזִּיו הַשְּׁכִינָה',0,[B('Berachos 17a — '),T('See note {id:16}.')]),
+ ('add',882,'שֶׁאָמְרוּ סוֹף בְּרָכוֹת',0,[B('Berachos 64a — '),T('See note {id:445}.')]),
+ ('add',893,'כִּי אִם לְיִרְאָה',0,[B('Berachos 33b — '),T('“R. Chanina said: Everything is in the hands of Heaven except the fear of Heaven, as it is said: ‘And now, Israel, what does Hashem your God ask of you but to fear.’” The fear, in the heart, is the one thing left to man’s effort.')]),
+ ('add',894,'וְלֶב אָיִן',0,[B('Yoma 72b — '),T('“R. Shmuel bar Nachmani said in R. Yonasan’s name: What is meant by ‘Why is there a price in the hand of a fool to acquire wisdom, seeing he has no heart’? Woe to the enemies of Torah scholars [a euphemism for the scholars themselves] who engage in Torah and have no fear of Heaven.” And there: “Any Torah scholar whose inside is not like his outside is not a Torah scholar.”')]),
+ ('add',905,'שֶׁבּוֹ נִיתְּנָה תּוֹרָה',0,[B('Shabbos 86b — '),T('See note {id:448}.')]),
+ ('add',924,'עָלוּ בְּמַחֲשָׁבָה תְּחִלָּה',0,[B('Bereishis Rabbah 1:4 — '),T('See note {id:237}.')]),
+ ('add',936,'לִפְטוֹר כָּל הָעוֹלָם כֻּלּוֹ מִן הַדִּין',0,[B('Bava Basra 16a — '),T('See note {id:453}.')]),
+ ('add',953,'מְכַפֵּר בְּלֹא תְּשׁוּבָה',0,[B('Yoma 85b — '),T('“Rebbe says: For all the transgressions in the Torah, whether one repented or did not repent, Yom Kippur atones — except for one who casts off the yoke, reveals meanings in the Torah [contrary to halachah], or annuls the covenant of the flesh.” In Rebbe’s view the day itself atones: a holiness fixed in the day, and given to Israel alone.')]),
+ ('add',954,'זֶה יוֹם הַכִּפּוּרִים לְיִשְׂרָאֵל',0,[B('Tanna DeBei Eliyahu Rabbah 1 — '),T('“‘Days were fashioned, and one of them is His’ (Psalms 139:16) — this is Yom Kippur for Israel, for there was great joy before the Holy One, blessed be He, that He gave it with great love to Israel from His own.”')]),
+ ('add',955,'וְגוֹי שֶׁשָּׁבַת חַיָּיב',0,[B('Sanhedrin 58b — '),T('“Reish Lakish said: A gentile who rests [a Shabbos] is liable to death, as it is said, ‘[Day and night] they shall not rest’ (Genesis 8:22).”')]),
+ ('add',957,'לֹא עָלָה עָשָׁן מִקִּבְרוֹ בְּשַׁבָּת',0,[B('Sanhedrin 65b — '),T('Turnus Rufus asked R. Akiva: “Who says that today is the Shabbos?” He answered: “The river Sambatyon proves it; the necromancer proves it; your father’s grave proves it, which does not send up smoke on Shabbos.” Even for the nations, the judgment rests on Shabbos.')]),
+ ('add',965,'אֵין הַכִּסֵּא שָׁלֵם',0,[B('Rashi, Exodus 17:16 (from the Midrash) — '),T('“‘For a hand is upon the throne (כֵּס) of Yah’: why כֵּס and not כִּסֵּא, and the Name divided in half? The Holy One, blessed be He, swore that His Name is not whole and His throne is not whole until the name of Amalek is entirely blotted out; and when his name is blotted out the Name will be whole and the throne whole.”')]),
+ ('add',971,'וַיִּסְגֹּר בָּשָׂר',0,[B('Bereishis Rabbah 17:6 — '),T('See note {id:468}.')]),
+ ('add',990,'תְּחִלָּה לַגֵּרִים',0,[B('Chagigah 3a — '),T('See note {id:122}.')]),
+ ('add',997,'מִשֵּׁשֶׁת יְמֵי בְרֵאשִׁית',0,[B('Shabbos 89b — '),T('See note {id:93}.')]),
+ ('add',1018,'וַיִּקְרָא רַבָּה שָׁם',0,[B('Vayikra Rabbah 21:4 — '),T('See note {id:477}.')]),
+ ('add',1023,'שֶׁהוּא גָּדוֹל יוֹתֵר',0,[B('Berachos 34b — '),T('See note {id:150}.')]),
+ ('add',1026,'מְלֵאִים מִצְווֹת כְּרִמּוֹן',0,[B('Eruvin 19a — '),T('See note {id:24}.')]),
+ ('add',1028,'אֵין קָטֵיגוֹר נַעֲשֶׂה סָנֵיגוֹר',0,[B('Rosh Hashanah 26a — '),T('Why may the shofar not be of a cow’s horn? Because of the Golden Calf: “an accuser cannot become a defender.” And the Gemara answers there: “that applies within [the Holy of Holies], but the shofar is outside.”')]),
+ # ---- Siman 55
+ ('add',1061,'מַהוּ שַׁבָּת',0,[B('Zohar II, 88b — '),T('“What is Shabbos? The Name of the Holy One, blessed be He.” '),B('Recorded in the Izhbitz school — Mei HaShiloach I, Kedoshim: '),T('“Shabbos is the Name of Hashem, as explained in the holy Zohar, ‘What is Shabbos? The Name of the Holy One, blessed be He,’ and moreover on Shabbos it is recognized that nothing is done through human action.”')]),
+ ('add',1096,'בִּבְרֵאשִׁית רַבָּה שָׁם',0,[B('Bereishis Rabbah 39:8 — '),T('See note {id:484}.')]),
+ # ---- Siman 56
+ ('add',1301,'אֱלָהָא דֶּאֱלָהַיָּא',0,[B('Menachos 110a — '),T('On “From the rising of the sun to its setting My Name is great among the nations” (Malachi 1:11), Rav said: “For they call Him the God of gods (אֱלָהָא דֵּאלָהָא).” The nations acknowledge Him as supreme, but as remote, as though He had handed the world to the powers beneath Him.')]),
+ ('add',1307,'כִּתְבוּנִי',0,[B('Megillah 7a — '),T('See note {id:274}.')]),
+ ('add',1320,'זוֹ תּוֹרָה וְיוֹם טוֹב וּמִילָה וּתְפִלִּין',0,[B('Megillah 16b — '),T('See note {id:40}.')]),
+ # ---- Siman 58
+ ('add',1516,'בְּמִצְוַת סֻכָּה',0,[B('Avodah Zarah 3a — '),T('See note {id:194}.')]),
+]
