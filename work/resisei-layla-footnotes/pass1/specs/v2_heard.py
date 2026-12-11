@@ -1,0 +1,6 @@
+# -*- coding: utf-8 -*-
+SPEC=[
+ ('add',302,'בְּאוֹתָהּ מַעֲשֶׂה',0,[('Recorded as a teaching of the Izhbitzer — Mei HaShiloach I, Ki Sisa (on Exodus 33:23): ',True),('“Hashem showed Moshe everything that had occurred in the past; he saw clearly all that Hashem was building out of every event. This is ‘you shall see My back,’ meaning the past. And ‘My face shall not be seen’ means that He did not show him the present.”',False)]),
+ ('add',319,'זֶה אֵין לוֹ גְּבוּל',0,[('Recorded as a teaching of the Izhbitzer — Mei HaShiloach II, Vayishlach (citing Part I, Likkutei Berachos): ',True),('“Attending to the Torah is greater than studying it (Berachos 7b), because longing and prayer to God are without limit, whereas study is within limits; therefore attending to the Torah is greater than its study.”',False)]),
+ ('add',436,'כָּךְ שָׁמַעְתִּי',0,[('Megillah 12a — ',True),('“They acted only outwardly; so too the Holy One, blessed be He, acted toward them only outwardly.” ',False),('Recorded as a teaching of the Izhbitzer — Mei HaShiloach, Likkutei HaShas, Megillah: ',True),('The anthology records this tradition, that the Sanhedrin and the Men of the Great Assembly knew the decree was only outward and only Mordechai, from whom it was hidden, cried out, from this passage of Resisei Layla (siman 52), as a teaching Rav Tzadok heard.',False)]),
+]
