@@ -1,0 +1,8 @@
+# -*- coding: utf-8 -*-
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ ('replace',118,[B('Menachos 29b — '),T('“Moshe said: Master of the Universe, You have shown me his Torah, show me his reward. He said: Turn around. He saw them weighing out his flesh in the market stalls (Rashi: they raked his flesh with combs of iron). He said: Such Torah, and such its reward? He said: Be silent; so it arose in thought before Me.”')]),
+ ('replace',121,[B('Rosh Hashanah 8a — '),T('“When are the meadows clothed with flocks? … In Adar. They conceive in Adar and give birth in Av.” '),B('Rav Tzadok, Machshavos Charutz 4: '),T('Adar, whose sign is the fish, corresponds to Yosef, whose blessing is “let them multiply like fish”; it is called Adar from adir, “mighty,” whose essence is the subduing of the inclination.')]),
+ ('replace',125,[B('Nedarim 31b — '),T('“Uncircumcision is ascribed only to the nations of the world, as it is stated, ‘For all the nations are uncircumcised’ (Jeremiah 9:25).” Hence one who vows not to benefit from the uncircumcised may benefit from uncircumcised Jews. '),B('Rav Tzadok, Likkutei Maamarim (Festivals 15): '),T('circumcision is the root of Jewishness; a Jew, “though he has sinned, is Israel,” and even the uncircumcised of Israel are called circumcised.')]),
+ ('replace',127,[B('Bava Basra 123b — '),T('“Yaakov saw that the seed of Esav would be delivered only into the hand of the seed of Yosef, as it is stated, ‘The house of Yaakov shall be a fire, and the house of Yosef a flame, and the house of Esav for straw’ (Obadiah 1:18).” '),B('Rav Tzadok, Ohr Zarua LaTzaddik (Egyptian Exile 4): '),T('Esav falls only into the hand of Yosef, because fear of Heaven, the province of a person’s own choice and effort, is the trait of Yosef.')]),
+]
