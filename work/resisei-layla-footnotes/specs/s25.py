@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ ('replace',368,[B('Midrash Tanchuma, Vayechi 15 — '),T('“These tribes correspond to the order of the world: twelve hours in the day and twelve hours in the night, and so too the constellations and the months.”')]),
+ ('add',712,'בָּרָאתִי יֵצֶר רָע',0,[B('Kiddushin 30b — '),T('“So the Holy One, blessed be He, said to Israel: My children, I created the evil inclination, and I created the Torah as its antidote (tavlin).”')]),
+ ('replace',369,[B('Shevuos 9a — '),T('“Why is the goat of Rosh Chodesh different, that of it alone is it said, ‘for the Lord’? The Holy One, blessed be He, said: Let this goat be an atonement for Me, for having diminished the moon.” '),B('Maharal (Chiddushei Aggados): '),T('“every removal and clearing-away is called kapparah”; chatas means deficiency, and “a sin-offering for the Lord” says that this offering makes good the deficiency in the work of the Lord. '),B('Beis Yaakov (Mikeitz 16): '),T('the question is “why the Blessed One did not put light into the soul so that it could stand up to and overcome the concealment found in the body.”')]),
+ ('add',714,'שֶׁמּוֹנִין לַלְּבָנָה',0,[B('Bereishis Rabbah 6:3 — '),T('“Esau counts by the sun, which is great, and Jacob counts by the moon, which is small … just as the moon rules by night and by day, so Jacob has a portion in this world and in the World to Come.”')]),
+ ('replace',370,[B('Midrash Tehillim 1:20 — '),T('the princes of the nations accuse Israel: “these are idolaters and these are idolaters …” The Holy One says: “If so, let every nation go down to Gehinnom with its god”; and Israel answer: “You are our hope and You are our trust … if it be Your will, go before us first.”')]),
+ ('replace',371,[B('Zohar II, 41b — '),T('“‘And you shall not break a bone in it’ — to show contempt for it and for all the deities of the Egyptians. For the bones were cast in the marketplace, and dogs came and dragged them from place to place, and this was harder for them than anything.”')]),
+ ('replace',372,[B('Chullin 84b — '),T('“One who wishes to become wealthy should occupy himself with small livestock … ‘and the flocks (ashteros) of your sheep’ — that they enrich (measheros) their owners.”')]),
+ ('replace',373,[B('Shemos Rabbah 23:14 — '),T('“The Egyptian would say to his horse: Yesterday I was drawing you along to give you water and you would not come after me, and now you come to drown me in the sea?”')]),
+ ('replace',375,[B('Midrash Tehillim 1:18 — '),T('“‘For with fire the Lord will be judged’ (Isaiah 66:16). It is not written here ‘the Lord judges,’ but ‘is judged.’ Were the verse not written, it would be impossible to say it.”')]),
+ ('add',738,'מִשֵּׁשֶׁת יְמֵי בְרֵאשִׁית',0,[B('Shabbos 89b — '),T('See note 305.')]),
+ ('add',742,'אֵין דָּבָר רַע יוֹצֵא מִלְּמַעְלָה',0,[B('Bereishis Rabbah 51:3 — '),T('“R. Chanina said: No evil thing descends from above.”')]),
+ ('replace',376,[B('Isaiah 66:23 — '),T('“And it shall come to pass, that from one New Moon to another, and from one Sabbath to another, all flesh shall come to bow down before Me, says the Lord” (Malbim: on every month and every Sabbath fresh men will come from among the nations “to receive the true faith”).')]),
+ ('replace',377,[B('Rashi on Genesis 2:2 — '),T('“What was the world lacking? Rest. Shabbos came — rest came; the work was thereby ended and completed.”')]),
+ ('replace',378,[B('Pirkei DeRabbi Eliezer 45 — '),T('the women would not give their earrings for the Calf, “and the Holy One, blessed be He, gave the women their reward … in this world, that they keep the New Moons.”')]),
+]

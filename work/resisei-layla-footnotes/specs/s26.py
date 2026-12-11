@@ -1,0 +1,26 @@
+# -*- coding: utf-8 -*-
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ ('replace',379,[B('Zohar I, 23b — '),T('“‘A prayer of the poor man when he is faint’ (Psalms 102:1) — this is the prayer that wraps up all the prayers that come before it, so that they do not enter until his own prayer enters. Therefore the poor man precedes them all.”')]),
+ ('replace',380,[B('Berachos 34b — '),T('R. Yochanan ben Zakkai said: “Had ben Zakkai pressed his head between his knees all day long, no heed would have been paid to him … he is like a servant before the king, and I am like a nobleman before the king” (Rashi: a servant comes in and goes out without permission; a nobleman is not accustomed to come before him).')]),
+ ('replace',381,[B('II Chronicles 14:10 — '),T('“Lord, there is none beside You to help, between the mighty and him who has no strength” (Metzudas Dovid: with You there is no difference in helping, whether a numerous people or one who has no strength at all).')]),
+ ('add',752,'וְאוֹרַיְיתָא מִסִּטְרָא דִּגְבוּרָה נָפְקָא',0,[B('Zohar III, 80b (Kedoshim) — '),T('“It is certainly so, for the Torah comes from the side of Gevurah … as it is written, ‘The beginning of wisdom is the fear of the Lord.’”')]),
+ ('replace',382,[B('Sotah 5a — '),T('“‘And also with him that is of a contrite and humble spirit’ … one said, the contrite one is with Me; and one said, I am with the contrite one … the Holy One, blessed be He, passed over all the mountains and hills and rested His Presence upon Mount Sinai.” '),B('Maharal (Nesivos Olam, Nesiv HaAnavah 1): '),T('God comes to the humble man to be with him “because the humble man possesses something of his Maker’s own attribute, and like things are found together.”')]),
+ ('add',752,'שָׁם אַתָּה מוֹצֵא עַנְוְתָנוּתוֹ',0,[B('Megillah 31a — '),T('“R. Yochanan said: Wherever you find the greatness (gevuraso) of the Holy One, blessed be He, there you find His humility. This is written in the Torah, repeated in the Prophets and stated a third time in the Writings.”')]),
+ ('add',754,'רָצוֹא וָשׁוֹב כְּמַרְאֵה הַבָּזָק',0,[B('Ezekiel 1:14 — '),T('“And the living creatures ran and returned (ratzo va-shov) like the appearance of a flash of lightning.”')]),
+ ('add',754,'תִּינוֹק שֶׁנִּשְׁבָּה',0,[B('Shabbos 68a — '),T('a child who was captured among the gentiles (tinok shenishbah), who never knew the principle of Shabbos at all.')]),
+ ('replace',383,[B('Zohar I, 122b — '),T('“One who is small, he is great; and one who is great, he is small … the Holy One, blessed be He, raises up only the one who lowers himself.”')]),
+ ('replace',384,[B('Niddah 31a — '),T('“Over this matter the eye of Bilam the wicked was blinded. He said: He who is pure and holy, and whose ministers are pure and holy — shall He look upon such a thing?” '),B('Rav Tzadok, Tzidkas HaTzaddik 147: '),T('Bilam “did not know at all that there could be holiness in this too, ‘a pure thing out of an impure.’”')]),
+ ('replace',385,[B('Yoma 56b — '),T('See note 249.')]),
+ ('replace',387,[B('Berachos 63a — '),T('“‘In all your ways know Him’ — even for a matter of transgression” [Ein Yaakov: “the thief at the mouth of the tunnel calls upon the Merciful One”]. '),B('Mei HaShiloach I (Beshalach): '),T('“even for a matter of transgression,” even when one does a deed he must know Him.')]),
+ ('replace',388,[B('Isaiah 66:2 — '),T('“But to this one will I look: to him that is poor and of a contrite spirit, and who trembles at My word” (Radak: though I am exalted above all, I look to the poor).')]),
+ ('replace',389,[B('Berachos 7a — '),T('“Moshe asked that the Divine Presence not rest upon the nations of the world, and He granted it to him, as it is said, ‘So that we are distinguished, I and Your people.’” '),B('Rav Tzadok, Machshavos Charutz 17: '),T('it was granted “not immediately but only after his death, for Bilam came afterwards.”')]),
+ ('replace',391,[B('Eichah Rabbah 2:13 — '),T('See note 290.')]),
+ ('replace',393,[B('Sanhedrin 105a — '),T('“Mar son of Ravina said, he had relations with his donkey.”')]),
+ ('replace',394,[B('Eichah Rabbah 2:13 — '),T('See note 290.')]),
+ ('replace',395,[B('Midrash Tanchuma, Ki Sisa 34 — '),T('“the nations of the world were destined to translate the Torah … and to say, ‘We are Israel’ … The Holy One said: only those who hold My mysteries are My children. And which are they? This is the Mishnah, which was given orally.” '),B('Rav Tzadok, Yisrael Kedoshim 6: '),T('“All the innovation of the Oral Torah comes through … complete cleaving to the Holy One, blessed be He, and this is His mysteries.”')]),
+ ('replace',396,[B('Eichah Rabbah 2:13 — '),T('See note 290.')]),
+ ('replace',397,[B('Berachos 8a — '),T('“R. Ami and R. Asi, though they had thirteen synagogues in Tiberias, would pray only between the pillars where they studied.” '),B('Rav Tzadok, Poked Akarim 4: '),T('“one can pray only when the Blessed One opens his lips, and this opening comes through the Oral Torah.”')]),
+ ('replace',398,[B('Sukkah 52a — '),T('“Whoever is greater than his fellow, his inclination is greater than his.” '),B('Rav Tzadok, Sichas Malachei HaShareis 2: '),T('“the virtue is drawn together with the deficiency: as great and precious wealth needs more guarding than a small thing.”')]),
+ ('replace',400,[B('Pesachim 50a — '),T('See note 248.')]),
+]

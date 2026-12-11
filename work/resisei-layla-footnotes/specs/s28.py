@@ -1,0 +1,26 @@
+# -*- coding: utf-8 -*-
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ ('replace',407,[B('Genesis 28:13–15 — '),T('“The land on which you lie, to you will I give it and to your seed. And your seed shall be as the dust of the earth, and you shall spread out (u-faratzta) to the west and to the east … and through you shall all the families of the earth be blessed … And behold, I am with you, and I will guard you wherever you go, and I will bring you back to this land.” '),B('Beis Yaakov (Vayeitzei 39): '),T('“this is the blessing with which He blessed him, a blessing for exile.”')]),
+ ('replace',408,[B('Taanis 5b — '),T('“R. Yochanan said: Yaakov our father did not die. He said to him: Was it then for nothing that they eulogized him and embalmed him and buried him? … Scripture likens him to his seed: just as his seed is alive, so too is he alive.” '),B('Rav Tzadok, Machshavos Charutz 3: '),T('“the totality of the souls of Israel in each generation is itself the stature of Yaakov’s soul as it spreads forth in that generation.”')]),
+ ('replace',410,[B('Zohar III, 273a — '),T('Moshe shines in every generation “like the sun … in six hundred thousand stars … and the Sages explained: no generation has fewer than six hundred thousand.” '),B('Rav Tzadok, Dover Tzedek, Miscellany 4:131: '),T('“the six hundred thousand letters of the Torah are the root of the six hundred thousand souls of Israel.”')]),
+ ('replace',411,[B('Bamidbar Rabbah 4:1 — '),T('“Jacob, you are exceedingly precious in My eyes, for, as it were, I have fixed your image upon My throne.”')]),
+ ('replace',414,[B('Sukkah 52a — '),T('“‘And his stench shall rise’ — for he leaves the nations of the world and provokes Israel. ‘For he has done great things’ — Abaye said: and among the scholars more than among all of them.”')]),
+ ('replace',415,[B('Mechilta, Pischa 1 — '),T('Yonah said: “I will go outside the Land, to a place where the Divine Presence is not revealed — for the nations are close to repentance, so as not to bring guilt upon Israel.”')]),
+ ('replace',416,[B('Yevamos 63a — '),T('“Calamity comes upon the world only on account of Israel” (Rashi: to make them afraid, so that they will repent).')]),
+ ('replace',417,[B('Bava Basra 16a — '),T('“Satan, the evil inclination, and the angel of death are one.” '),B('Beis Yaakov (Bereishis 63): '),T('“the sin itself is the punishment, and they are not separate at all.”')]),
+ ('replace',419,[B('Berachos 63a — '),T('See note 405.')]),
+ ('replace',420,[B('Eichah Rabbah 5:21 — '),T('“The Assembly of Israel said: Master of the Universe, it depends upon You — ‘Return us, O Lord, to You, and we shall return.’”')]),
+ ('replace',421,[B('Psalms 128:1–4; 112:1–2 — '),T('“Happy is everyone who fears the Lord … your children like olive shoots … Happy is the man who fears the Lord … his seed shall be mighty in the land.”')]),
+ ('add',850,'דְּמַלְאָךְ רָע יַעֲנֶה "אָמֵן" בְּעָלְכָרְחוֹ',0,[B('Shabbos 119b — '),T('two ministering angels accompany a man home on Shabbos eve; if the house is prepared, the good angel says, “May it be so next Shabbos,” “and the evil angel answers ‘Amen’ against his will.”')]),
+ ('replace',422,[B('Berachos 58a — '),T('“‘and the victory (netzach)’ — this is the downfall of Rome.”')]),
+ ('replace',423,[B('Yoma 74b — '),T('“Better is the sight of the eyes than the going (halach) of the soul” (Ecclesiastes 6:9).')]),
+ ('drop',424),
+ ('replace',426,[B('Vayikra Rabbah 14:5 — '),T('“‘Behold, I was brought forth in iniquity’ … Even were one the most pious of the pious, it is impossible that he should not have one aspect of iniquity. David said: Did my father Jesse intend to bring me into being? Surely he intended only his own pleasure.” '),B('Rav Tzadok, Dover Tzedek, Miscellany 4:10: '),T('the meaning of “the counsel of the serpent” is learned from Jesse, of whom the Sages said, on “in iniquity was I formed,” “even the most pious of the pious.”')]),
+ ('replace',427,[B('Shabbos 55b — '),T('“Four died through the counsel of the serpent (be’etyo shel nachash): Binyamin son of Jacob, Amram father of Moshe, Jesse father of David, and Chileab son of David” (Rashi: not through any other sin, for they did not sin).')]),
+ ('replace',428,[B('Vayikra Rabbah 14:5 — '),T('See note 449.')]),
+ ('replace',429,[B('Tanna DeBei Eliyahu Rabbah 18 — '),T('“Had the Holy One, blessed be He, withdrawn His hand from Israel for two or three generations … they would have been like the rest of the nations … who has held you with His two hands upon His two arms and has guarded you from coming to disqualification.”')]),
+ ('add',856,'שֶׁהֵקִים עוּלָּהּ שֶׁל תְּשׁוּבָה',0,[B('Moed Katan 16b — '),T('“David son of Jesse, who raised up the yoke of repentance.”')]),
+ ('add',856,'כְּמַרְאֵה הַבָּזָק',0,[B('Ezekiel 1:14 — '),T('See note 399.')]),
+ ('replace',430,[B('Berachos 34b — '),T('“In the place where penitents stand, the wholly righteous do not stand, as it is said, ‘Peace, peace, to the far and to the near’ — to the far first, and then to the near.” '),B('Rav Tzadok, Tzidkas HaTzaddik 164: '),T('repentance is called the “hidden world,” and “its preciousness and beauty are not revealed to people.”')]),
+]
