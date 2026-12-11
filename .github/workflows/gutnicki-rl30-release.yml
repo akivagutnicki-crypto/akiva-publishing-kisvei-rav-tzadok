@@ -1,5 +1,6 @@
 name: Publish Rabbi Gutnicki shiur on Resisei Layla 30 and Kedushas Shabbos 7
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -17,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    if: contains(github.event.head_commit.message, '[gutnicki-rl30-release]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[gutnicki-rl30-release]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
