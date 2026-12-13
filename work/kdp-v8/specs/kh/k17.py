@@ -17,7 +17,7 @@ B = {
  739: [('Bava Kamma 60a.', 'Calamity begins only with the righteous.')],
  1979: [('Chullin 91a.', '“He sent a word into Yaakov”: this is the gid hanasheh.')],
  1980: [('Avodah Zarah 35b–36a.', 'A decree whose prohibition has spread through Israel.')],
- 1981: [('Tur, Yoreh De’ah 109.', 'Rav Tzadok refers to the Tur there.')],
+ 1981: [('Tur, Yoreh De’ah 29 (printed as 109); compare 57.', 'A tereifah is an animal torn by a lion or a bird of prey; “throw it to the dog”: it is not fit for us.')],   # was Tur YD 109
  740: [('The morning prayers.', '“From Your love … You called him Yisrael and Yeshurun.”')],
  741: [('Devarim 33:26; Bereishis Rabbah 77:1.', '“There is none like God”: and who is like God? Yeshurun.')],
  1999: [('Bava Basra 17a.', 'Three over whom the evil inclination had no power.')],   # was Chullin 7a
