@@ -1,0 +1,8 @@
+import sys; sys.path.insert(0,'/home/claude/outpar'); from common import O
+P=lambda ref,q,s:[('Parallel: ',False),(ref,True),(' — “'+q+'” '+s,False)]
+SPEC=[
+('append',35,O('Meforshei HaShas','Rashi, Megillah 14a','“We are still servants of Achashverosh” — for they were redeemed only from death.','Rashi reads Rava’s answer as Rav Tzadok does here: the Purim salvation was not freedom from the kingdoms.')),
+('append',35,P('Divrei Soferim 32:5','When there will be complete freedom from the kingdoms, and not so long as “we are still servants of Achashverosh.”','Rav Tzadok elsewhere uses the same words for the freedom from the kingdoms that is still missing, as he does here.')),
+('append',500,O('Midrash','Vayikra Rabbah 30:3','Rabbi Yitzchak read the verse about these generations that have no king, no prophet, no kohen and no Urim VeTumim, only this prayer. David said: Master of the world, do not despise their prayer — “let this be written for the last generation.”','The Midrash, like Rav Tzadok, reads “this” as the prayer of the afflicted, written for later generations; it adds that from here we learn that the Holy One accepts those who return, and creates them anew.')),
+('append',500,O('Chassidus','Sefas Emes, Sukkos (Hoshana Rabbah)','As the Midrash says, “He turned to the prayer of the destitute … let this be written for the last generation”: there are no tzaddikim among us, only like the aravah that has neither taste nor scent; what remains is to know that we are destitute and empty of everything.','The Gerrer Rebbe reads the same verse as the lowly last generations, whose strength is only humility and prayer.')),
+]
