@@ -19,7 +19,7 @@ book = getattr(C, 'HEAD', C.ENG); part = ''; plan = []; noun = getattr(C, 'NOUN'
 for k in range(start, len(ps)):
     s, t = st[k], tx[k]
     if not t or s not in ('PubChapter', 'PubTopic'): continue
-    plain = NIK.sub('', t)
+    plain = re.sub(r'[״׳"\']', '', NIK.sub('', t))
     m = re.search(r'מאמר\s+([א-ת]{1,4})', plain) or re.search(r'או?ת\s+([א-ת]{1,4})', plain) or re.search(r'סימן\s+([א-ת]{1,4})', plain) or re.search(r'\[([א-ת]{1,4})\]', plain)
     if s == 'PubChapter' and m:
         label = ' · '.join(x for x in (book, part, f'{noun} {name(m.group(1))}') if x)
