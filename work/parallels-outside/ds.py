@@ -1,0 +1,19 @@
+import sys; sys.path.insert(0,'/home/claude/outpar'); from common import O
+SPEC=[
+('append',64,O('Machshavah','Maharal, Nesivos Olam, Nesiv Yiras Hashem 1','Everything is in the hands of Heaven except the fear of Heaven.','The Maharal explains: fear is a person’s regarding himself as nothing before the First Cause, which cannot come from the Cause that gives him being; therefore it rests with the person alone.')),
+('append',184,O('Meforshei HaShas','Maharsha, Chiddushei Aggados, Menachos 29b','Thus it arose in thought — surely as you think; but “My thoughts are not your thoughts.”','The Maharsha reads Hashem’s answer as saying that here too human understanding falls short of the hidden intent.')),
+]
+P=lambda ref,q,s:[('Parallel: ',False),(ref,True),(' — “'+q+'” '+s,False)]
+SPEC+=[
+('append',101,O('Mussar','Mesillas Yesharim, ch. 5','If the Creator made no remedy for this illness except this one, a person cannot possibly be healed of it without that remedy.','The Ramchal reads the beraisa of Rabbi Yishmael’s school, as Rav Tzadok does, as saying that only Torah burns away the inclination.')),
+('append',104,O('Machshavah','Maharal, Nesivos Olam, Nesiv Yiras Hashem 4','The high level they were fit for is turned to their harm, and not merely harm as for others, but far more.','The Maharal brings Rava’s plea “do not inherit two Gehinnoms” in his chapter on Torah without fear of Heaven.')),
+('append',150,O('Meforshei Tanach','Rashi, Bereishis 24:42','The conversation of the Patriarchs’ servants is more pleasing before the Omnipresent than the Torah of the children, for the passage of Eliezer is repeated in the Torah, while many essentials of Torah were given only by hint.','Rashi brings Rabbi Acha’s saying from the Midrash on the verse itself.')),
+('append',195,O('Mussar','Ohr Yisrael, Kochvei Ohr 11:5','One who truly has great faith does not worry at all what he will eat tomorrow, for he trusts in Hashem who gives bread to all flesh.','Rabbi Yitzchak Blazer adds that for the one whole in faith, having bread only day by day is not a curse but a benefit to his soul.')),
+('append',207,O('Machshavah','Nefesh HaChaim 3:12','For in truth all is filled only with His simple unity, and there is nothing besides Him — no power of impurity, no power, no world and no creature at all. This is “there is none besides Him — even sorcery.”','Rabbi Chaim of Volozhin makes Rabbi Chanina’s words the practical basis of trust: one who fixes this in his heart is beyond the reach of any other power.')),
+('append',207,O('Kabbalah','Ramchal, Da’as Tevunos 36','Though by the order of the upper system sorcery contradicts the heavenly household, when He wishes He rules by His power and annuls it.','The Ramchal reconciles Rabbi Chanina’s saying with Rabbi Yochanan’s, the same question the Gemara raises.')),
+('append',207,P('Tiferes Yosef, Talmud Anthology, Ta’anis 8','Since he had a clear recognition of hashgachah pratis — that even the knocking of a finger is from Hashem — nothing could harm him.','The Radziner explains Rabbi Chanina’s “great merit” as this awareness of Hashem’s providence.')),
+('append',257,O('Halachah','Shulchan Aruch, Even HaEzer 1:3','In no case should he pass twenty years without a wife.','The Gemara’s limit of twenty is codified.')),
+('append',260,O('Halachah','Shulchan Aruch, Even HaEzer 1:3','If he is occupied in Torah, toils in it, and fears that marrying will burden him with earning a living and keep him from Torah, he may delay.','The halachah keeps both orders of the Gemara, as Rav Tzadok does.')),
+('append',263,O('Halachah','Shulchan Aruch, Even HaEzer 1:5','Once a person has a son and a daughter, he has fulfilled the mitzvah of procreation.','The ruling of Beis Hillel is the halachah.')),
+('append',273,O('Halachah','Shulchan Aruch, Even HaEzer 1:13','A woman is not commanded concerning procreation.','The first opinion in the Mishnah is the halachah.')),
+]
