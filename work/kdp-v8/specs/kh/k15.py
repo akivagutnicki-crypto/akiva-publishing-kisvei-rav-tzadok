@@ -2,7 +2,7 @@ B = {
  1830: None,   # bunched on the same anchor
  1825: [('Bereishis 27:1.', '“He called Esav.”')],
  569: [('Rosh Hashanah, Shacharis repetition.', 'On the Day of Judgment.')],
- 570: [('Taz, Orach Chaim 127.', 'The Taz there.')],
+ 570: [('Taz, Orach Chaim 127, end; Ramban on Shemos 22:15.', 'Enticement (pituy) is always through untruth.')],
  1832: [('Zohar I 142a; Rosh Hashanah 16b, Tosafos.', 'At the second sound the Accuser is confounded: surely they have repented.')],
  571: None,   # same as 1832
  572: [('Amos 3:6.', '“Shall a shofar be blown in a city and the people not tremble?”')],
@@ -53,9 +53,9 @@ B = {
  1864: [('Devarim 33:10.', '“They shall place incense before You.”')],
  587: None,
  589: [('Sotah 21a.', 'Torah protects even when one is not engaged in it.')],
- 1865: [('Yoma 39a; Eruvin 17b.', 'Naphtha and balsam.')],
+ 1865: [('Yoma 38b–39a.', 'One who sells naphtha and balsam: measure the naphtha yourself; wait, and I will measure the balsam with you.')],   # was Yoma 39a; Eruvin 17b
  1860: None,
- 1861: [('Eruvin 18b.', 'When Shomron was cursed her neighbors were blessed.')],
+ 1861: [('Eruvin 18b; Berachos 58a.', 'When Shomron was cursed her neighbors were blessed.')],
  1872: None,   # same as 1861
  590: [('Sukkah 56b.', 'Woe to the wicked and woe to his neighbor.')],
  1866: [('Shabbos 88b, Tosafos s.v. aluvah.', 'The bride who strays under her canopy.')],
@@ -70,7 +70,7 @@ B = {
  1873: [('Avodah Zarah 17a.', '“Keep your way far from her”: this is licentiousness.')],
  1869: [('Mishlei 5:8.', '“Keep your way far from her.”')],
  1870: [('Devarim 20:16.', '“You shall not let any soul live.”')],
- 1871: [('Bereishis Rabbah 70:11.', 'The teaching there.')],   # text cites 70:11
+ 1871: [('Bereishis Rabbah 70:11.', 'There they were fenced off from immorality.')],
  1875: None,
  1876: None,   # same as 595
  595: [('Bereishis 28:10.', '“Yaakov went out from Be’er Sheva and went to Charan.”')],

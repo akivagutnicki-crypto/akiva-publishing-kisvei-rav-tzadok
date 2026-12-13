@@ -102,7 +102,7 @@ B = {
  1224: [('Bereishis 15:12.', '“A dread, a great darkness.”')],
  1225: [('Yerushalmi Berachos 5:2.', 'If there is no understanding, where is separation?')],
  1226: [('Bereishis 3:19.', '“For you are dust.”')],
- 1227: [('Yevamos 102b.', 'The teaching there.')],
+ 1227: [('Yevamos 102b.', '“He will strengthen your bones”: the vigor of the limbs.')],
  1228: [('Mishlei 14:30.', '“Envy is rot of the bones.”')],
  236: [('Machshavos Charutz 9.', 'Rav Tzadok develops this there.')],
  1229: [('Tehillim 12:7.', '“Refined seven times.”')],

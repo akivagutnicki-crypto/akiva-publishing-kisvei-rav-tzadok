@@ -6,12 +6,12 @@ B = {
  457: [('Bereishis 24:12–14.', '“Let it happen for me today.”')],
  1640: [('Tehillim 55:23.', '“Cast your burden on Hashem.”')],
  458: [('Bamidbar 23:4; Vayikra Rabbah 1:13.', 'Vayikar: a word of impurity, as a nocturnal emission.')],
- 1637: [('Yoma 39b.', 'The phrasing there.')],
+ 1637: [('Yoma 38b.', 'One who comes to defile himself, the way is opened for him.')],   # text cites 39b
  459: [('Dover Tzedek, Acharei Mos.', 'Rav Tzadok develops this there.')],
  460: [('Chullin 95b.', 'Divination like that of Eliezer, the servant of Avraham.')],
  461: [('Niddah 70b; Chaggai 2:8.', 'Let him engage much in business and ask mercy of the One to whom wealth belongs.')],
  1641: [('Bava Metzia 25a.', 'An object with a sign must be announced.')],
- 1638: [('Yevamos 63a.', 'The teaching there.')],
+ 1638: [('Yevamos 63a.', 'A man without a wife is not complete.')],
  462: [('Bereishis 30:27.', '“I have divined that Hashem blessed me because of you.”')],
  1639: [('Bava Basra 110a.', 'Most sons resemble the mother’s brothers.')],
  1642: None,
@@ -58,7 +58,7 @@ B = {
  478: [('Berachos 17a.', '“Our leaders are laden”: with Torah, or with suffering.')],
  479: [('Sanhedrin 93b.', 'He loaded him with mitzvos and suffering like millstones.')],
  1666: [('Tehillim 19:10.', '“The fear of Hashem is pure, enduring forever.”')],
- 1661: [('Gittin 56a; Berachos 60a.', '“Happy is the man who always fears” is written of words of Torah.')],
+ 1661: [('Berachos 60a; Gittin 55b.', '“Happy is the man who always fears” is said of words of Torah; Gittin reads the verse of Kamtza and bar Kamtza.')],
  1667: [('Mishlei 28:14.', '“Happy is the man who always fears.”')],
  480: [('Gittin 55b.', 'Through Kamtza and bar Kamtza Yerushalayim was destroyed.')],
  1662: None,   # same as 481
@@ -101,9 +101,9 @@ B = {
  1683: [('Sanhedrin 58b.', 'A gentile who keeps Shabbos is liable.')],
  1694: [('Mishlei 10:22.', '“Hashem’s blessing makes rich”: this is Shabbos.')],
  496: [('Sanhedrin 106a.', 'The camel went to ask for horns, and its ears were cut off.')],
- 1695: [('Sanhedrin 106b.', 'The teaching there.')],
+ 1695: [('Sanhedrin 106a.', 'The camel went to ask for horns, and its ears were cut off.')],   # text cites 106b
  1696: [('Tehillim 91:7.', '“A thousand will fall at your side, ten thousand at your right.”')],
- 1684: [('Shabbos 88b.', 'The teaching there.')],
+ 1684: [('Shabbos 63a.', 'For those who go to the right of it, length of days; for those who go to the left, wealth and honor.')],   # was Shabbos 88b
  1700: None,
  1716: None,   # bunched on the same anchor
  497: [('Bereishis 25:1.', '“Avraham took another wife; her name was Keturah.”')],

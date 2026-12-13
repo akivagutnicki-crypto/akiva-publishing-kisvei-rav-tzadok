@@ -1,7 +1,7 @@
 B = {
- 734: [('Abarbanel, Introduction to Yehoshua.', 'The Abarbanel there.')],
+ 734: [('Abarbanel, Introduction to Yehoshua.', 'On “until this day” as the time the Torah was written.')],
  2019: [('Zohar.', 'The World to Come is hidden.')],
- 1975: [('Tikkunei Zohar, Tikkun 18 (25b).', 'The teaching there.')],   # was Berachos 25b
+ 1975: [('Tikkunei Zohar, Tikkun 18 (25b).', 'The reason of the gid hanasheh.')],
  1989: [('Sefer Chasidim 231.', 'Since we sinned by leaving the elder alone that night.')],
  735: [('Rashba on Chullin 91a (in Ein Yaakov).', 'Then his children should never eat a leg.')],
  736: [('Shemos 22:30; Mechilta, Mishpatim 20.', '“Throw it to the dog.”')],
@@ -16,8 +16,8 @@ B = {
  1978: [('Pesachim 50a.', 'Those killed by the kingdom: no creature can stand in their place.')],
  739: [('Bava Kamma 60a.', 'Calamity begins only with the righteous.')],
  1979: [('Chullin 91a.', '“He sent a word into Yaakov”: this is the gid hanasheh.')],
- 1980: [('Chullin 33b.', 'The teaching there.')],
- 1981: [('Tur, Yoreh De’ah 109.', 'The Tur there.')],   # was Shulchan Aruch
+ 1980: [('Avodah Zarah 36a.', 'A prohibition that has spread through all Israel.')],   # was Chullin 33b
+ 1981: [('Tur, Yoreh De’ah 109.', 'Rav Tzadok refers to the Tur there.')],
  740: [('The morning prayers.', '“From Your love … You called him Yisrael and Yeshurun.”')],
  741: [('Devarim 33:26; Bereishis Rabbah 77:1.', '“There is none like God”: and who is like God? Yeshurun.')],
  1999: [('Bava Basra 17a.', 'Three over whom the evil inclination had no power.')],   # was Chullin 7a
@@ -31,7 +31,7 @@ B = {
  2018: None,   # same as 746
  746: [('Bereishis Rabbah 1:14.', '“It is not an empty thing”: and if it is empty, it is from you.')],
  747: [('Zohar I 171a.', 'It is not to be eaten at all.')],
- 748: [('Zohar I 170b.', 'The Zohar there.')],
+ 748: [('Zohar I 170b.', 'There it does not seem so.')],
  749: [('Zohar I 171b.', 'From an impure place, why should one benefit?')],
  750: [('Rambam, Hilchos Teshuvah 8.', 'The World to Come.')],
  2017: [('Chullin 127a.', 'Whatever is on dry land is in the sea.')],
@@ -60,7 +60,7 @@ B = {
  762: None,
  763: [('Mishlei 31:10.', '“A woman of valor.”')],
  2022: None,
- 2029: [('Chullin 91a.', 'Rabbi Yehudah: he came at him from his right.')],   # was Chullin 89a
+ 2029: [('Chullin 91a.', 'Rabbi Yehudah: the sinew of the right thigh, as one who embraces his fellow.')],
  2028: None,
  2025: None,
  2031: [('Ovadiah 1:18.', '“The house of Yosef a flame.”')],
@@ -79,7 +79,7 @@ B = {
  2036: None,
  769: [('Sotah 5a.', 'Adam: dust, blood, gall.')],
  770: [('Kesubos 64b.', 'She eats with him on Friday nights.')],
- 2037: [('Berachos 5a.', 'The teaching there.')],
+ 2037: [('Berachos 5a.', 'A bird is nothing but Torah.')],
  2166: [('Chullin 27b.', 'Birds were created from the marsh.')],
  2038: None,
  2041: [('Zohar I 171a.', 'Moshe gazed through the clear speculum.')],   # was Vayishlach 104
@@ -90,12 +90,12 @@ B = {
  2044: None,   # same as 772
  772: [('Zohar I 146a (Toldos); 166a (Vayishlach).', 'The pillar that supports the body.')],
  2043: [('Zohar I 21b.', '“Limping on his thigh.”')],   # was Bereishis 21:2
- 773: [('Zohar II 168b (Terumah).', 'The Zohar there.')],
+ 773: [('Zohar II 168b (Terumah).', 'Netzach and the right thigh.')],
  2045: None,
  2046: [('Zohar I 26b.', 'Hod is the left leg.')],   # was Bereishis 26:2
  2047: None,   # same as 774
  774: [('Zohar III 243a (Pinchas).', 'He touched Yaakov’s left thigh, which is Hod.')],
- 775: [('Tikkunei Zohar, Tikkun 13.', 'The Tikkunim there.')],
+ 775: [('Tikkunei Zohar, Tikkun 13.', 'Yaakov limping on his thigh.')],
  2048: None,
  776: [('Likkutei Torah of the Arizal, Vayishlach.', 'The difficulty is resolved there.')],
  2049: None,
@@ -115,7 +115,7 @@ B = {
  783: [('Zohar III 26a.', 'Shechakim, which grind manna.')],
  2056: [('Berachos 17a.', 'The righteous delight in the radiance of the Shechinah.')],
  2057: [('Yoma 75b.', 'Manna, the bread the ministering angels eat.')],
- 2059: [('Shemos Rabbah 32.', 'The teaching there.')],
+ 2059: [('Shemos Rabbah 32.', 'The angels are nourished from the radiance of the Shechinah.')],
  784: [('Zohar III 11a.', 'The Name Tzevakos.')],
  785: [('Berachos 31b.', 'Chanah was the first to call the Holy One “Tzevakos.”')],
  2058: None,

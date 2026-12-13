@@ -80,7 +80,7 @@ B = {
  1060: [('Berachos 8a.', 'The Holy One has in His world only the four cubits of halachah.')],
  171: [('Bava Metzia 10a.', 'A person’s four cubits acquire for him everywhere.')],
  1061: None,   # same as 171
- 1062: [('Eruvin 48a.', 'A person’s body is three cubits, and one cubit to stretch out.')],   # the note gave Eruvin 14b
+ 1062: [('Eruvin 14b; 48a.', 'A person’s body is three cubits, and a cubit to stretch out: four cubits.')],
  1063: None,
  172: [('Bamidbar 20:8–12.', '“Speak to the rock … and it will give its water.”')],
  1065: None,

@@ -53,7 +53,7 @@ B = {
  529: [('Bereishis 25:22–23; Bereishis Rabbah 63:6.', '“She went to inquire of Hashem.”')],
  1757: None,
  1758: [('Bereishis 25:26.', '“He called his name Yaakov.”')],
- 1760: [('Bava Metzia 33b; Avodah Zarah 8b.', 'The teaching there.')],
+ 1760: [('Bava Metzia 33b; Avodah Zarah 8b.', '“The house of Yaakov”: the unlearned; “let my lord pass before his servant.”')],
  1759: None,
  530: [('Bereishis Rabbah 63:9.', 'Who will take the kingdom after us?')],
  531: [('Bereishis Rabbah 65:20.', 'When the voice is not the voice of Yaakov, the hands are the hands of Esav.')],
@@ -61,7 +61,7 @@ B = {
  1766: [('Bereishis 32:29.', '“You have striven with God and with men.”')],
  1767: [('Midrash Tanchuma, Toldos 8.', '“Game was in his mouth.”')],
  1761: [('Shabbos 33b.', 'They set up markets and bathhouses for their own pleasure.')],
- 1762: [('Bava Metzia 16b.', 'The teaching there.')],
+ 1762: [('Bava Basra 16b.', 'Esav on the day he sold the birthright.')],   # was Bava Metzia 16b
  2169: None,   # bunched on the same anchor
  2159: [('Bereishis 25:30.', '“Pour into me some of this red, red stuff.”')],
  533: None,
@@ -83,9 +83,9 @@ B = {
  1772: None,
  539: [('Yoel 4:18; Yechezkel 47:8.', '“A spring will go out from the house of Hashem and water the valley of Shittim.”')],
  1782: [('Zohar III 260a (end of Vaeschanan).', 'Then it will be healed.')],   # was Pinchas
- 540: [('Zohar I, Midrash HaNe’elam.', 'The teaching there.')],
+ 540: [('Zohar I, Midrash HaNe’elam.', 'Lavan: the evil inclination after the resurrection, kept for procreation but no longer repulsive.')],
  541: [('Takanas HaShavin 10.', 'Rav Tzadok develops this there.')],
- 1776: [('Bereishis Rabbah 64:3.', 'The teaching there.')],
+ 1776: [('Bereishis Rabbah 64:3.', 'They decreed against living in the land of Gerar, an evil dwelling.')],
  1777: [('Devarim 32:39.', '“I put to death and I give life.”')],
  1780: [('Bamidbar 35:34.', '“I, Hashem, dwell among the children of Israel.”')],
  1778: [('Bereishis 20:11.', '“There is no fear of God in this place.”')],

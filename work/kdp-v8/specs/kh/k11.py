@@ -85,7 +85,7 @@ B = {
  1528: [('Bereishis 19:1.', '“Lot was sitting at the gate of Sedom.”')],
  391: [('Midrash Tanchuma, Bo 9; Zohar Chadash, Yisro.', 'As at the Exodus.')],
  392: [('Bereishis Rabbah 50:4.', 'His wife said: you wish to abolish the custom of the place?')],
- 1529: [('Berachos 24a.', 'The teaching there.')],
+ 1529: [('Berachos 24a.', 'A man’s wife is like his own body.')],
  1532: None,
  1530: [('Sanhedrin 18a.', 'The beginning of chapter Kohen Gadol.')],
  1544: None,   # same anchor as 393
@@ -103,7 +103,7 @@ B = {
  1536: [('Eruvin 17b.', 'Washing after the meal is obligatory even in a camp.')],
  1537: [('Kerisos 6a.', 'A quarter kav of Sedomite salt was put in the incense.')],
  1542: [('Yechezkel 8:11.', '“The cloud of incense.”')],
- 1538: [('Yoma 80a.', 'The teaching there.')],
+ 1538: [('Yoma 80a.', 'The gullet holds the volume of an egg.')],
  1543: [('Mishlei 30:20.', '“She eats and wipes her mouth.”')],
  1547: None,
  1565: None,   # same anchor as 396
@@ -111,7 +111,7 @@ B = {
  1548: [('Nazir 23a.', 'Lot’s daughters acted for the sake of a mitzvah.')],
  1549: [('Eruvin 65a.', 'Whoever is calmed by his wine has the mind of his seventy elders.')],
  1551: None,
- 1550: [('Chullin 88a; Gittin 22b.', 'The halachah established there.')],
+ 1550: [('Chullin 88a; Gittin 22b.', 'With a deaf-mute, a fool or a minor, the intent of an adult standing over him counts.')],
  1563: [('Gittin 23a.', 'With a deaf-mute, a fool or a minor, the intention of the adult standing over him helps.')],
  397: [('Sanhedrin 70a.', 'He should have learned from Adam, whose sin came through wine.')],
  1566: [('Bereishis 2:9.', 'Wine is the tree of knowledge of good and evil.')],

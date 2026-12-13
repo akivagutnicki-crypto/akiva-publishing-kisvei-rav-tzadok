@@ -112,14 +112,14 @@ B = {
  718: [('Midrash Tehillim 2.', 'The first ones were fools.')],
  1955: [('Bereishis 3:5.', '“You will be like God.”')],
  719: None,   # outside parallel
- 1950: [('Berachos 10a.', 'The teaching there.')],
+ 1950: [('Berachos 10a.', 'The soul resembles the Holy One in five ways.')],
  1956: [('Mishlei 10:1.', '“A wise son gladdens a father.”')],
  2086: [('Berachos 61a.', 'The heart is the seat of good and evil.')],   # was Berachos 30b
  1951: None,
  1957: [('Devarim 26:5.', '“An Aramean sought to destroy my father.”')],
  2164: [('Bereishis 31:32.', '“He shall not live.”')],
  721: [('Bereishis Rabbah 74:9.', 'Rachel’s death and Yaakov’s word.')],
- 2165: [('Bereishis Rabbah 74:4.', 'The teaching there.')],
+ 2165: [('Bereishis Rabbah 74:4.', 'Rachel’s death through Yaakov’s word.')],
  1958: [('Pesachim 68a.', 'With what I wound, I heal.')],
  1962: None,
  1969: None,   # bunched on the same anchor
@@ -145,5 +145,5 @@ B = {
  1974: None,
  2014: None, 2012: None, 2009: None, 2008: None, 2007: None, 2006: None, 2005: None,
  2004: None, 2000: None, 1998: None, 1997: None, 1996: None, 1995: None, 1994: None, 1993: None,   # machine notes with no anchor
- 733: [('Shach, Choshen Mishpat 43:45.', 'The Shach there.')],
+ 733: [('Shach, Choshen Mishpat 43:45.', '“Until this day” means until the time of writing, as in the gid hanasheh.')],
 }

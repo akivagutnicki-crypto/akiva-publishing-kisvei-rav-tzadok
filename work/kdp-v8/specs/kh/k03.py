@@ -10,7 +10,7 @@ B = {
  878: [('Rashi on Bereishis 32:5.', '“I sojourned with Lavan,” and kept the six hundred thirteen mitzvos.')],
  80: [('Tehillim 106:35; Bava Kamma 92a.', '“They mingled with the nations and learned their deeds.”')],
  2094: [('Bava Kamma 92a.', 'Along with the thorn the cabbage is struck.')],
- 880: [('Megillah 6a.', 'When Tzion was cursed her neighbors were blessed; when Bavel was cursed her neighbors were cursed.')],   # the note gave Berachos 58a
+ 880: [('Berachos 58a; Eruvin 18b.', 'When Bavel was cursed her neighbors were cursed; when Shomron was cursed her neighbors were blessed.')],   # was Megillah 6a
  881: None,
  81: [('Shemos 5:2, 8.', '“Who is Hashem that I should listen to His voice?”; “They are lazy.”')],
  2095: [('Shemos 5:8.', '“Therefore they cry out, ‘Let us go and sacrifice to our God.’”')],

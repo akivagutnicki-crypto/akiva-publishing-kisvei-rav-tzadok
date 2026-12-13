@@ -39,7 +39,7 @@ B = {
  28: [('Pesachim 108a.', 'A student before his teacher need not recline; a son before his father must.')],
  29: [('Avos 4:2.', 'The reward of a mitzvah is a mitzvah.')],
  30: [('Eruvin 65a.', 'We are hired for the day.')],
- 31: [('Bava Metzia 118a; Eruvin 65b.', 'A guard of ownerless property is told, “Take your wage.”')],
+ 31: [('Bava Metzia 118a; Eruvin 65a.', 'We are day laborers; a guard of ownerless goods is told, “Take your wage.”')],
  32: [('Koheles Rabbah 7:1; Yoma 72b.', 'The crown of Torah lies ready for everyone.')],
  33: [('Iyov 35:7.', '“If you are righteous, what do you give Him?”')],
  806: None,   # same as 34

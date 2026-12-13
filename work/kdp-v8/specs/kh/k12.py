@@ -27,7 +27,7 @@ B = {
  1579: None,
  413: [('Bereishis 21:9–12.', 'Sarah saw the son of Hagar mocking.')],
  1580: [('Shemos Rabbah 1:1.', 'Avraham spared his rod with Yishmael.')],
- 1581: [('Bereishis Rabbah 86:6.', 'Throw a stick into the air and it falls back to its root.')],
+ 1581: [('Bereishis Rabbah 53:15; 86:6.', 'Throw a stick into the air and it falls back to its root.')],
  414: [('Bereishis Rabbah 53:13.', 'Yishmael fell ill.')],
  1582: None,
  2145: [('Bereishis 21:31.', '“Be’er Sheva, for there they both swore.”')],
@@ -126,7 +126,7 @@ B = {
  455: [('Devarim 11:12.', '“A land that Hashem your God seeks out.”')],
  1628: [('Kesubos 110b.', 'One who dwells in the Land of Israel is like one who has a God.')],
  1632: [('Bava Basra 158b.', 'The air of the Land of Israel makes wise.')],
- 1629: [('Shabbos 89b.', 'The teaching there.')],
+ 1629: [('Shabbos 89b.', 'Yitzchak will show them the Holy One before their eyes.')],
  1633: [('Yeshayahu 52:8.', '“Eye to eye they will see.”')],
  1634: [('Tehillim 121:5.', '“Hashem is your shade.”')],
 }

@@ -20,7 +20,7 @@ B = {
  1245: [('Mishlei 14:30.', '“Envy is rot of the bones.”')],
  1246: [('Niddah 31a.', 'The father provides the white, from which the bones come.')],
  1247: [('Mishlei 16:6.', '“By kindness and truth iniquity is atoned.”')],
- 1248: [('Berachos 5b.', 'The teaching there.')],
+ 1248: [('Berachos 5a–b.', 'One who engages in Torah and kindness: “through kindness and truth iniquity is atoned.”')],
  1249: [('Bereishis 7:1.', '“Come, you and all your household, into the ark.”')],
  1254: [('Bereishis 3:19.', '“For you are dust.”')],
  1250: [('Shemos 35:25.', '“Every woman wise of heart.”')],
@@ -52,7 +52,7 @@ B = {
  261: [('Megillah 13b; Iyov 36:7.', 'Through the modesty of Rachel she merited Shaul, and through Shaul, Esther.')],
  1269: None,   # same as 261
  1270: [('Shmuel II 6:16.', '“And Michal despised him.”')],
- 1271: [('Berachos 62a.', 'The teaching there.')],
+ 1271: [('Berachos 62a.', 'Only one who is modest in the privy is called modest.')],
  1274: None,
  1275: [('Mishlei 20:17.', '“Bread of falsehood is sweet to a man.”')],
  1276: [('Eruvin 19a.', 'The sinners of Israel are full of regret after the sin.')],
