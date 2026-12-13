@@ -1,4 +1,5 @@
-"""KDP covers in the Tzidkas HaTzaddik house design (arch artwork, cream type), paperback and hardcover.
+"""NOTE: Likkutei Maamarim Volume I is BURGUNDY (like Tzidkas HaTzaddik Vol I): build lm1 with the red-art script (fix/cover2.py). Only Volume II is blue.
+KDP covers in the Tzidkas HaTzaddik house design (arch artwork, cream type), paperback and hardcover.
 usage: cover2.py <book> <pages> <out_dir>
 paperback: W = 14 + 0.25 + pages*0.0025, H = 10.25
 hardcover: board = 7 + 5mm, wrap = 15mm, spine = pages*0.0025 + 0.189, W = 2*board + 2*wrap + spine, H = 11.417
