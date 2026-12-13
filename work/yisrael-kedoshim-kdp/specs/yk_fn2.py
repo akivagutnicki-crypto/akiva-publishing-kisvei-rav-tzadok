@@ -1,0 +1,1 @@
+EDITS=[('fn',177,'Kiddushin 81a, with Rashi, s.v. Sakva DeShata Rigla. The saying “sakva deshata rigla” is found in Kiddushin 81a.','Kiddushin 81a, with Rashi, s.v. Sakva DeShata Rigla. The saying is found in Kiddushin 81a, not in Chagigah 5 as printed in the text.')]
