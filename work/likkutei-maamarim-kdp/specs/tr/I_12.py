@@ -1,0 +1,42 @@
+D=': '
+G17='“When Avram was ninety-nine years old, Hashem appeared to Avram and said to him: I am Kel Shakkai; walk before Me and be perfect (tamim).”'
+K66='When Yannai was told to kill the Sages, he was asked: and what will become of the Torah? He answered: It is written and placed in a corner; whoever wishes to learn, let him come and learn. Rav Nachman bar Yitzchak: At once heresy entered him — he should have answered, That is well for the Written Torah; but what of the Oral Torah?'
+D18='“You shall be wholehearted (tamim) with Hashem your God.” Rashi: Walk with Him wholeheartedly and look forward to Him; do not inquire into the future, but accept whatever comes upon you wholeheartedly.'
+S88='When Israel said “we will do” before “we will hear,” a heavenly voice went out and said: Who revealed to My children this secret, which the ministering angels use? As it says, “Mighty in strength, who do His word, to hear the voice of His word” (Tehillim 103:20) — first they do, then they hear.'
+EDITS=[
+('fnpara_set',1130,'Kiddushin 66a: ‘The Ge','Kiddushin 66a',D+K66),
+('fnpara_set',1137,'Shabbat 152a:12: “The ','Shabbos 152a',D+'A woman is a skin full of filth, her mouth full of blood — yet all run after her.'),
+('fnpara_set',1138,'Berakhot 25a:6: “The G','Berachos 25a',D+'From the excrement of a child old enough to eat an olive’s bulk of grain, one must keep a distance (before reciting Shema).'),
+('fnpara_set',1139,'Eruvin 13b:3: “On the ','Eruvin 13b',D+'Whoever pursues honor, honor flees from him; and whoever flees from honor, honor pursues him.'),
+('fnpara_set',1140,'Exodus 23:25: ‘You sha','Shemos 23:25',D+'“You shall serve Hashem your God, and He will bless your bread and your water, and I will remove sickness from your midst.”'),
+('fnpara_set',1141,'Chagigah 14a: ‘And Rav','Chagigah 14a',D+'“Every support of bread and every support of water” (Yeshayahu 3:1): the support of bread — these are the masters of Talmud; the support of water — these are the masters of Aggadah, who draw a person’s heart like water.'),
+('fnpara_set',1145,'Deuteronomy 18:13: ‘Yo','Devarim 18:13',D+'“You shall be wholehearted (tamim) with Hashem your God.”'),
+('fnpara_set',1146,'Genesis 17:1: ‘When Ab','Bereishis 17:1',D+G17),
+('fnpara_set',1147,'Shabbat 105b:8: “The G','Shabbos 105b',D+'“There shall be no strange god (el zar) in you” (Tehillim 81:10): which is the strange god within a person’s body? It is the evil inclination.'),
+('fnpara_set',1148,'Eruvin 54a:26: “Rav Hu','Eruvin 54a',D+'“Engraved (charus) on the Tablets” (Shemos 32:16): do not read charus but cheirus, freedom. Rabbi Acha bar Yaakov says: freedom from the angel of death.'),
+('fnpara_set',1151,'I Samuel 8:7: ‘and GOD','Shmuel I 8:7',D+'“Hashem said to Shmuel: Listen to the voice of the people in all they say to you, for it is not you they have rejected, but Me they have rejected from reigning over them.”'),
+('fnpara_set',1153,'Proverbs 2:6: ‘For GOD','Mishlei 2:6',D+'“For Hashem gives wisdom; from His mouth come knowledge and understanding.”'),
+('fnpara_set',1155,'Sanhedrin 98b: ‘Rav Ye','Sanhedrin 99a (printed here as 98b), with Rashi',D+'Rabbi Hillel says: There is no Mashiach for Israel, for they already enjoyed him in the days of Chizkiyahu. Rashi: rather the Holy One Himself will reign and redeem them.'),
+('fnpara_set',1156,'Numbers 16:3: ‘They co','Bamidbar 16:3',D+'“They gathered against Moshe and Aharon and said to them: Enough of you! For all the congregation, all of them are holy, and Hashem is among them; why then do you raise yourselves over the assembly of Hashem?”'),
+('fnpara_set',1157,'Taanit 30b:12: “Rabba ','Taanis 30b',D+'There were no days as festive for Israel as the fifteenth of Av and Yom Kippur. Yom Kippur is understood, for it has forgiveness and pardon, and it is the day on which the second Tablets were given.'),
+('fnpara_set',1158,'Midrash Tanchuma, Ki T','Midrash Tanchuma, Ki Sisa 31',D+'The first Tablets were given amid great publicity, and the evil eye ruled over them and they were broken. The Holy One said: Nothing is finer than modesty; the second Tablets were given privately.'),
+('fnpara_set',1160,'Jeremiah 50:20: ‘In th','Yirmiyahu 50:20',D+'“In those days and at that time, says Hashem, the iniquity of Israel will be sought, and there will be none, and the sins of Yehudah, and they will not be found, for I will pardon those whom I leave.”'),
+('fnpara_set',1161,'Yoma 67b: ‘Rabbi Yosei','Yoma 67b',D+'The school of Rabbi Yishmael taught: Azazel — it atones for the deed of Uza and Azael (the angels who fell and sinned).'),
+('fnpara_set',1167,'Bava Batra 16b:10: “Th','Bava Basra 16a (printed here as 16b)',D+'Reish Lakish said: He is the Satan, he is the evil inclination, he is the angel of death.'),
+('fnpara_set',1169,'Isaiah 58:13: ‘If you ','Yeshayahu 58:13, with Shabbos 119a',D+'“And the holy day of Hashem honored” — this is Yom Kippur, which has no eating or drinking; the Torah said, honor it with clean clothing.'),
+('fnpara_set',1170,'Nehemiah 8:10: ‘He fur','Nechemiah 8:10',D+'“… for the day is holy to our Lord; do not be sad, for the joy of Hashem is your strength.”'),
+('fnpara_set',1171,'Exodus 3:15: ‘And God ','Shemos 3:15',D+'“God said further to Moshe: So shall you say to the children of Israel: Hashem, the God of your fathers, the God of Avraham, the God of Yitzchak and the God of Yaakov, has sent me to you; this is My Name forever, and this is My remembrance for all generations.”'),
+('fnpara_set',1172,'Yoma 66a:8: “The Gemar','Mishnah Yoma 6:2 (Yoma 66a)',D+'The Kohanim and the people standing in the Courtyard, when they heard the explicit Name coming out of the mouth of the Kohen Gadol, would kneel and bow and fall on their faces.'),
+('fnpara_set',1173,'Kiddushin 66a: ‘The Ge','Kiddushin 66a',D+K66),
+('fnpara_set',1176,'Genesis 17:1: ‘When Ab','Bereishis 17:1',D+G17),
+('fnpara_set',1177,'Pesachim 2b: ‘The Gema','Pesachim 2b',D+'This world is likened to night, as it says, “I said: Surely darkness will cover me, and the light about me will be night” (Tehillim 139:11).'),
+('fnpara_set',1183,'This was the essence o','Rambam, Hilchos Avodah Zarah 1:1',D+'In the days of Enosh people erred: they reasoned that since God created the stars and spheres to conduct the world and gave them honor, it was fitting to praise and honor them. They did not say there is no God but this star; they meant to do the will of God, and from this came idol worship.'),
+('fnpara_set',1189,'Genesis 12:1: ‘GOD sai','Bereishis 12:1',D+'“Hashem said to Avram: Go for yourself from your land, from your birthplace and from your father’s house, to the land that I will show you.”'),
+('fnpara_set',1192,'What is the source for','Shabbos 88b',D+'A heretic said to Rava: Impulsive people, who put your mouth before your ears! Rava answered: We, who walk in wholeness, of us it is written, “The wholeness (tumas) of the upright will guide them” (Mishlei 11:3).'),
+('fnpara_set',1193,'Deuteronomy 18:13: ‘Yo','Devarim 18:13, with Rashi',D+D18),
+('fnpara_set',1194,'Isaiah 26:12: ‘O ETERN','Yeshayahu 26:12',D+'“Hashem, You will set peace for us, for also all our deeds You have done for us.”'),
+('fnpara_set',1197,'Genesis 17:1: ‘When Ab','Bereishis 17:1',D+G17),
+('fnpara_set',1208,'Sifrei Bamidbar 143:3:','Sifrei Bamidbar 143 (Pinchas)',D+'“A pleasing aroma to Hashem” — it is a satisfaction (nachas ruach) before Me that I spoke and My will was done.'),
+('fnpara_set',1209,'What is the source for','Shabbos 88a',D+S88),
+('fnpara_set',1212,'Bava Metzia 86a:5: “Th','Bava Metzia 86a',D+'There was a dispute in the heavenly academy: if the bright spot preceded the white hair, the Holy One says pure and the whole academy says impure. They said: Who will decide? Rabbah bar Nachmani.'),
+]

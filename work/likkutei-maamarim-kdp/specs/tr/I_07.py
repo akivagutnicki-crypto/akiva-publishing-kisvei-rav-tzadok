@@ -1,0 +1,38 @@
+D=': '
+N30_2='“Moshe spoke to the heads of the tribes of the children of Israel, saying: This is the thing (zeh hadavar) that Hashem has commanded.”'
+NEH='“You alone are Hashem. You made the heavens, the heavens of the heavens and all their host, the earth and all that is on it, the seas and all that is in them, and You give life to them all (ve’atah mechayeh es kulam); and the host of the heavens bows to You.”'
+ZEMOR='Rabbi Yitzchak said: “Speak to the kohanim… and say to them” (Vayikra 21:1) — saying here means saying quietly, for all the service of the kohanim was done in silence; and the doubled wording warns them to keep from defilement, for whoever serves in a holy place must be holy in every way.'
+EDITS=[
+('fnpara_set',709,'Rosh Hashanah 11a:12: ','Rosh Hashanah 11a',D+'“In the month of the Eisanim” (Melachim I 8:2) — the month in which the mighty ones (eisanei olam), the Patriarchs, were born. The Patriarchs are called eisanim, as it says, “Hear, mountains, the case of Hashem, and the mighty ones (ha’eisanim), the foundations of the earth” (Michah 6:2).'),
+('fnpara_set',713,'Genesis 2:7: ‘the ETER','Bereishis 2:7',D+'“Hashem God formed man of dust from the ground, and He breathed into his nostrils the breath of life, and man became a living soul.” Onkelos renders “a living soul” as “a speaking spirit” (le’ruach memalela).'),
+('fnpara_set',718,'Psalms 33:6: ‘By the w','Tehillim 33:6',D+'“By the word of Hashem the heavens were made, and by the breath of His mouth all their host.”'),
+('fnpara_set',723,'Bava Batra 23a:8: “The','Bava Basra 23a',D+'Bloodletters came and sat under Rav Yosef’s palm trees; ravens came to eat the blood, flew up into the palms and spoiled the dates. Rav Yosef said: Take your “kurkur” (the croaking birds) away from here.'),
+('fnpara_set',724,'Chullin 63a: ‘Rav Yehu','Chullin 63a',D+'The racham (Vayikra 11:18) is the bird called sherakrak. Rabbi Yochanan said: Why is it called racham? When the racham comes, mercy (rachamim) comes to the world. Rav Bivi bar Abaye said: We have a tradition that when it sits on something and whistles, the Mashiach is coming.'),
+('fnpara_set',725,'Eruvin 22a: ‘The mishn','Eruvin 22a',D+'“His locks are wavy, black as a raven” (Shir HaShirim 5:11) — words of Torah endure with one who makes himself cruel to his children and household like a raven, for the raven is cruel to its young.'),
+('fnpara_set',729,'Genesis 2:19: ‘And the','Bereishis 2:19',D+'“Hashem God formed from the ground every beast of the field and every bird of the sky, and brought them to the man to see what he would call each one; and whatever the man called each living creature, that was its name.”'),
+('fnpara_set',734,'Zohar, Emor 2:6-3:12: ','Zohar III 88b (Emor)',D+ZEMOR),
+('fnpara_set',736,'Chullin 24b: ‘There ar','Chagigah 15a',D+'Shmuel said: Seed that does not shoot like an arrow (yoreh kechetz) does not bring forth life. The expression is Shmuel’s, cited here with the passage Rav Tzadok refers to in Chullin 24b.'),
+('fnpara_set',741,'Numbers 30:2: ‘Moses s','Bamidbar 30:2',D+N30_2),
+('fnpara_set',751,'Judges 5:2: ‘When lock','Shoftim 5:2',D+'“When breaches were breached in Israel, when the people offered themselves willingly (behisnadev am), bless Hashem.”'),
+('fnpara_set',752,'Exodus 35:5: ‘Take fro','Shemos 35:5',D+'“Take from among you an offering for Hashem; everyone whose heart is willing (nediv libo) shall bring it, Hashem’s offering: gold, silver and copper.”'),
+('fnpara_set',753,'Berakhot 3a:14: “And a','Tosafos, Berachos 3a',D+'Tosafos (s.v. ve’onin) cite the Machzor Vitry: in Kaddish we say “yehei shmei rabba” as a prayer that the Name Y-ah be made whole, for it says, “The hand is on the throne (kes) of Y-ah” (Shemos 17:16) — Hashem swore that His Name and His throne are not complete until the name of Amalek is blotted out.'),
+('fnpara_set',754,'Exodus 22:19: ‘Whoever','Shemos 22:19',D+'“One who sacrifices to the gods shall be destroyed — only to Hashem alone (bilti laShem levado).”'),
+('fnpara_set',755,'Exodus 3:15: ‘And God ','Shemos 3:15',D+'“God said further to Moshe: So shall you say to the children of Israel: Hashem, the God of your fathers, the God of Avraham, the God of Yitzchak and the God of Yaakov, sent me to you. This is My Name forever (le’olam), and this is My remembrance for all generations.”'),
+('fnpara_set',756,'Pesachim 50a:6: “And R','Pesachim 50a',D+'Not like this world is the World to Come: in this world His Name is written with yud-heh and read with alef-dalet, but in the World to Come it will be read as it is written.'),
+('fnpara_set',758,'Sotah 49a:7: “The mish','Sotah 49a',D+'Rava said: Every day the curse is greater than the day before. On what does the world stand? On the kedushah of the order of the day, and on the “yehei shmei rabba” said after the study of aggadah.'),
+('fnpara_set',765,'Numbers 30:2: ‘Moses s','Bamidbar 30:2',D+N30_2),
+('fnpara_set',768,'Zohar, Emor 2:6-3:12: ','Zohar III 88b (Emor)',D+ZEMOR),
+('fnpara_set',771,'Shabbat 30b:6: “The Ge','Shabbos 30b',D+'The Shechinah rests not amid sadness, laziness, levity or idle talk, but amid the joy of a mitzvah, as it says, “And now bring me a musician; and as the musician played, the hand of Hashem came upon him” (Melachim II 3:15).'),
+('fnpara_set',771,'And if you wish, say i',None,'So too in learning: Rabbah would open with a word of humour, and the Sages would be cheered; then he would sit in awe and begin the halachah.'),
+('fnpara_set',775,'Jeremiah 51:39: ‘When ','Yirmiyahu 51:39',D+'“When they are heated I will make their feasts and make them drunk, so that they may rejoice and sleep a perpetual sleep and not awaken, says Hashem.”'),
+('fnpara_set',778,'Nehemiah 9:6: ‘You alo','Nechemyah 9:6',D+NEH),
+('fnpara_set',780,'Sanhedrin 75a:15: “The','Sanhedrin 75a',D+'A man set his eyes on a certain woman and fell ill with longing. The physicians said he would recover only if she yielded to him; the Sages said, Let him die rather than that. Not even that she speak with him from behind a fence — let him die.'),
+('fnpara_set',786,'Taanit 8a:12: “Rabbi A','Taanis 8a',D+'“If the snake bites because there was no whispering, the master of the tongue has no advantage” (Koheles 10:11): when the heavens are closed like copper and give no rain, it is for lack of those who whisper — who pray with their whole heart. Let them go to one who knows how to whisper, and he prays and is answered.'),
+('fnpara_set',787,'Taanit 24b:1: “was con','Taanis 24b',D+'Rav came to a place where a fast had been decreed for rain. The prayer leader went before the ark and said, “He makes the wind blow,” and the wind blew; “He makes the rain fall,” and the rain came.'),
+('fnpara_set',790,'Berakhot 7a: ‘And Rabb','Berachos 7a',D+'Bilam “knew the mind of the Most High” (Bamidbar 24:16): he knew how to aim for the very moment when the Holy One is angry. That moment lasts a single instant.'),
+('fnpara_set',791,'Numbers 23:5: ‘And GOD','Bamidbar 23:5',D+'“Hashem put a word in Bilam’s mouth and said: Return to Balak, and thus (koh) shall you speak.”'),
+('fnpara_set',792,'Nehemiah 9:6: ‘You alo','Nechemyah 9:6',D+NEH),
+('fnpara_set',793,'Exodus 5:2: ‘But Phara','Shemos 5:2',D+'“Pharaoh said: Who is Hashem that I should listen to His voice to send Israel out? I do not know Hashem, and I will not send Israel out.”'),
+('fnpara_set',794,'Shabbat 77b:12: “We le','Shabbos 77b',D+'Why do goats walk at the head of the flock and sheep behind? As in the order of creation: first darkness and then light.'),
+('fnpara_set',795,'Isaiah 45:7: ‘I form l','Yeshayahu 45:7',D+'“He forms light and creates darkness, makes peace and creates evil; I, Hashem, do all these.”'),
+]

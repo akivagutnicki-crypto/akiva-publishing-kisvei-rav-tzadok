@@ -1,0 +1,1 @@
+EDITS=[('fnpara_drop', 802, 'Zohar II 163a–b (Terumah): The passage cited here.'), ('fnpara_drop', 804, 'Zohar II 163a–b (Terumah): The passage cited here.')]

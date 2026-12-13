@@ -1,0 +1,41 @@
+D=': '
+T19_8='“The Torah of Hashem is perfect, restoring the soul; the testimony of Hashem is trustworthy, making the simple wise.”'
+S69='Rav Huna and Chiyya bar Rav: one who is travelling and has lost track of the days. One view: he counts six days and keeps the seventh, like the creation of the world. The other: he keeps one day as Shabbos and then counts six, like Adam HaRishon, who was created on the eve of Shabbos and whose first full day was Shabbos.'
+M65='During the days from the eighth of Nisan to the end of Pesach no eulogies were held, because then the proper date of Shavuos was restored against the Baisusim, who held that the Omer is always brought on the day after Shabbos (taking “the morrow of the Shabbos,” Vayikra 23:15, literally), so that Shavuos would always fall on a Sunday.'
+E13='For two and a half years Beis Shammai and Beis Hillel disagreed: one said it is better for a person not to have been created than to have been created, the other that it is better to have been created. They took a count and concluded: it is better for him not to have been created; but now that he has been created, let him examine his deeds (yefashpesh), and some say, let him weigh his deeds (yemashmesh).'
+EDITS=[
+('fnpara_set',962,'Psalms 69:14: ‘As for ','Tehillim 69:14',D+'“As for me, my prayer is to You, Hashem, at a time of favor; God, in Your great kindness, answer me with the truth of Your salvation.”'),
+('fnpara_set',964,'Pesachim 106a: ‘The Sa','Pesachim 106a',D+'“Remember the day of Shabbos to sanctify it” (Shemos 20:8): remember it over wine. The mitzvah is to sanctify Shabbos with words, at its entrance and on the day.'),
+('fnpara_set',969,'Taanit 24b: ‘Rav Yosef','Taanis 24a (printed here as 24b)',D+'Rav came to a certain place and decreed a fast, but no rain fell. The prayer leader went down before the ark; he said “Who makes the wind blow,” and a wind blew; he said “Who makes the rain fall,” and rain came.'),
+('fnpara_set',970,'Shabbat 69b:4: “Rav Hu','Shabbos 69b',D+S69),
+('fnpara_set',972,'Exodus 14:15: ‘Then GO','Shemos 14:15',D+'“Hashem said to Moshe: Why do you cry out to Me? Speak to the children of Israel, and let them go forward.”'),
+('fnpara_set',975,'Shabbat 10b:4: “Incide','Shabbos 10b',D+'One who gives a gift to his friend must let him know. The Holy One said to Moshe: I have a good gift in My treasure house, and Shabbos is its name; I wish to give it to Israel — go and tell them.'),
+('fnpara_set',976,'Isaiah 58:14: ‘Then yo','Yeshayahu 58:14',D+'“Then you shall delight in Hashem, and I will make you ride upon the heights of the earth, and feed you the heritage of Yaakov your father, for the mouth of Hashem has spoken.”'),
+('fnpara_set',978,'Nehemiah 9:6: ‘You alo','Nechemiah 9:6',D+'“You alone are Hashem. You made the heavens, the heavens of heavens and all their host, the earth and all upon it, the seas and all in them, and You give life to them all; and the host of heaven bows to You.”'),
+('fnpara_set',980,'Genesis 27:27: ‘and he','Bereishis 27:27',D+'“He came near and kissed him; he smelled the scent of his garments and blessed him, and said: See, the scent of my son is like the scent of a field that Hashem has blessed.”'),
+('fnpara_set',983,'Sukkah 21b:9: “The Gem','Sukkah 21b',D+'Even the ordinary conversation of Torah scholars needs study, as it says of the tzaddik, “its leaf does not wither” (Tehillim 1:3): not only his fruit but even his leaves are of worth.'),
+('fnpara_set',987,'Kiddushin 30b:8: “A Sa','Kiddushin 30b',D+'The Holy One said to Israel: I created the evil inclination, and I created the Torah as its antidote (tavlin). If you occupy yourselves with Torah, you will not be given into its hand.'),
+('fnpara_set',989,'Shabbat 49a:3: “Come a','Shabbos 49a',D+'The Congregation of Israel is likened to a dove: just as a dove is protected by its wings, so Israel is protected by the mitzvos.'),
+('fnpara_set',991,'Menachot 29b: ‘Rav Ash','Menachos 29b',D+'With the two letters yud and heh the Holy One created two worlds: this world with heh and the World to Come with yud.'),
+('fnpara_set',991,'Exodus 15:1: ‘Then Mos','Shemos 15:1, with Rashi',D+'“Then Moshe and the children of Israel will sing (yashir) this song to Hashem.” Rashi explains the future tense: the yud speaks of the thought — his heart told him to sing.'),
+('fnpara_set',992,'Eruvin 22a: ‘And that ','Eruvin 22a',D+'“Which I command you today to do them” (Devarim 7:11): today to do them, and tomorrow to receive their reward.'),
+('fnpara_set',995,'What is the source for','Shabbos 88a',D+'When Israel said “we will do” before “we will hear,” a heavenly voice went out and said: Who revealed to My children this secret, which the ministering angels use? As it says, “Mighty in strength, who do His word, to hear the voice of His word” (Tehillim 103:20) — first they do, then they hear.'),
+('fnpara_set',997,'Numbers 35:34: ‘You sh','Bamidbar 35:34',D+'“Do not defile the land in which you dwell, in whose midst I dwell, for I am Hashem who dwells among the children of Israel.”'),
+('fnpara_set',1001,'Shabbat 69b:4: “Rav Hu','Shabbos 69b',D+S69),
+('fnpara_set',1003,'Deuteronomy 8:18: ‘Rem','Devarim 8:18',D+'“Remember Hashem your God, for it is He who gives you strength to do valiantly, in order to establish His covenant that He swore to your fathers, as on this day.”'),
+('fnpara_set',1006,'Menachot 65a:11: “The ','Menachos 65a',D+M65),
+('fnpara_set',1008,'Menachot 65a:11: “The ','Menachos 65a',D+M65),
+('fnpara_set',1009,'Berakhot 5a:3: “And Ra','Berachos 5a',D+'Rabbi Shimon bar Yochai said: The Holy One gave Israel three good gifts, and all of them were given only through suffering: the Torah, Eretz Yisrael and the World to Come.'),
+('fnpara_set',1011,'Psalms 19:9: ‘The prec','Tehillim 19:9',D+'“The precepts of Hashem are upright, gladdening the heart; the commandment of Hashem is clear, giving light to the eyes.”'),
+('fnpara_set',1012,'Eruvin 54a:26: “Rav Hu','Eruvin 54a',D+'“Engraved (charus) on the Tablets” (Shemos 32:16): do not read charus, engraved, but cheirus, freedom. Rabbi Yehudah says: freedom from the kingdoms; Rabbi Nechemiah says: freedom from suffering.'),
+('fnpara_set',1014,'Shabbat 88a:2: “The Ge','Shabbos 88a',D+'Blessed is the Merciful One, who gave a threefold Torah (Torah, Prophets and Writings) to a threefold people (Kohanim, Levi’im and Yisraelim) through a third-born (Moshe), on the third day, in the third month.'),
+('fnpara_set',1017,'Eruvin 13b: ‘The Sages','Eruvin 13b',D+E13),
+('fnpara_set',1019,'Eruvin 13b: ‘The Sages','Eruvin 13b',D+E13),
+('fnpara_set',1022,'Rosh Hashanah 16a: ‘An','Rosh Hashanah 16a',D+'The Holy One said: Say before Me on Rosh Hashanah verses of Kingship, Remembrance and Shofar — Kingship, so that you crown Me over you; Remembrance, so that your remembrance rises before Me for good; and through what? Through the shofar.'),
+('fnpara_set',1023,'This is implied by [Pr','Rambam, Hilchos Teshuvah 3:4',D+'Although the sounding of the shofar on Rosh Hashanah is a decree of the Torah, it carries a hint: Wake up, sleepers, from your sleep, and slumberers, from your slumber; search your deeds, return in teshuvah and remember your Creator.'),
+('fnpara_set',1024,'Amos 3:6: ‘When a ram’','Amos 3:6',D+'“Shall a shofar be blown in a city and the people not tremble? Shall there be evil in a city and Hashem has not done it?”'),
+('fnpara_set',1026,'Isaiah 27:13: ‘And in ','Yeshayahu 27:13',D+'“On that day a great shofar will be blown, and those lost in the land of Ashur and those cast away in the land of Egypt will come and bow down to Hashem on the holy mountain in Yerushalayim.”'),
+('fnpara_set',1027,'Mishnah Yadayim 4:4: “','Mishnah Yadayim 4:4',D+'Yehudah, an Ammonite convert, asked whether he might enter the congregation. Rabbi Yehoshua permitted him: Sancheriv king of Ashur long ago came up and mixed up all the nations, so the Ammonites of today are not the Ammonites of the verse.'),
+('fnpara_set',1033,'Psalms 19:8: ‘The teac','Tehillim 19:8',D+T19_8),
+('fnpara_set',1034,'Genesis 13:10: ‘Lot lo','Bereishis 13:10',D+'“Lot lifted up his eyes and saw all the plain of the Jordan, that it was well watered everywhere — before Hashem destroyed Sedom and Amorah — like the garden of Hashem, like the land of Egypt, as you come to Tzoar.”'),
+]

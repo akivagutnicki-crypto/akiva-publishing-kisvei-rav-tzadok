@@ -37,18 +37,31 @@ def run(path,specfile):
                 f.remove(p)
             else:
                 # e = ('fnpara_set', id, startswith, label, body): first bold text -> label, first plain text after it -> body, rest cleared
-                runs=[r for r in p.iter(q('r')) if r.find(q('t')) is not None]
+                runs=[r for r in p.iter(q('r')) if r.find(q('t')) is not None and r.find(q('footnoteRef')) is None]
                 isb=lambda r:(r.find(q('rPr')+'/'+q('b')) is not None and r.find(q('rPr')+'/'+q('b')).get(q('val'),'1') not in ('0','false'))
-                state=0
                 for r in runs:
-                    t=r.find(q('t')); tx=t.text or ''
                     for x in r.findall(q('t'))[1:]: r.remove(x)
-                    if state==0 and isb(r) and tx.strip(): t.text=e[3]; state=1
-                    elif state==0: t.text=tx if not tx.strip() or tx.strip()=='Source:' else ''
-                    elif state==1 and tx.strip() and not isb(r): t.text=e[4]; state=2
-                    else: t.text=''
-                    t.set(XS,'preserve')
-                assert state==2,(e[1],state)
+                    r.find(q('t')).set(XS,'preserve')
+                if e[3] is not None and any(isb(r) and (r.find(q('t')).text or '').strip() for r in runs):
+                    state=0
+                    for r in runs:
+                        t=r.find(q('t')); tx=t.text or ''
+                        if state==0 and isb(r) and tx.strip(): t.text=e[3]; state=1
+                        elif state==0: pass
+                        elif state==1 and not isb(r): t.text=e[4]; state=2
+                        else: t.text=''
+                    if state==1:
+                        nr=__import__('copy').deepcopy([r for r in runs if isb(r)][0]); b=nr.find(q('rPr')+'/'+q('b')); b.getparent().remove(b)
+                        nr.find(q('t')).text=e[4]; [r for r in runs if isb(r)][0].addnext(nr)
+                else:
+                    lead=[r for r in runs if (r.find(q('t')).text or '').strip()]
+                    first=lead[0]
+                    for r in runs:
+                        if r is first:
+                            r.find(q('t')).text=(' ' if r.find(q('t')).text.startswith(' ') else '')+(e[3] or '')+e[4]
+                            b=r.find(q('rPr')+'/'+q('b'))
+                            if e[3] is None and b is not None: b.getparent().remove(b)
+                        elif r in lead: r.find(q('t')).text=''
         elif e[0]=='space_after':
             fr=[x for x in doc.iter(q('footnoteReference')) if x.get(q('id'))==str(e[1])][0]
             r=fr.getparent(); nxt=r.getnext()
