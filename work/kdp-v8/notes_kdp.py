@@ -60,6 +60,15 @@ for p in doc.iter(q('p')):
                     for fr in fp.iter(q('footnoteRef')): fr.getparent().getparent().remove(fr.getparent())
                     first.append(fp)
                 fns.remove(f); p.remove(r)
+            # the source comes first, the "Compare" parallel after it
+            ps = first.findall(q('p'))
+            ptxt = lambda e: ''.join(t.text or '' for t in e.iter(q('t'))).strip()
+            if ps and ptxt(ps[0]).startswith('Compare') and any(not ptxt(e).startswith('Compare') for e in ps):
+                fr = ps[0].find('.//' + q('footnoteRef')); frun = fr.getparent(); ps[0].remove(frun)
+                order = [e for e in ps if not ptxt(e).startswith('Compare')] + [e for e in ps if ptxt(e).startswith('Compare')]
+                for e in ps: first.remove(e)
+                for e in order: first.append(e)
+                pp = order[0].find(q('pPr')); (pp.addnext(frun) if pp is not None else order[0].insert(0, frun))
             report['merged_groups'] += 1
         i = j
 # 3+4. re-set every note
