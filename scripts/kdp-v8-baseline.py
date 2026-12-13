@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Print the run and artifact of the current live Reader publication (read-only)."""
-import importlib.util, os, sys
-from pathlib import Path
-sys.argv = ['x', 'none']
-src = Path(__file__).with_name('mafteach-release.py').read_text()
-src = src[:src.index("\nmode = sys.argv[1]")]
-ns = {'__file__': str(Path(__file__).with_name('mafteach-release.py')), '__name__': 'mafteach_lib'}
-exec(compile(src, 'mafteach-release.py', 'exec'), ns)
-pub = ns['latest_publication']()
-print(pub)
-with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
-    o.write(f"artifact={pub['artifactId']}\nrun={pub['runId']}\n")
+"""Print the newest github-pages artifact and its run (read-only)."""
+import json, os, urllib.request
+REPO = 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok'
+def api(route):
+    h = {'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN']}
+    with urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/' + REPO + route, headers=h), timeout=60) as r: return json.load(r)
+arts = [a for a in api('/actions/artifacts?name=github-pages&per_page=20')['artifacts'] if not a['expired']]
+a = max(arts, key=lambda a: a['created_at'])
+print(a['id'], a['created_at'], a['workflow_run']['id'])
+with open(os.environ['GITHUB_OUTPUT'], 'a') as o: o.write(f"artifact={a['id']}\nrun={a['workflow_run']['id']}\n")
