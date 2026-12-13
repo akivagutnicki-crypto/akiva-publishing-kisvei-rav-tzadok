@@ -11,7 +11,7 @@ import sys
 import zipfile
 
 HALACHA = runpy.run_path(str(Path(__file__).with_name('halacha-zips.py')))
-RELEASE = f"https://github.com/{HALACHA['REPO']}/releases/download/halacha-zips-2026-11/"
+RELEASE = f"https://github.com/{HALACHA['REPO']}/releases/download/"
 OUT = Path('out')
 
 
@@ -93,7 +93,10 @@ def main(site, temp):
         assert manifest['complete'] and len(manifest['books']) == row['books'], name
         print(f"Verified {name} with {row['books']} works", flush=True)
 
-    packs = json.loads((downloads / 'halacha/index.json').read_bytes())['packs']
+    listing = json.loads((downloads / 'halacha/index.json').read_bytes())
+    assert re.fullmatch(r'halacha-zips-2026-11|reader-zips-[0-9]+', listing['release'])
+    prefix = RELEASE + listing['release'] + '/'
+    packs = listing['packs']
     assert len(packs) == 3 and {p['file'] for p in packs} == {
         HALACHA['SEFARIA'], HALACHA['TORAHLM'], HALACHA['HALACHIPEDIA']}
     for pack in packs:
@@ -103,10 +106,10 @@ def main(site, temp):
             assert not local.is_symlink()
             shutil.copyfile(local, temp / name)
         else:
-            assert pack['url'] == RELEASE + name
+            assert pack['url'] == prefix + name
             subprocess.run(['curl', '-fsSL', '--proto', '=https', '--retry', '4', '--retry-all-errors',
                             '--connect-timeout', '20', '--max-time', '300', '-o', str(temp / name),
-                            RELEASE + name], check=True)
+                            prefix + name], check=True)
         add('halacha/' + name, pack, temp / name, external=True)
     HALACHA['verify'](temp)
     OUT.mkdir(exist_ok=True)
