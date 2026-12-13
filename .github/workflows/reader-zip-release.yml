@@ -1,0 +1,146 @@
+name: Refresh the Reader ZIP downloads
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Verified Reader source archive run ID, or empty to retain the current seven source archives
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/reader-zip-release.yml
+      - scripts/reader-zip-release.py
+      - scripts/bundle-reader-zips.py
+permissions:
+  actions: read
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[reader-zip-release]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SOURCE_RUN: ${{ github.event_name == 'push' && '49181143206' || inputs.source_run }}
+      SITE: .reader-zips-site
+      TAG: reader-zips-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+      - name: Locate the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/reader-zip-release.py metadata
+      - name: Download the actual published Reader
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reader-before
+          merge-multiple: true
+      - name: Confirm the baseline matches the live Reader
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/reader-zip-release.py restore "$RUNNER_TEMP/reader-before/artifact.tar"
+          rm "$RUNNER_TEMP/reader-before/artifact.tar"
+      - name: Rebuild and compare every Reader ZIP against the current texts and editions
+        run: |
+          python3 -u scripts/reader-zip-release.py books
+          ln -s "$SITE" dist
+          node --max-old-space-size=8192 scripts/test-library-zips.mjs
+      - name: Validate the Reader source build
+        if: env.SOURCE_RUN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          for i in {1..80}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > candidate.json
+            jq -e '.path == ".github/workflows/reader-source-zips.yml" and .head_branch == "main" and .head_repository.full_name == env.GITHUB_REPOSITORY' candidate.json
+            if jq -e '.status == "completed"' candidate.json; then break; fi
+            sleep 15
+          done
+          jq -e '.conclusion == "success"' candidate.json
+      - name: Retrieve verified public source ZIPs
+        if: env.SOURCE_RUN != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: reader-sefaria
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          path: fresh-sefaria
+      - name: Compare source coverage and validate all seven source collections
+        run: |
+          python3 -u scripts/reader-zip-release.py sources
+          python3 -u scripts/bundle-reader-zips.py "$SITE"
+      - name: Check download links, catalog, and preservation of all other files
+        run: |
+          python3 scripts/reader-zip-release.py seal
+          node --check "$SITE/library/sw.js"
+          node scripts/test-halacha-zips.mjs "$SITE/library"
+          (cd out && sha256sum -c SHA256SUMS.txt)
+      - name: Confirm no intervening publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/reader-zip-release.py guard
+      - name: Publish the verified direct downloads and confirm the release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          files=(out/*.zip out/SHA256SUMS.txt)
+          if [[ -n "$SOURCE_RUN" ]]; then files+=(reader-halacha/*.zip); fi
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+              --title "Akiva Reader downloads · $(TZ=America/Indiana/Indianapolis date +%F)" \
+              --notes "All individual sefer ZIPs, plus a larger bundle containing the complete Reader library and all seven source collections. The archives retain the source licenses and attribution. Shiur audio is separate."
+          fi
+          python3 scripts/reader-zip-release.py check-release
+      - uses: actions/configure-pages@v5
+      - name: Upload the preserved site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .reader-zips-site
+          retention-days: 14
+      - name: Check for concurrent Reader changes immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/reader-zip-release.py guard
+      - name: Publish the updated Reader downloads
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
+      - name: Verify every public ZIP, index and preserved catalog
+        run: python3 -u scripts/reader-zip-release.py published
+      - name: Retain the ZIP checks and publication inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-zip-evidence
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            reader-zips-*.json
+            out/SHA256SUMS.txt
+            .reader-zips-site/library/downloads/index.json
+            .reader-zips-site/library/downloads/collections/index.json
+            .reader-zips-site/library/downloads/halacha/index.json
