@@ -1,0 +1,26 @@
+name: Inspect the live Reader for the KDP v8 notes (read-only)
+on:
+  push:
+    branches: [rl-footnote-fix-siman30]
+    paths: ['scripts/inspect-kdp-v8-*.py', 'scripts/kdp-v8-*.py', 'sources/akiva/overlays/kdp-v8-notes/**', '.github/workflows/kdp-v8-inspect.yml']
+permissions: { contents: read, actions: read, deployments: read, pages: read }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - id: baseline
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: python3 scripts/kdp-v8-baseline.py
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/site-art
+          merge-multiple: true
+      - run: |
+          mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/site-art/artifact.tar" -C "$RUNNER_TEMP/site"
+          for s in scripts/inspect-kdp-v8-*.py; do echo "##### $s"; python3 "$s" "$RUNNER_TEMP/site"; done
