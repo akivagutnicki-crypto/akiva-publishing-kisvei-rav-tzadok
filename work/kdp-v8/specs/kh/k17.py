@@ -1,5 +1,5 @@
 B = {
- 734: [('Abarbanel, Introduction to Yehoshua.', 'On “until this day” as the time the Torah was written.')],
+ 734: [('Abarbanel, Introduction to Yehoshua.', '“Until this day” shows the words were written long after the events.')],
  2019: [('Zohar.', 'The World to Come is hidden.')],
  1975: [('Tikkunei Zohar, Tikkun 18 (25b).', 'The reason of the gid hanasheh.')],
  1989: [('Sefer Chasidim 231.', 'Since we sinned by leaving the elder alone that night.')],
@@ -16,7 +16,7 @@ B = {
  1978: [('Pesachim 50a.', 'Those killed by the kingdom: no creature can stand in their place.')],
  739: [('Bava Kamma 60a.', 'Calamity begins only with the righteous.')],
  1979: [('Chullin 91a.', '“He sent a word into Yaakov”: this is the gid hanasheh.')],
- 1980: [('Avodah Zarah 36a.', 'A prohibition that has spread through all Israel.')],   # was Chullin 33b
+ 1980: [('Avodah Zarah 35b–36a.', 'A decree whose prohibition has spread through Israel.')],
  1981: [('Tur, Yoreh De’ah 109.', 'Rav Tzadok refers to the Tur there.')],
  740: [('The morning prayers.', '“From Your love … You called him Yisrael and Yeshurun.”')],
  741: [('Devarim 33:26; Bereishis Rabbah 77:1.', '“There is none like God”: and who is like God? Yeshurun.')],

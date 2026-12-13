@@ -128,7 +128,7 @@ B = {
  1964: [('Bereishis 31:48.', '“Therefore he called its name Gal’ed.”')],   # was 31:47
  1971: [('Bereishis 2:19.', '“Whatever the man called each living creature, that was its name.”')],
  722: [('Rashi on Bereishis 29:34.', 'He called him Levi.')],
- 1972: [('Sotah 33a.', 'Rav Tzadok explains this Gemara elsewhere.')],
+ 1972: [('Sotah 5a.', '“I am with the crushed” or “the crushed is with Me”: Rav Tzadok explains it elsewhere.')],   # was Sotah 33a
  723: [('Shmuel II 21:2; Yevamos 79a.', 'The Givonim were not of the children of Israel.')],
  1965: None,
  1966: None,

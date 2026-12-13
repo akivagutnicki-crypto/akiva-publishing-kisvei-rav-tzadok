@@ -5,7 +5,7 @@ B = {
  1158: [('Yevamos 111b.', 'For thirty days a person controls himself; beyond that he does not.')],
  2132: [('Chullin 95b.', 'Eliezer’s sign and Yaakov’s.')],
  2133: [('Bereishis 29:15.', '“Because you are my brother, should you serve me for nothing?”')],
- 1159: [('Yevamos 22b.', 'His brother’s daughter: no.')],
+ 1159: [('Gittin 83a.', 'Then one should not marry his brother’s daughter, lest he die childless.')],   # was Yevamos 22b
  1160: None,
  1161: [('Bereishis 29:1; 28:10.', '“He went to the land of the people of the east”; at first, “toward Charan.”')],
  1162: [('Berachos 6b.', 'One may run toward a synagogue but not away from it.')],
@@ -60,7 +60,7 @@ B = {
  223: [('Chagigah 12a; Midrash Tanchuma, Noach 3.', 'Where did He hide the light? In the Torah.')],
  1194: [('Yoma 38b; Mishlei 10:25.', '“The righteous is the foundation of the world.”')],
  1197: None,
- 1202: [('Yoma 39a.', 'The Torah is the thought of His wisdom.')],
+ 1202: [('Bereishis Rabbah 1:1.', 'A king builds through an architect, and the architect looks at his plans.')],   # was Yoma 39a
  1200: [('Bereishis Rabbah 14:9.', 'Five names were given to the soul: nefesh, ruach, neshamah, chayah and yechidah.')],
  1198: [('Bava Basra 14a.', 'The tablets were six handbreadths long.')],
  224: [('Shemos Rabbah 47:6.', 'Moshe did not know that his face shone.')],

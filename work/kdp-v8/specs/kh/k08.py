@@ -29,7 +29,7 @@ B = {
  1251: [('Sotah 20a; 21b.', 'Whoever teaches his daughter Torah, it is as if he taught her frivolity.')],
  1258: None,
  1259: None,
- 1262: [('Yoma 38b.', 'The repair of the traits: to raise them to their source.')],
+ 1262: None,   # no source: Rav Tzadok writes “as is known”
  250: [('Tanya, Likkutei Amarim 28.', 'Foreign thoughts come to a person from outside.')],
  251: [('Menachos 44a.', 'The beds she had spread for him in sin she spread for him in permission.')],
  252: [('Mishnah Berachos 9:5.', '“With all your heart”: with both your inclinations.')],

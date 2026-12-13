@@ -60,7 +60,7 @@ B = {
  1353: [('Devarim 20:19.', '“For man is a tree of the field.”')],
  1354: [('Mishlei 4:23.', '“For from it are the issues of life.”')],
  1355: [('Berachos 33a.', 'If there is no understanding, where is separation?')],
- 304: [('Berachos 5a; Tehillim 4:5.', 'Two trees: pleasing to the eye, and good to eat.')],
+ 304: [('Mei HaShiloach I, Bereishis 6.', 'Recorded as a teaching of the Izhbitzer: the verse alludes to four trees.')],   # was Berachos 5a
  1356: [('Sanhedrin 106b.', 'The Merciful One wants the heart.')],
  1359: [('Koheles 10:2.', '“A wise man’s heart is at his right.”')],
  1360: [('Bamidbar 15:39.', '“Do not stray after your heart.”')],

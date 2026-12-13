@@ -12,7 +12,7 @@ B = {
  48: [('Shemos Rabbah 43:6; Shemos 32:11.', 'At the Calf Moshe said to the Holy One: why should You be jealous of it?')],
  49: [('Zevachim 3a; Rashi there.', 'For the sake of an olah it is invalid; for the sake of chullin it is valid, for what is of its own kind destroys it.')],
  50: [('Avodah Zarah 55a; Devarim 4:24.', 'Is a wise man jealous of anyone but a wise man?')],
- 819: [('Eruvin 45b; Bereishis 2:22.', '“And He built”: He gave woman more understanding (binah yeseirah).')],   # Niddah 45b
+ 819: [('Niddah 45b; Pesachim 49b.', '“He built”: woman was given extra understanding; one who studied and left is worse than all.')],   # was Eruvin 45b
  818: None,   # same anchor as 819
  821: None,
  51: [('Vayikra 13:13.', '“It has all turned white; he is pure.”')],

@@ -27,7 +27,7 @@ B = {
  126: [('Rus Rabbah 2:14.', 'This Megillah has no impurity or purity, no prohibition or permission; it was written to teach the reward of those who do kindness.')],
  127: [('Rus 1:22; 2:23.', '“At the beginning of the barley harvest … until the end of the wheat harvest.”')],
  957: None,
- 959: [('Bava Basra 15b.', 'There was a famine in the land, and not in other lands.')],
+ 959: [('Bava Basra 15b.', 'A generation that judged its judges.')],
  958: [('Rus 1:1.', '“There was a famine in the land.”')],
  962: [('Divrei HaYamim II 20:37.', '“Because you joined with Achazyahu.”')],
  961: [('Avodah Zarah 8a.', 'Jews outside the Land serve idols in purity.')],

@@ -102,7 +102,7 @@ B = {
  1149: [('Yeshayah 1:3.', '“The ox knows its owner, and the donkey its master’s trough.”')],
  1150: None,
  205: [('Devarim 3:27.', '“See with your eyes, for you will not cross this Jordan.”')],
- 1152: [('Sotah 14a.', 'Had Moshe entered the land, the conquest would have been complete.')],
+ 1152: [('Sotah 14a.', 'Why did Moshe long to enter the Land? To fulfill the mitzvos that depend on it.')],
  1151: [('Bereishis 15:16.', '“For the iniquity of the Emori is not yet complete.”')],
  1153: None,
  206: [('Shemos 1:15.', '“To the Hebrew midwives.”')],
