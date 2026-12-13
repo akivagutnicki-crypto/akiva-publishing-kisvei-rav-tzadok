@@ -83,7 +83,10 @@ def fill_from_schema(book, schema):
     book['dependence'] = schema.get('dependence') or ('Commentary' if 'Commentary' in book['categories'] else '')
     collective = schema.get('collective_title') or ''
     book['collectiveTitle'] = collective if isinstance(collective, str) else collective.get('en', '')
-    book['base_text_titles'] = list(schema.get('base_text_titles') or [])
+    # December exports sometimes carry bilingual title objects in this list.
+    refs = schema.get('base_text_titles') or []
+    titles = [t.get('en') or t.get('title') if isinstance(t, dict) else t for t in refs]
+    book['base_text_titles'] = list(dict.fromkeys(t for t in titles if isinstance(t, str) and t))
 
 
 def check_source(data, job):

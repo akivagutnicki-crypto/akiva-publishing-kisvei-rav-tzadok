@@ -62,12 +62,9 @@ def prepare(tmp, cache, data):
         job = dict(kind='schema', title=book['title'], url=book['schema_url'])
         _, file, _ = builder.source_file(job, cache)
         builder.fill_from_schema(book, json.loads(file.read_bytes()))
-        # Newer schemas can carry bilingual title objects instead of English strings.
-        refs = book.get('base_text_titles', [])
-        titles = [t.get('en') or t.get('title') if isinstance(t, dict) else t for t in refs]
         before = prior.get(book['title'], {}).get('base_text_titles') or []
         book['base_text_titles'] = list(dict.fromkeys(
-            t for t in titles + before if isinstance(t, str) and t))
+            t for t in book['base_text_titles'] + before if isinstance(t, str) and t))
         # Some schema exports omit relationships present in the catalog.
         for field in ('he', 'dependence', 'collectiveTitle', 'base_text_titles'):
             if not book[field] and book['title'] in prior:
