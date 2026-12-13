@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "mark": "haber-resisei56-part2-20261212",
+  "entries": [
+    {
+      "track": {
+        "id": "haber-chanukah-resisei-layla-56-part-2",
+        "title": "Rav Tzadok on Chanukah — Resisei Layla 56, Part 2 — Torah Shebichtav and Torah Sheb’al Peh, Tzimtzum and Eis La’asos",
+        "hebrewTitle": "רְסִיסֵי לַיְלָה אוֹת נ״ו, חֵלֶק ב׳ — חֲנֻכָּה",
+        "speaker": "Rabbi Yaakov Haber",
+        "series": "Rav Tzadok on Chanukah",
+        "sefer": "Resisei Layla",
+        "duration": "55:56",
+        "description": "Why was the story of Chanukah conveyed orally while Megillas Esther was written down? Rabbi Yaakov Haber continues Resisei Layla 56 with Rav Tzadok’s teachings on tzimtzum, the power of living speech, and Eis La’asos LaHashem.",
+        "sourceRef": "Resisei Layla 56",
+        "audio": "https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/haber-chanukah-resisei-layla-56-part-2.mp3",
+        "audioSha256": "a2d3748ad0e52d5ebfbefcca01f2dd2e536dcbc4e2dfa999062370eb5a6d0a53",
+        "audioBytes": 33428205,
+        "docx": "audio/transcripts/shiurim/haber-chanukah-resisei-layla-56-part-2.docx",
+        "docxSha256": "d087faa99aa947f78f1a820f96180da0c03812c459df3e799bd07ab771eafe8a",
+        "docxBytes": 81968,
+        "pdf": "audio/transcripts/shiurim/haber-chanukah-resisei-layla-56-part-2.pdf",
+        "pdfSha256": "c138d80de7b744ebed266a814b60ba8971c4b5f38ee190af50803953d9951755",
+        "pdfBytes": 605311,
+        "pdfPages": 22
+      },
+      "refs": [
+        "Resisei Layla 56"
+      ],
+      "seconds": 3355.8,
+      "chunks": [
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.01",
+          "bytes": 3000000,
+          "sha256": "e918e2c42576c14441eac6e8bf67c3cfd3537e2830337213aa6c520c76f13c4c"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.02",
+          "bytes": 3000000,
+          "sha256": "2406bc6ff84c009b86fdca761a76da35bea1c80b52ee4825aa3e537a7fc192a6"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.03",
+          "bytes": 3000000,
+          "sha256": "de73d2520ed31936ac8e1a89bdb6e07193b3b2e7f472de38fff419297f2e5d78"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.04",
+          "bytes": 3000000,
+          "sha256": "f022597e3aa39a3526ef07ae15ac9cd1249644b8ebf18a9822a02c3d7d2a315d"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.05",
+          "bytes": 3000000,
+          "sha256": "b3d383ecefe648f6983b1e6639a3d40f6e7e3d71f3abbfa0fca874b204393a6a"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.06",
+          "bytes": 3000000,
+          "sha256": "c9d2cc8d38d92cf776e7e2c44bb3ff29a78e1b23e0e045ef169dae55e5c210a1"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.07",
+          "bytes": 3000000,
+          "sha256": "f7444d14819006b95ecea46d9f4bbb57611462dabdd0905b3489a925fbc7d7e5"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.08",
+          "bytes": 3000000,
+          "sha256": "8f3a8e21d46b1658338e68212674e6138235066c49eec6e7476863bad860b3df"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.09",
+          "bytes": 3000000,
+          "sha256": "1d5ecde6dc923a125a3fa2c9ccb46de982c49e696200d73da91d0dbb7b872e37"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.10",
+          "bytes": 3000000,
+          "sha256": "e0b9e72bdfc3522f4b810686ef63ba018d2697bd3687b6475cc01c1ee91e42eb"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.11",
+          "bytes": 3000000,
+          "sha256": "d62984f779648d06a251be1b9737712c94e8cafa1742bc88998f31074b1cda3e"
+        },
+        {
+          "path": "incoming/haber-resisei56-part2/parts/recording.12",
+          "bytes": 428205,
+          "sha256": "cdacf858f7d789fb4516233dcf38ac8e7f5dd79c261ed1b1cb0102e70c99e9cd"
+        }
+      ]
+    }
+  ],
+  "part1": "haber-chanukah-resisei-layla-56"
+}
