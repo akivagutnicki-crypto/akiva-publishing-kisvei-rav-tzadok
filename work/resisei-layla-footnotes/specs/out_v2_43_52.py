@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+# Parallels beyond Kisvei Rav Tzadok / Izhbitz-Radzin, Vol II simanim 43-52. Hand-written; each source read before writing.
+# Meforshim, halachah and chassidus from Sefaria.
+B=lambda s:(s,True); T=lambda s:(s,False)
+SPEC=[
+ # Siman 43: life, children and sustenance depend on mazal (note on Moed Katan 28a)
+ ('append',1,[B('Parallels — Meforshei HaShas, Tosafos, Shabbos 156a (s.v. “Ein mazal le-Yisrael”): '),T('as for Rava’s statement in Moed Katan that “children, life and sustenance do not depend on merit but on mazal,” “nevertheless, through great merit it is changed (עַל יְדֵי זְכוּת גָּדוֹל מִשְׁתַּנֶּה); but at times the mazal is not changed.” The two sayings stand side by side, as Rav Tzadok sets free choice and mazal side by side, “and in truth all is one.”')]),
+ # Siman 46: teruah as yevava, the cry of lack (note on Rosh Hashanah 33b)
+ ('append',104,[B('Parallels — Halachah, Shulchan Aruch, Orach Chaim 590:2: '),T('“this teruah stated in the Torah — we are in doubt whether it is the wailing (הַיְלָלָה) that we call teruah, or what we call shevarim, or both together; therefore, to fulfill the doubt, one must sound tashrat three times, tashat three times, and tarat three times.” The halachah keeps every form of the cry, the broken groan and the wail alike.')]),
+ # Siman 47: Avraham recognized his Creator (note on Nedarim 32a)
+ ('append',120,[B('Parallels — Halachah, Rambam, Hilchos Avodah Zarah 1:3: '),T('“once this mighty one was weaned, he began to wander in his mind while still small, thinking day and night, and wondering: how is it possible that this sphere should go on always and have no one to drive it (וְלֹא יִהְיֶה לוֹ מַנְהִיג), and who turns it? … until he grasped the way of truth … and at forty years Avraham recognized his Creator.” Then “he began to call out in a great voice to the whole world” — the father of the whole world, as Rav Tzadok says, in the awakening that there is a Creator.')]),
+ # Siman 48: any fast without the sinners of Israel (note on Kerisos 6b)
+ ('append',169,[B('Parallels — Halachah, Shulchan Aruch, Orach Chaim 619:1: '),T('on the night of Yom Kippur the chazzan declares, “in the gathering above and in the gathering below, with the consent of the Omnipresent and the consent of the congregation, we permit praying together with the transgressors (אָנוּ מַתִּירִים לְהִתְפַּלֵּל עִם הָעֲבַרְיָנִים).” The holiest prayer of the year opens by gathering the sinners into the bundle.')]),
+ # Siman 48: hated for the evil in him, loved for the good in him
+ ('add',203,'מִצְוָה לְאָהֳבוֹ מִצַּד הַטּוֹב שֶׁבּוֹ',0,[B('Parallels — Chassidus, Tanya, Likkutei Amarim 32: '),T('even those whom one has rebuked and who did not return, whom it is a mitzvah to hate, “it is a mitzvah to love them as well; and both are true: hatred from the side of the evil in them, and love from the side of the hidden good in them (מִצַּד בְּחִינַת הַטּוֹב הַגָּנוּז שֶׁבָּהֶם), which is the spark of G-dliness within them.” “And all Israel are called actual brothers, from the root of their souls in the One G-d.”')]),
+ # Siman 52: no Hallel on Purim, "we are still servants of Achashverosh" (note on Megillah 14a)
+ ('append',657,[B('Parallels — Halachah, Shulchan Aruch, Orach Chaim 693:3, with Mishnah Berurah 693:7: '),T('“one does not recite Hallel on it”; the Mishnah Berurah: “at the Exodus we say ‘Praise, servants of Hashem’ — and not servants of Pharaoh — but here we are still servants of Achashverosh (אַכַּתֵּי עַבְדֵי אֲחַשְׁוֵרוֹשׁ אֲנַן).” The halachah keeps the mark of the exile in which the miracle of Purim happened.')]),
+]
