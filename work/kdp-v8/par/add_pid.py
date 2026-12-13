@@ -1,0 +1,1 @@
+ADD = [('יש להבין: למה נצטוה משה רבינו לקדש הבכורות,', ('Compare Pri Tzaddik, Bo 2.', 'The plague of the firstborn and Israel called “My firstborn son.”')), ('ועל זה נאמר: "ולכל בני ישראל לא יחרץ כלב לשנו, למאיש ועד בהמה". ', ('Compare Pri Tzaddik, Bo 12.', 'The dog that did not bark: Amalek’s charge, “How do these differ from those?”'))]

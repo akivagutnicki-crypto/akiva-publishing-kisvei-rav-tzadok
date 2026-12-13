@@ -53,7 +53,9 @@ for anchor, note in getattr(m, 'ADD', []):
         t.text = s[:i]; t.set(XS, 'preserve'); t2 = r2.find(q('t')); t2.text = s[i:]; t2.set(XS, 'preserve')
     nr = etree.Element(q('r')); rp = etree.SubElement(nr, q('rPr')); etree.SubElement(rp, q('rStyle')).set(q('val'), 'FootnoteReference')
     etree.SubElement(rp, q('vertAlign')).set(q('val'), 'superscript'); etree.SubElement(nr, q('footnoteReference')).set(q('id'), str(nxt))
-    r.addnext(nr)
+    pos = r
+    while pos.getnext() is not None and pos.getnext().find('.//' + q('footnoteReference')) is not None: pos = pos.getnext()   # after any note already there
+    pos.addnext(nr)
     f = etree.SubElement(fns, q('footnote')); f.set(q('id'), str(nxt)); fill(f, [note]); nxt += 1; done += 1
 out = zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED)
 for it in z.infolist():
