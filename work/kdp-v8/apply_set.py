@@ -29,7 +29,8 @@ done = 0
 for fid, v in m.NOTES.items():
     fid = str(fid); assert fid in N, fid
     if v is None:
-        fns.remove(N[fid]); r = refs[fid]; r.getparent().remove(r)
+        fns.remove(N[fid])
+        if fid in refs: r = refs[fid]; r.getparent().remove(r)   # a dropped note whose marker paragraph is gone
     else: fill(N[fid], v)
     done += 1
 nxt = max(int(k) for k in N) + 1

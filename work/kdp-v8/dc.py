@@ -130,3 +130,5 @@ EDITS = []
 
 # parallels in Kisvei Rav Tzadok and the Izhbitz-Radzin works: hand-chosen in par/picks
 exec(open('/tmp/claude-0/v8/par/add_dc.py').read())
+# os 20-27 and the closing (added from the library edition; see dcx/build_cont.py)
+exec(open('/tmp/claude-0/v8/specs/dc_more.py').read())
