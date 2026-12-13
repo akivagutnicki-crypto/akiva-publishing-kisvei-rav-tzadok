@@ -14,7 +14,7 @@ for p in d.iter(W+'p'):
         post=re.sub(r'[֑-ׇ‎‏‪-‮]','',''.join(T[i+1:i+3]))[:120]
         k=int(f.get(W+'id')); ctx[k]=(pre,post); order.append(k)
 def trim(n):
-    n=re.sub(r'“([^”]{110})[^”]{30,}”',lambda m:'“'+m.group(1)+'…”',n)
+    n=re.sub(r'“([^”]{60})[^”]{30,}”',lambda m:'“'+m.group(1)+'…”',n)
     return n
 for k in order[lo:hi]:
     n=N.get(k,'')

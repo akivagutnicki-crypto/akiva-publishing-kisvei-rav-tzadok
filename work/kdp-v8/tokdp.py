@@ -73,6 +73,7 @@ started = False; nos = 0
 if hasattr(C, 'BIGTITLE'): toc.append((0, C.BIGTITLE, chapter(C.BIGTITLE, True)))
 for i, p in enumerate(sps):
     t = txt(p).strip(); s = sty(p)
+    if i in getattr(C, 'WORKS_AT', {}): toc.append((0, C.WORKS_AT[i], chapter(C.WORKS_AT[i], True)))
     if i in getattr(C, 'INSERT', {}): toc.append((1, C.INSERT[i], topic(C.INSERT[i])))
     role = C.ROLE(s, t, i)
     if role == 'skip' or (not t and role != 'body'): continue
@@ -91,7 +92,7 @@ for i, p in enumerate(sps):
     elif role == 'sub':
         topic(C.SUBHEAD(t) if hasattr(C, 'SUBHEAD') else t)
     elif role == 'topic':
-        toc.append((2, t, topic(C.SUBHEAD(t) if hasattr(C, 'SUBHEAD') else t)))
+        _h = C.SUBHEAD(t) if hasattr(C, 'SUBHEAD') else t; toc.append((2, _h, topic(_h)))
     else: bodypara(p)
 # assemble the document from the template shell
 body = tdoc.find(q('body')); old = list(body)
