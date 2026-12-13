@@ -1,0 +1,35 @@
+name: Verify updated Reader source archives
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/refresh-sefaria-snapshot.py
+      - .github/workflows/reader-source-zips.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[reader-source-zips]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            sources/akiva/packs
+      - name: Install the HTTP client
+        run: python3 -m pip install 'requests==2.32.5'
+      - name: Build and validate the December public exports
+        run: python3 -u scripts/refresh-sefaria-snapshot.py
+      - name: Retain verified candidates for Reader publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-sefaria
+          path: fresh-sefaria/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
