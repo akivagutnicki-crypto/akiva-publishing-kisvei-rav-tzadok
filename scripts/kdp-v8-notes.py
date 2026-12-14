@@ -117,8 +117,9 @@ def run(site, dry=False):
             if ov == 'phrase-end':
                 end = len(plain(row['p'][pi][0]).rstrip()); how = 'checked'
             elif ov == 'next-row':
-                nxt = next(j for j in range(ri + 1, len(rows)) if isinstance(rows[j], dict) and rows[j].get('p'))
-                ri, pi = nxt, 0; row = rows[ri]; end = len(plain(row['p'][0][0]).rstrip()); how = 'checked'
+                li, ri = next((a, j) for a in range(li, len(L)) for j in range(ri + 1 if a == li else 0, len(L[a][1]))
+                              if isinstance(L[a][1][j], dict) and L[a][1][j].get('p'))
+                rows = L[li][1]; pi = 0; row = rows[ri]; end = len(plain(row['p'][0][0]).rstrip()); how = 'checked'
             if ov: print('  checked placement', code, vol, note['n'], '->', L[li][0].name, 'after:', plain(row['p'][pi][0])[:end][-80:], flush=True)
             he, en = plain(row['p'][pi][0]), plain(row['p'][pi][1])
             paragraphs = []
