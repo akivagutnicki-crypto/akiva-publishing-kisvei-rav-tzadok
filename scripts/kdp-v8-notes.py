@@ -23,6 +23,10 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
     ('PH', ['pid'], ['peri-tzadik'], r'Pidyon HaBen — Maamar'),
     ('AT', ['am'], ['peri-tzadik'], r'Kuntres Amalah Shel Torah, \d'),
 ]
+# Hand-checked placements where the Reader's wording differs from the Word edition (13 Dec 2026):
+# OZ 23 sits on the heading of os 1 in the Word edition; the Reader has no phrase there, so it goes on the os's first phrase.
+# MC 437 and RL 568 follow a citation that the Reader writes differently; the note goes after the whole citation.
+OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
@@ -109,6 +113,13 @@ def run(site, dry=False):
         for number, vol, note, target, how in placed:
             li, ri, pi, end = loc[target]
             rows = L[li][1]; row = rows[ri]
+            ov = OVERRIDES.get((code, vol, note['n']))
+            if ov == 'phrase-end':
+                end = len(plain(row['p'][pi][0]).rstrip()); how = 'checked'
+            elif ov == 'next-row':
+                nxt = next(j for j in range(ri + 1, len(rows)) if isinstance(rows[j], dict) and rows[j].get('p'))
+                ri, pi = nxt, 0; row = rows[ri]; end = len(plain(row['p'][0][0]).rstrip()); how = 'checked'
+            if ov: print('  checked placement', code, vol, note['n'], '->', L[li][0].name, 'after:', plain(row['p'][pi][0])[:end][-80:], flush=True)
             he, en = plain(row['p'][pi][0]), plain(row['p'][pi][1])
             paragraphs = []
             for para in note['paragraphs']:
