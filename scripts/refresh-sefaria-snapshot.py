@@ -53,7 +53,12 @@ def prepare(tmp, cache, data):
                     index_sha256=builder.digest(normalized.read_bytes()), books=[])
     old = json.loads(gzip.decompress((builder.SOURCE / 'exports.json.gz').read_bytes()))
     prior = {b['title']: b for b in old['books'] + old['unavailable']}
-    indexed = builder.index_books(normalized, snapshot, [builder.DEFINITIONS[k][1] for k in STRICT])
+    # The Reader also carries works outside these categories, e.g. R. Hartman's
+    # notes on Ohr Chadash are classified under Jewish Thought. Carry forward
+    # the linked titles, with their new December editions and original categories.
+    prefixes = [builder.DEFINITIONS[k][1] for k in STRICT]
+    indexed = [b for b in builder.index_books(normalized, snapshot, [[]])
+               if b['title'] in prior or any(b['categories'][:len(p)] == p for p in prefixes)]
     seen = {b['title'] for b in indexed}
     snapshot['unavailable'] = [{k: v for k, v in b.items() if k not in ('versions', 'schema_url')}
                                for title, b in prior.items() if title not in seen]
@@ -74,6 +79,12 @@ def prepare(tmp, cache, data):
     print(f'Checking {len(indexed)} source schemas against the December inventory', flush=True)
     with cf.ThreadPoolExecutor(max_workers=10) as pool:
         snapshot['books'] = list(pool.map(schema, indexed))
+    for key in STRICT:
+        prefix = builder.DEFINITIONS[key][1]
+        old_titles = {b['title'] for b in builder.select_books(old['books'], prefix)}
+        new_titles = {b['title'] for b in builder.select_books(snapshot['books'], prefix)}
+        assert not old_titles - new_titles, (key, 'lost works', sorted(old_titles - new_titles))
+        print(key, 'retained', len(old_titles), 'added', sorted(new_titles - old_titles))
     (tmp / 'exports.json.gz').write_bytes(gzip.compress(json.dumps(snapshot).encode()))
     shutil.copyfile(builder.SOURCE / 'SEFARIA-LICENSE.md', tmp / 'SEFARIA-LICENSE.md')
     return normalized, snapshot
