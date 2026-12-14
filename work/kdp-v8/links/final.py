@@ -4,7 +4,7 @@ import scan, live, mapper as M
 from urllib.parse import quote
 def decide(ref, st):
     """-> (final_ref, kind) or (None, reason)"""
-    if st in ('ok', 'ok-parsha', 'ok-section', 'ok-context', 'kisvei'): return ref, st
+    if st in ('ok', 'ok-parsha', 'ok-section', 'ok-context', 'kisvei', 'manual'): return ref, st
     if st == 'live':
         # Rav Tzadok continuation refs ('… 68 and 229') are checked against the exported text
         t, a, b = live.ends(ref)
@@ -18,6 +18,9 @@ def url(ref):
     if ref.startswith('KV:'):
         r = ref[3:]
         return 'https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/#/read/' + quote(r, safe='').replace('%20', '_').replace('%2C', ',').replace('%3A', ':')
+    SPECIAL = {'Sifra, Bechukotai, Chapter 4': 'Sifra,_Bechukotai,_Chapter_4', 'Sifra, Bechukotai, Section 1:3': 'Sifra,_Bechukotai,_Section_1.3',
+               'Guide for the Perplexed, Part 2, Introduction': 'Guide_for_the_Perplexed,_Part_2,_Introduction', "Be'er HaGolah, Well 7 6": "Be'er_HaGolah,_Well_7.6"}
+    if ref in SPECIAL: return 'https://www.sefaria.org/' + quote(SPECIAL[ref], safe="_,.:-")
     m = re.match(r"^(.*?) (\d[\dab:.\-–]*)$", ref)
     path = (m[1].replace(' ', '_') + '.' + m[2].replace(':', '.')) if m else ref.replace(' ', '_')
     return 'https://www.sefaria.org/' + quote(path, safe="_,.:-")

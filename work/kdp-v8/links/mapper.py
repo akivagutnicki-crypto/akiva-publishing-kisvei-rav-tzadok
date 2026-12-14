@@ -29,7 +29,7 @@ MAS = {
  'Sanhedrin':'Sanhedrin','Makkos':'Makkot','Makkot':'Makkot','Shevuos':'Shevuot','Shevuot':'Shevuot','Avodah Zarah':'Avodah Zarah',
  'Horayos':'Horayot','Horayot':'Horayot','Zevachim':'Zevachim','Menachos':'Menachot','Menachot':'Menachot','Chullin':'Chullin',
  'Bechoros':'Bekhorot','Bekhorot':'Bekhorot','Arachin':'Arakhin','Arakhin':'Arakhin','Temurah':'Temurah','Kerisos':'Keritot','Keritot':'Keritot',
- 'Meilah':'Meilah','Me’ilah':'Meilah','Tamid':'Tamid','Niddah':'Niddah',
+ 'Meilah':'Meilah','Berakhos':'Berakhot','Bechorot':'Bekhorot','Bekhoros':'Bekhorot','Menahot':'Menachot','Me’ilah':'Meilah','Tamid':'Tamid','Niddah':'Niddah',
 }
 # Mishnah / Yerushalmi-only tractates
 MISH_EXTRA = {"Ma'aser Sheni":'Maaser Sheni','Peah':'Peah','Pe’ah':'Peah','Demai':'Demai','Kilayim':'Kilayim','Shevi’is':'Sheviit',"Shevi'is":'Sheviit','Sheviis':'Sheviit','Sheviit':'Sheviit',
@@ -45,10 +45,10 @@ MID = {
  'Midrash Tehillim':'Midrash Tehillim','Midrash Mishlei':'Midrash Mishlei','Pirkei DeRabbi Eliezer':'Pirkei DeRabbi Eliezer','Pirkei D’Rabbi Eliezer':'Pirkei DeRabbi Eliezer',
  'Tanna DeBei Eliyahu Rabbah':'Tanna DeBei Eliyahu Rabbah','Tanna DeVei Eliyahu Rabbah':'Tanna DeBei Eliyahu Rabbah','Tanna DeBei Eliyahu Zuta':'Tanna DeBei Eliyahu Zuta','Tanna DeVei Eliyahu Zuta':'Tanna DeBei Eliyahu Zuta',
  'Avos DeRabbi Nasan':'Avot DeRabbi Natan','Avos DeRabbi Nassan':'Avot DeRabbi Natan','Avot DeRabbi Natan':'Avot DeRabbi Natan','Avos D’Rabbi Nosson':'Avot DeRabbi Natan',
- 'Pesikta Rabbati':'Pesikta Rabbati','Pesikta Rabbasi':'Pesikta Rabbati',"Pirkei D'Rabbi Eliezer":'Pirkei DeRabbi Eliezer',"Tanna D'vei Eliyahu Rabbah":'Tanna DeBei Eliyahu Rabbah','Tanna Devei Eliyahu Rabbah':'Tanna DeBei Eliyahu Rabbah',"Avos D'Rabbi Nasan":'Avot DeRabbi Natan',"Avos D'Rabbi Nosson":'Avot DeRabbi Natan','Seder Olam':'Seder Olam Rabbah',"Avot d'Rabbi Natan":'Avot DeRabbi Natan',"Avos d'Rabbi Nasan":'Avot DeRabbi Natan','Semachos':'Tractate Semachot','Sefer Chasidim':'Sefer Chasidim','Mechilta DeRabbi Shimon bar Yochai':'Mekhilta DeRabbi Shimon Ben Yochai','Pesikta DeRav Kahana':'Pesikta DeRav Kahana','Sifrei Devarim':'Sifrei Devarim','Sifrei, Devarim':'Sifrei Devarim',
+ 'Pesikta Rabbati':'Pesikta Rabbati','Pesikta Rabbasi':'Pesikta Rabbati',"Pirkei D'Rabbi Eliezer":'Pirkei DeRabbi Eliezer',"Tanna D'vei Eliyahu Rabbah":'Tanna DeBei Eliyahu Rabbah','Tanna Devei Eliyahu Rabbah':'Tanna DeBei Eliyahu Rabbah',"Avos D'Rabbi Nasan":'Avot DeRabbi Natan',"Avos D'Rabbi Nosson":'Avot DeRabbi Natan','Seder Olam':'Seder Olam Rabbah',"Avot D'Rabbi Natan":'Avot DeRabbi Natan',"Avos D'Rabbi Natan":'Avot DeRabbi Natan',"Avos d'Rabbi Natan":'Avot DeRabbi Natan',"Tanna D'Vei Eliyahu Zuta":'Tanna DeBei Eliyahu Zuta',"Tanna D'vei Eliyahu Zuta":'Tanna DeBei Eliyahu Zuta',"Tanna D'Vei Eliyahu Rabbah":'Tanna DeBei Eliyahu Rabbah',"Avot d'Rabbi Natan":'Avot DeRabbi Natan',"Avos d'Rabbi Nasan":'Avot DeRabbi Natan','Semachos':'Tractate Semachot','Sefer Chasidim':'Sefer Chasidim','Mechilta DeRabbi Shimon bar Yochai':'Mekhilta DeRabbi Shimon Ben Yochai','Pesikta DeRav Kahana':'Pesikta DeRav Kahana','Sifrei Devarim':'Sifrei Devarim','Sifrei, Devarim':'Sifrei Devarim',
  'Sifrei Bamidbar':'Sifrei Bamidbar','Sifrei, Bamidbar':'Sifrei Bamidbar','Midrash Shmuel':'Midrash Shmuel','Seder Olam Rabbah':'Seder Olam Rabbah',
  'Yalkut Shimoni on Nach':'Yalkut Shimoni on Nach','Yalkut Shimoni on Torah':'Yalkut Shimoni on Torah',
- 'Mishnah Berurah':'Mishnah Berurah','Sefer Yetzirah':'Sefer Yetzirah','Kuzari':'Kuzari','Mesillas Yesharim':'Mesillat Yesharim','Mesillat Yesharim':'Mesillat Yesharim',
+ 'Mishnah Berurah':'Mishnah Berurah','Derush al HaTorah':'Derush al HaTorah','Akeidas Yitzchak, Sha\'ar':'Akeidat Yitzchak','Heikhalot Rabbati':'Heikhalot Rabbati','Sefer Yetzirah':'Sefer Yetzirah','Kuzari':'Kuzari','Mesillas Yesharim':'Mesillat Yesharim','Mesillat Yesharim':'Mesillat Yesharim',
  'Netzach Yisrael':'Netzach Yisrael','Gevuros Hashem':'Gevurot Hashem','Gevurot Hashem':'Gevurot Hashem','Tiferes Yisrael':'Tiferet Yisrael','Tiferet Yisrael':'Tiferet Yisrael',
  'Derech Chaim':'Derekh Chayyim','Derech Chaim on Avot':'Derekh Chayyim','Derech Chaim on Avos':'Derekh Chayyim','Derekh Chayyim':'Derekh Chayyim',
  'Ner Mitzvah':'Ner Mitzvah','Sefer HaChinuch':'Sefer HaChinukh','Sefer HaChinukh':'Sefer HaChinukh','Chinuch':'Sefer HaChinukh',
@@ -95,7 +95,7 @@ PARSHA = {
  'Korach':'Korach','Chukas':'Chukat','Chukat':'Chukat','Balak':'Balak','Pinchas':'Pinchas','Matos':'Matot','Matot':'Matot','Masei':'Masei','Devarim':'Devarim',
  'Va’eschanan':'Vaetchanan','Vaeschanan':'Vaetchanan','Vaetchanan':'Vaetchanan','Eikev':'Eikev','Re’eh':"Re'eh","Re'eh":"Re'eh",'Shoftim':'Shoftim',
  'Ki Seitzei':'Ki Teitzei','Ki Teitzei':'Ki Teitzei','Ki Savo':'Ki Tavo','Ki Tavo':'Ki Tavo','Nitzavim':'Nitzavim','Vayeilech':'Vayeilech',
- 'Ha’azinu':"Ha'Azinu","Ha'azinu":"Ha'Azinu",'Haazinu':"Ha'Azinu",'Vezos HaBerachah':"V'Zot HaBerachah",
+ 'Ha’azinu':"Ha'Azinu","Ha'Azinu":"Ha'Azinu",'Ha’Azinu':"Ha'Azinu","Ha'azinu":"Ha'Azinu",'Haazinu':"Ha'Azinu",'Vezos HaBerachah':"V'Zot HaBerachah",
 }
 PT_EXTRA = {'Kedushas HaShabbos':'Sefer Kedushat Shabbat','Kedushas Shabbos':'Sefer Kedushat Shabbat','Shevisas Shabbos':'Kuntres Shvitat Shabbat',
  'Chanukah':'Chanukah','Purim':'Purim','Pesach':'Pesach','Shavuos':'Shavuot','Rosh Hashanah':'Rosh Hashanah','Rosh HaShanah':'Rosh Hashanah','Sukkos':'Sukkot',
@@ -253,6 +253,13 @@ def resolve(t, a, after=''):
     m = re.fullmatch(r"Zohar,? (.+)", t)
     if m and talmud and len(X) == 1 and PARSHA.get(m[1]):
         P = PARSHA[m[1]]
+        V = '1' if P in ('Bereshit','Noach','Lech Lecha','Vayera','Chayei Sara','Toldot','Vayetzei','Vayishlach','Vayeshev','Miketz','Vayigash','Vayechi') else '2' if P in ('Shemot','Vaera','Bo','Beshalach','Yitro','Mishpatim','Terumah','Tetzaveh','Ki Tisa','Vayakhel','Pekudei') else '3'
+        Z = zohar_parsha(V, X[0])
+        if Z and Z != P: return (None, 'zohar-parsha-conflict')
+        if any(r.startswith('Zohar, ' + P + ' ') for r in SEGREFS): return ('Zohar, ' + P, 'ok-parsha')
+    m = re.fullmatch(r"(?:Zohar,? )?(?:Ra'aya|Raaya|Ra'ya) Me(?:h|he)(?:i|e)mna,? (.+)", t)
+    if m and talmud and len(X) == 1 and PARSHA.get(m[1]):
+        P = PARSHA[m[1]]
         if any(r.startswith('Zohar, ' + P + ' ') for r in SEGREFS): return ('Zohar, ' + P, 'ok-parsha')
     m = re.fullmatch(r"Ra'aya Me(?:h|he)imna,? (.+)", t)
     if m and not talmud and PARSHA.get(m[1]): t = 'Zohar, ' + m[1]
@@ -272,6 +279,9 @@ def resolve(t, a, after=''):
         if dm: return ('Tikkunei Zohar ' + dm[1], 'live')
         return (None, 'tikkun-no-daf')
     m = re.fullmatch(r"Zohar Chadash,? (.+)", t)
+    if m and talmud and PARSHA.get(m[1]):
+        node = 'Zohar Chadash, ' + PARSHA[m[1]]
+        if any(r.startswith(node + ' ') for r in SEGREFS): return (node, 'ok-parsha')
     if m and not talmud:
         node = 'Zohar Chadash, ' + m[1]
         if any(r.startswith(node + ' ') for r in SEGREFS): return (mkref(node, X, Y), 'live')
@@ -323,7 +333,7 @@ def resolve(t, a, after=''):
         P = PARSHA.get(m[1])
         if P: return _fin('Midrash Tanchuma, ' + P, X, Y)
     # ---- Mechilta
-    m = re.fullmatch(r"(?:Mekhilta DeRabbi Yishmael|Mechilta DeRabbi Yishmael|Mekhilta deRabbi Yishmael|Mechilta|Mekhilta),? (?:Beshalach, |Bo, |Yisro, |Mishpatim, )?(?:Tractate )?(.+)", t)
+    m = re.fullmatch(r"(?:Mekhilta DeRabbi Yishmael|Mechilta DeRabbi Yishmael|Mekhilta deRabbi Yishmael|Mekhilta d'Rabbi Yishmael|Mechilta d'Rabbi Yishmael|Mekhilta D'Rabbi Yishmael|Mechilta|Mekhilta),? (?:Beshalach, |Bo, |Yisro, |Mishpatim, )?(?:Tractate )?(.+)", t)
     if m and not talmud and m[1] in MECH: return _fin('Mekhilta DeRabbi Yishmael, Tractate ' + MECH[m[1]], X, Y)
     # ---- Yalkut Shimoni
     m = re.fullmatch(r'Yalkut Shimoni,? (?:on )?(.+)', t)
@@ -403,6 +413,11 @@ def rt_resolve(t, X, Y, talmud):
         if P == 'Vayeilech': P = 'Vayeilech and Shabbat Shuvah'
         if P: return _rt('Peri Tzadik', [P], X, Y)
         return (None, 'pt-node-unknown:' + n)
+    if t in ('Amalah shel Torah', 'Kuntres Amalah shel Torah'): return _rt('Peri Tzadik', ['Kuntres Amalah shel Torah'], X, Y)
+    m = re.fullmatch(r"Sha'ar HaEmunah(?: VeYesod HaChasidut)?,? (?:the )?(Entrance to the Gate|Introduction to Beis Yaakov|Introduction to Beit Yaakov)", t)
+    if m and len(X) == 1:
+        k = {'Entrance to the Gate': 'Entrance to the Gate of Beit Yaakov'}.get(m[1], 'Introduction to Beit Yaakov')
+        return _kvref("Sha'ar HaEmunah VeYesod HaChasidut", k + ' ' + X[0]) or (None, 'kisvei-missing')
     if t in ('Kedushas HaShabbos', 'Kedushas Shabbos'): return _rt('Peri Tzadik', ['Sefer Kedushat Shabbat'], X, Y)
     m = re.fullmatch(r"Kometz HaMinchah(?:,? (?:part |Part |Vol\. )?(I|II|1|2))?", t)
     if m:
@@ -447,7 +462,7 @@ def rt_resolve(t, X, Y, talmud):
     if m and m[1] in SOD: return _rt('Sod Yesharim', [SOD[m[1]]], X, Y)
     m = re.fullmatch(r"(?:Sichas Malachei HaShareis|Sichas Malachei HaShares|Sichat Malakhei HaSharet)", t)
     if m: return _rt('Sichat Malakhei HaSharet', [''], X, Y)
-    m = re.fullmatch(r"(?:Sichas Malachei HaShareis|Sichas Malachei HaShares|Sichat Malakhei HaSharet),? (?:[Ff]rom (?:the )?)?(Yerushalmi|Tanchuma|Zohar)", t)
+    m = re.fullmatch(r"(?:Sichas Malachei HaShareis|Sichas Malachei HaShares|Sichat Malakhei HaSharet),? (?:[Ff]rom )?(?:the )?(Yerushalmi|Tanchuma|Zohar)", t)
     if m: return _rt('Sichat Malakhei HaSharet', ['From ' + m[1]], X, Y)
 
     G = {'Kedushas Levi, Shemos, Bo':'Kedushat Levi, Exodus, Bo','Kedushat Levi, Exodus, Tetzaveh':'Kedushat Levi, Exodus, Tetzaveh',
@@ -518,7 +533,7 @@ def _keys(path):
     return j['title'], out
 _SRC = '/home/claude/akiva-publishing-kisvei-rav-tzadok/sources/akiva/'
 KV = {}
-for f in ['Beit_Yaakov_Shemos','Beit_Yaakov_Vayikra','Beit_Yaakov_Bamidbar','Beit_Yaakov_Devarim','Beit_Yaakov_Moadim','Torat_Emet','Sefer_HaZikhronot','Otzar_HaMelekh','Imrei_Emet']:
+for f in ['Sha_ar_HaEmunah_VeYesod_HaChasidut','Beit_Yaakov_Shemos','Beit_Yaakov_Vayikra','Beit_Yaakov_Bamidbar','Beit_Yaakov_Devarim','Beit_Yaakov_Moadim','Torat_Emet','Sefer_HaZikhronot','Otzar_HaMelekh','Imrei_Emet']:
     try: T, K = _keys(_SRC + f + '.json'); KV[T] = K
     except Exception as e: pass
 BY_VOL = {'Shemos':'Beit Yaakov, Shemos','Vayikra':'Beit Yaakov, Vayikra','Bamidbar':'Beit Yaakov, Bamidbar','Devarim':'Beit Yaakov, Devarim','Moadim':'Beit Yaakov, Moadim'}

@@ -1,7 +1,7 @@
 import re, sys
 sys.path.insert(0,'/tmp/claude-0/links')
 import mapper as M
-WORD = r"(?:[A-Z][\w'’\-]*\.?|[IVX]+|on|of|the|and|de|bar|ben|la|shel|in|vol\.|part|festival|discourses|Chiddushei|Rabbeinu)"
+WORD = r"(?:[A-Z][\w'’\-]*\.?|d['’][A-Z][\w'’\-]*|[IVX]+|on|of|the|and|de|bar|ben|la|shel|in|vol\.|part|festival|discourses|Chiddushei|Rabbeinu)"
 ADDR = r"\d+[ab]?(?::\d+[ab]?)*(?:\s?[–\-]\s?\d+[ab]?(?::\d+[ab]?)*)?"
 SPAN = re.compile(r"(?P<t>" + WORD + r"(?:(?:,\s|\s)" + WORD + r")*)[ ,]+(?:ch\.\s|chapter\s|Shoresh\s)?(?P<a>" + ADDR + r")(?![\d])")
 def find_refs(text):
@@ -38,6 +38,25 @@ def find_refs(text):
                         r = (M.mkref(prev[0], X, Y), st) if st in ('ok', 'live') else (None, '')
                     if r[0]:
                         res = (m.start('t') + t.index(mm[1]) if rest else m.start('a'), m.end('a'), r[0], r[1]); break
+        if not res:
+            # inside parentheses: the work named before the address, e.g. "(Likutei Ma'amarim, on completing the Talmud 5)"
+            pre = text[max(0, m.start('t') - 80):m.start('t')]
+            i = pre.rfind('(')
+            if i >= 0 and ')' not in pre[i:]:
+                inner = M.norm(pre[i + 1:]) 
+                if inner:
+                    r = M.resolve(inner + ' ' + M.norm(t), a, text[m.end():m.end()+60])
+                    if not r[0] and not inner.endswith(','): r = M.resolve(inner + ', ' + M.norm(t), a, '')
+                    if not r[0]:
+                        wm = re.search(r"((?:[A-Z][\w'’]*\s?){1,4})\s*$", pre[:i])
+                        if wm: r = M.resolve(M.norm(wm[1]) + ', ' + inner + ' ' + M.norm(t), a, '')
+                    if r[0]: res = (m.start('t'), m.end('a'), r[0], r[1])
+            # a Zohar parsha with its daf, when the Zohar is named just before: "the Zohar (Bo 33b)", "Zohar on Shlach, 170a"
+            if not res and (re.search(r"Zohar[^.;()]{0,60}\($|Zohar[^.;]{0,12}$", text[max(0, m.start('t') - 75):m.start('t')]) or 'Zohar on ' in M.norm(t)):
+                tt = re.sub(r'^(?:.*Zohar on|on|in)\s+', '', M.norm(t))
+                r = M.resolve('Zohar, ' + {'Shlach': 'Shelach'}.get(tt, tt), a, '')
+                if not r[0]: r = M.resolve('Zohar ' + tt.replace('Part ', ''), a, '')
+                if r[0]: res = (m.start('t'), m.end('a'), r[0], r[1])
         if res: out.append(res)
         else: out.append((m.start(), m.end(), None, first_reason + ' || ' + m.group(0)))
     return out
@@ -62,4 +81,27 @@ def find_all(text):
             base = priort[-1][2]; t, d = base.rsplit(' ', 1)
             title = 'Rashi on ' + t
             if M.addr_ok(title, d.split(':')): extra.append((m.start(), m.end(), title + ' ' + d, 'ok-context'))
+    return sorted(refs + extra)
+
+# Hand-checked refs to works whose citation form the general rules don't cover (each checked on Sefaria, 13 Dec 2026)
+MANUAL = [
+    (r"Beis Elokim, Shaar HaTeshuvah 5", "Beit Elohim, Shaar HaTeshuvah 5"),
+    (r"Be['’]er HaGolah, Seventh Well, ch\. 6", "Be'er HaGolah, Well 7 6"),
+    (r"Likutei Moharan I, 54", "Likutei Moharan 54"),
+    (r"Moreh Nevuchim II, Introduction(?:, Premise 22)?", "Guide for the Perplexed, Part 2, Introduction"),
+    (r"Pri Etz Chaim, Sha['’]ar HaLulav, chapter 8", "Pri Etz Chaim, Gate of Lulav 8"),
+    (r"Pri Etz Chaim, Shaar Chag HaMatzos 1", "Pri Etz Chaim, Gate of Passover 1"),
+    (r"Sifra, Bechukotai, Section 1:3", "Sifra, Bechukotai, Section 1:3"),
+    (r"Sifra, Bechukotai, chapter 4", "Sifra, Bechukotai, Chapter 4"),
+]
+_find_all = find_all
+def find_all(text):
+    refs = _find_all(text)
+    taken = [(s, e) for s, e, r, st in refs if r]
+    extra = []
+    for pat, ref in MANUAL:
+        for m in re.finditer(pat, text):
+            if any(s < m.end() and m.start() < e for s, e in taken): continue
+            refs = [x for x in refs if not (x[2] is None and x[0] < m.end() and m.start() < x[1])]
+            extra.append((m.start(), m.end(), ref, 'manual'))
     return sorted(refs + extra)
