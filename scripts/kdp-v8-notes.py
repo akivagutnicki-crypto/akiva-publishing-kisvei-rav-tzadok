@@ -23,6 +23,13 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
     ('PH', ['pid'], ['peri-tzadik'], r'Pidyon HaBen — Maamar'),
     ('AT', ['am'], ['peri-tzadik'], r'Kuntres Amalah Shel Torah, \d'),
 ]
+# Hand-checked placements where the Reader's wording differs from the Word edition (13 Dec 2026):
+# OZ 23 sits on the heading of os 1 in the Word edition; the Reader has no phrase there, so it goes on the os's first phrase.
+# MC 437 and RL 568 follow a citation that the Reader writes differently; the note goes after the whole citation.
+OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
+# The Reader's inline citation for this Bereishis Rabbah passage reads 46:4; "דַּיָּהּ לָעָרְלָה עַד כָּאן" is 46:3
+# (Sefaria, Bereshit Rabbah 46:3). Same length, so no note offset moves.
+TEXTFIX = [('MC', 'לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
@@ -73,6 +80,17 @@ def run(site, dry=False):
         L = []
         for slug in slugs: L += leaves(site, slug, pattern)
         assert L, 'No Reader leaves for ' + code
+        for c, where, old, new in TEXTFIX:
+            if c != code: continue
+            bare = lambda x: re.sub(r'[\u0591-\u05c7]', '', plain(x))
+            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if where in bare(pair[0]) and old in bare(pair[0])]
+            assert len(hits) == 1, f'{code}: text fix target found {len(hits)} times'
+            row, i = hits[0]
+            assert row['p'][i][0].count(old) == 1, 'raw text differs: ' + repr(row['p'][i][0][-120:])
+            row['p'][i][0] = row['p'][i][0].replace(old, new)
+            en = row['p'][i][1]
+            if en.count('46:4') == 1: row['p'][i][1] = en.replace('46:4', '46:3')
+            print('  text fix', code, '->', plain(row['p'][i][0])[-60:], '|', plain(row['p'][i][1])[-80:], flush=True)
         lw, loc = [], []
         for li, (path, rows) in enumerate(L):
             for ri, row in enumerate(rows):
@@ -109,6 +127,14 @@ def run(site, dry=False):
         for number, vol, note, target, how in placed:
             li, ri, pi, end = loc[target]
             rows = L[li][1]; row = rows[ri]
+            ov = OVERRIDES.get((code, vol, note['n']))
+            if ov == 'phrase-end':
+                end = len(plain(row['p'][pi][0]).rstrip()); how = 'checked'
+            elif ov == 'next-row':
+                li, ri = next((a, j) for a in range(li, len(L)) for j in range(ri + 1 if a == li else 0, len(L[a][1]))
+                              if isinstance(L[a][1][j], dict) and L[a][1][j].get('p'))
+                rows = L[li][1]; pi = 0; row = rows[ri]; end = len(plain(row['p'][0][0]).rstrip()); how = 'checked'
+            if ov: print('  checked placement', code, vol, note['n'], '->', L[li][0].name, 'after:', plain(row['p'][pi][0])[:end][-80:], flush=True)
             he, en = plain(row['p'][pi][0]), plain(row['p'][pi][1])
             paragraphs = []
             for para in note['paragraphs']:
