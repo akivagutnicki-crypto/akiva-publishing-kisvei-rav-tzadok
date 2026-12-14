@@ -29,7 +29,7 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
 OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
 # The Reader's inline citation for this Bereishis Rabbah passage reads 46:4; "דַּיָּהּ לָעָרְלָה עַד כָּאן" is 46:3
 # (Sefaria, Bereshit Rabbah 46:3). Same length, so no note offset moves.
-TEXTFIX = [('MC', 'פָּרָשָׁה מ״ו [מ״ו:ד׳]', 'פָּרָשָׁה מ״ו [מ״ו:ג׳]')]
+TEXTFIX = [('MC', 'דיה לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
@@ -80,13 +80,13 @@ def run(site, dry=False):
         L = []
         for slug in slugs: L += leaves(site, slug, pattern)
         assert L, 'No Reader leaves for ' + code
-        for c, old, new in TEXTFIX:
+        for c, where, old, new in TEXTFIX:
             if c != code: continue
-            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if old in plain(pair[0])]
+            bare = lambda x: re.sub(r'[\u0591-\u05c7]', '', plain(x))
+            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if where in bare(pair[0]) and old in bare(pair[0])]
             assert len(hits) == 1, f'{code}: text fix target found {len(hits)} times'
-            print('  raw', repr(hits[0][0]['p'][hits[0][1]][0][-160:]), repr(hits[0][0]['p'][hits[0][1]][1][-160:]), flush=True)
-            assert hits[0][0]['p'][hits[0][1]][0].count(old.split(' ')[-1]) == 1, 'raw text differs'
             row, i = hits[0]
+            assert row['p'][i][0].count(old) == 1, 'raw text differs: ' + repr(row['p'][i][0][-120:])
             row['p'][i][0] = row['p'][i][0].replace(old, new)
             en = row['p'][i][1]
             if en.count('46:4') == 1: row['p'][i][1] = en.replace('46:4', '46:3')
