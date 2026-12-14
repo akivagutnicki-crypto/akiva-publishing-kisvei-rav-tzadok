@@ -2,7 +2,7 @@
 """Keep the Sefaria links between halachic codes and the Talmud (Bavli, Yerushalmi). usage: filter.py in.csv... out.csv.gz"""
 import csv, gzip, sys, re, collections
 csv.field_size_limit(10**9)
-CODE = re.compile(r"^(Shulchan Arukh|Tur,|Mishneh Torah|Kitzur Shulchan Arukh|Arukh HaShulchan|Mishnah Berurah|Magen Avraham|Beit Yosef|Shulchan Arukh HaRav|Chokhmat Adam|Sefer Mitzvot Gadol|Sefer HaChinukh)")
+CODE = re.compile(r"^(Shulchan Arukh|Tur,|Mishneh Torah|Kitzur Shulchan Arukh|Arukh HaShulchan|Mishnah Berurah|Magen Avraham|Beit Yosef|Shulchan Arukh HaRav|Chokhmat Adam|Sefer Mitzvot Gadol|Sefer HaChinukh|Be'er HaGolah|Arukh HaShulchan HeAtid)")
 TALMUD = re.compile(r"^(Jerusalem Talmud |Berakhot|Shabbat|Eruvin|Pesachim|Yoma|Sukkah|Beitzah|Rosh Hashanah|Taanit|Megillah|Moed Katan|Chagigah|Yevamot|Ketubot|Nedarim|Nazir|Sotah|Gittin|Kiddushin|Bava Kamma|Bava Metzia|Bava Batra|Sanhedrin|Makkot|Shevuot|Avodah Zarah|Horayot|Zevachim|Menachot|Chullin|Bekhorot|Arakhin|Temurah|Keritot|Meilah|Tamid|Niddah) ")
 out = gzip.open(sys.argv[-1], 'wt', newline=''); w = csv.writer(out); n = 0; types = collections.Counter(); hdr = None
 for f in sys.argv[1:-1]:
