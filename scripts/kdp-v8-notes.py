@@ -27,6 +27,9 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
 # OZ 23 sits on the heading of os 1 in the Word edition; the Reader has no phrase there, so it goes on the os's first phrase.
 # MC 437 and RL 568 follow a citation that the Reader writes differently; the note goes after the whole citation.
 OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
+# The Reader's inline citation for this Bereishis Rabbah passage reads 46:4; "דַּיָּהּ לָעָרְלָה עַד כָּאן" is 46:3
+# (Sefaria, Bereshit Rabbah 46:3). Same length, so no note offset moves.
+TEXTFIX = [('MC', 'פָּרָשָׁה מ״ו [מ״ו:ד׳]', 'פָּרָשָׁה מ״ו [מ״ו:ג׳]')]
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
@@ -77,6 +80,15 @@ def run(site, dry=False):
         L = []
         for slug in slugs: L += leaves(site, slug, pattern)
         assert L, 'No Reader leaves for ' + code
+        for c, old, new in TEXTFIX:
+            if c != code: continue
+            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if old in pair[0]]
+            assert len(hits) == 1, f'{code}: text fix target found {len(hits)} times'
+            row, i = hits[0]
+            row['p'][i][0] = row['p'][i][0].replace(old, new)
+            en = row['p'][i][1]
+            if en.count('46:4') == 1: row['p'][i][1] = en.replace('46:4', '46:3')
+            print('  text fix', code, '->', plain(row['p'][i][0])[-60:], '|', plain(row['p'][i][1])[-80:], flush=True)
         lw, loc = [], []
         for li, (path, rows) in enumerate(L):
             for ri, row in enumerate(rows):
