@@ -9,17 +9,21 @@ out2 = gzip.open(sys.argv[-1].replace('code-talmud', 'bavli-yerushalmi'), 'wt', 
 YER = re.compile(r'^Jerusalem Talmud ')
 MISH = re.compile(r'^Mishnah (?!Berurah)')
 MCOMM = re.compile(r"^(Bartenura on Mishnah|Tosafot Yom Tov on Mishnah|Rambam on Mishnah|Yachin on Mishnah|Boaz on Mishnah|Tiferet Yisrael|Melekhet Shelomoh on Mishnah|Ikar Tosafot Yom Tov on Mishnah|Tosafot Rabbi Akiva Eiger on Mishnah|Mishnat Eretz Yisrael on Mishnah|Rash on Mishnah|Rosh on Mishnah)")
+BH = re.compile(r"^Be'er HaGolah on Shulchan Arukh")
+out4 = gzip.open(sys.argv[-1].replace('code-talmud', 'beer-hagolah'), 'wt', newline=''); w4 = csv.writer(out4); n4 = 0
 out3 = gzip.open(sys.argv[-1].replace('code-talmud', 'mishnah'), 'wt', newline=''); w3 = csv.writer(out3); n3 = 0; t3 = collections.Counter()
 for f in sys.argv[1:-1]:
     with open(f, newline='', encoding='utf-8') as fh:
         r = csv.reader(fh); h = next(r)
-        if hdr is None: hdr = h; w.writerow(h); w2.writerow(h); w3.writerow(h); print('header', h)
+        if hdr is None: hdr = h; w.writerow(h); w2.writerow(h); w3.writerow(h); w4.writerow(h); print('header', h)
         for row in r:
             a, b = row[0], row[1]
+            if BH.match(a) or BH.match(b):
+                w4.writerow(row); n4 += 1
             if (MISH.match(a) and (TALMUD.match(b) or MCOMM.match(b))) or (MISH.match(b) and (TALMUD.match(a) or MCOMM.match(a))):
                 w3.writerow(row); n3 += 1; t3[(row[2], (b if MISH.match(a) else a).split(' on ')[0].split(' ')[0])] += 1
             if (CODE.match(a) and TALMUD.match(b)) or (CODE.match(b) and TALMUD.match(a)):
                 w.writerow(row); n += 1; types[row[2] if len(row) > 2 else ''] += 1
             elif (YER.match(a) and TALMUD.match(b) and not YER.match(b)) or (YER.match(b) and TALMUD.match(a) and not YER.match(a)) or (YER.match(a) and b.startswith('Mishnah ')) or (YER.match(b) and a.startswith('Mishnah ')):
                 w2.writerow(row); n2 += 1; t2[(row[2], 'mishnah' if 'Mishnah ' in a + b else 'bavli')] += 1
-out.close(); out2.close(); out3.close(); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
+out.close(); out2.close(); out3.close(); out4.close(); print('beer hagolah', n4); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
