@@ -198,7 +198,14 @@ def patch_page():
         assert n, 'Reader link changed: ' + link
     page.write_text(html)
     sw = LIB / 'sw.js'
-    shell, n = re.subn(r'const SHELL = `(?:reader-zips-\d+-)?', 'const SHELL = `' + TAG + '-', sw.read_text())
+    # Keep the cache keyed to the Halacha script actually referenced by this
+    # publication, including on deployments where old shell keys were compacted.
+    halacha_version, = re.findall(r'src="halacha-zips\.js\?v=([\w-]+)"', html)
+    current = sw.read_text()
+    marker = TAG
+    if '-' + halacha_version not in current:
+        marker += '-' + halacha_version
+    shell, n = re.subn(r'const SHELL = `(?:reader-zips-\d+-)?', 'const SHELL = `' + marker + '-', current)
     assert n == 1
     sw.write_text(shell)
     if (FRESH / 'index.json').exists():
