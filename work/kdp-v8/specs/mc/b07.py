@@ -21,7 +21,7 @@ B = {
  465: [('Bereishis 25:21.', '“Yitzchak entreated Hashem.”')],
  466: None,   # a machine list of parallels
  467: [('Yeshayah 7:15.', '“To reject evil and choose good.”')],
- 468: [('Bereishis Rabbah 46:3.', 'The Holy One said: it is enough that I and the foreskin are as one.')],
+ 468: [('Bereishis Rabbah 46:3.', 'The Holy One said to Avraham: it is enough that you and I are in the world; it is enough for the foreskin until now.')],
  469: [('Nedarim 31b.', 'Great is milah: were it not for it, the Holy One would not have created His world.')],
  470: [('Pesachim 94a.', 'The world is six thousand parsah.')],
  471: [('Bereishis 24:62.', '“He dwelt in the land of the Negev.”')],
