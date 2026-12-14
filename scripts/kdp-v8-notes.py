@@ -29,7 +29,7 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
 OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
 # The Reader's inline citation for this Bereishis Rabbah passage reads 46:4; "דַּיָּהּ לָעָרְלָה עַד כָּאן" is 46:3
 # (Sefaria, Bereshit Rabbah 46:3). Same length, so no note offset moves.
-TEXTFIX = [('MC', 'דיה לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
+TEXTFIX = [('MC', 'לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
