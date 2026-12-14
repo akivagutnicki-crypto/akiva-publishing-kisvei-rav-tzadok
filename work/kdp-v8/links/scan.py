@@ -93,6 +93,8 @@ MANUAL = [
     (r"Pri Etz Chaim, Shaar Chag HaMatzos 1", "Pri Etz Chaim, Gate of Passover 1"),
     (r"Sifra, Bechukotai, Section 1:3", "Sifra, Bechukotai, Section 1:3"),
     (r"Sifra, Bechukotai, chapter 4", "Sifra, Bechukotai, Chapter 4"),
+    # print (Shelah HaShalem) os 20 = the Amsterdam text on Sefaria, paragraph 3: "ואיני מבין דברי הרמב״ן"
+    (r"Shelah, Toldos Adam, Beis HaMikdash 20", "Shenei Luchot HaBerit, Toldot Adam, Beit HaMikdash 3"),
 ]
 _find_all = find_all
 def find_all(text):
