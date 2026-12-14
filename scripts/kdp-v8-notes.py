@@ -82,8 +82,10 @@ def run(site, dry=False):
         assert L, 'No Reader leaves for ' + code
         for c, old, new in TEXTFIX:
             if c != code: continue
-            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if old in pair[0]]
+            hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if old in plain(pair[0])]
             assert len(hits) == 1, f'{code}: text fix target found {len(hits)} times'
+            print('  raw', repr(hits[0][0]['p'][hits[0][1]][0][-160:]), repr(hits[0][0]['p'][hits[0][1]][1][-160:]), flush=True)
+            assert hits[0][0]['p'][hits[0][1]][0].count(old.split(' ')[-1]) == 1, 'raw text differs'
             row, i = hits[0]
             row['p'][i][0] = row['p'][i][0].replace(old, new)
             en = row['p'][i][1]
