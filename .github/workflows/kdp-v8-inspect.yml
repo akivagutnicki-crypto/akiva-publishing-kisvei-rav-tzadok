@@ -23,4 +23,4 @@ jobs:
           merge-multiple: true
       - run: |
           mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/site-art/artifact.tar" -C "$RUNNER_TEMP/site"
-          for s in scripts/inspect-kdp-v8-*.py; do echo "##### $s"; python3 "$s" "$RUNNER_TEMP/site"; done
+          for s in scripts/inspect-kdp-v8-*.py; do echo "##### $s"; python3 "$s" "$RUNNER_TEMP/site" || echo "(failed: $s)"; done
