@@ -1,0 +1,30 @@
+name: Extract Sefaria code-to-Talmud links (read-only fetch)
+# Downloads Sefaria's public links export and keeps only the links between the halachic codes
+# (Shulchan Arukh and its commentaries, Tur, Mishneh Torah, Kitzur, Arukh HaShulchan, Mishnah Berurah ...) and the Talmud
+# (Bavli and Yerushalmi), with their connection type, then commits the filtered file to this branch.
+on:
+  push:
+    branches: [rl-footnote-fix-siman30]
+    paths: [.github/workflows/sefaria-links-extract.yml, scripts/sefaria-links-filter.py]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: rl-footnote-fix-siman30}
+      - name: Download and filter
+        run: |
+          mkdir -p work/hlink
+          for i in $(seq 0 12); do
+            curl -fsSL "https://storage.googleapis.com/sefaria-export/links/links$i.csv" -o "$RUNNER_TEMP/l$i.csv" || { echo "missing links$i"; continue; }
+            head -c 400 "$RUNNER_TEMP/l$i.csv"; echo
+          done
+          python3 scripts/sefaria-links-filter.py "$RUNNER_TEMP"/l*.csv work/hlink/code-talmud-links.csv.gz
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add work/hlink/code-talmud-links.csv.gz
+          git commit -m "Sefaria links between the halachic codes and the Talmud (filtered export)" || exit 0
+          git push origin HEAD:rl-footnote-fix-siman30
