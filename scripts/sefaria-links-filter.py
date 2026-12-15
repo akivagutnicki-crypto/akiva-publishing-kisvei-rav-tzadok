@@ -12,12 +12,20 @@ MCOMM = re.compile(r"^(Bartenura on Mishnah|Tosafot Yom Tov on Mishnah|Rambam on
 BH = re.compile(r"^Be'er HaGolah on Shulchan Arukh")
 out4 = gzip.open(sys.argv[-1].replace('code-talmud', 'beer-hagolah'), 'wt', newline=''); w4 = csv.writer(out4); n4 = 0
 out3 = gzip.open(sys.argv[-1].replace('code-talmud', 'mishnah'), 'wt', newline=''); w3 = csv.writer(out3); n3 = 0; t3 = collections.Counter()
+# links of every Bavli, Yerushalmi and Mishneh Torah segment to Tanach, halachah, Mishnah, Talmud, Midrash and Tosefta (for the Halachah Library readers)
+MT = re.compile(r'^Mishneh Torah, ')
+KEEP = {'Tanakh', 'Halakhah', 'Mishnah', 'Talmud', 'Midrash', 'Tosefta'}
+out5 = gzip.open(sys.argv[-1].replace('code-talmud', 'reader'), 'wt', newline=''); w5 = csv.writer(out5); n5 = 0; t5 = collections.Counter()
 for f in sys.argv[1:-1]:
     with open(f, newline='', encoding='utf-8') as fh:
         r = csv.reader(fh); h = next(r)
         if hdr is None: hdr = h; w.writerow(h); w2.writerow(h); w3.writerow(h); w4.writerow(h); print('header', h)
         for row in r:
             a, b = row[0], row[1]
+            ca, cb = (row[5] if len(row) > 5 else ''), (row[6] if len(row) > 6 else '')
+            for x, y, cy in ((a, b, cb), (b, a, ca)):
+                if (TALMUD.match(x) or MT.match(x)) and cy in KEEP and ' on ' not in y and (row[2] if len(row) > 2 else '') != 'commentary':
+                    w5.writerow([x, y, row[2] if len(row) > 2 else '', cy]); n5 += 1; t5[cy] += 1
             if BH.match(a) or BH.match(b):
                 w4.writerow(row); n4 += 1
             if (MISH.match(a) and (TALMUD.match(b) or MCOMM.match(b))) or (MISH.match(b) and (TALMUD.match(a) or MCOMM.match(a))):
@@ -26,4 +34,4 @@ for f in sys.argv[1:-1]:
                 w.writerow(row); n += 1; types[row[2] if len(row) > 2 else ''] += 1
             elif (YER.match(a) and TALMUD.match(b) and not YER.match(b)) or (YER.match(b) and TALMUD.match(a) and not YER.match(a)) or (YER.match(a) and b.startswith('Mishnah ')) or (YER.match(b) and a.startswith('Mishnah ')):
                 w2.writerow(row); n2 += 1; t2[(row[2], 'mishnah' if 'Mishnah ' in a + b else 'bavli')] += 1
-out.close(); out2.close(); out3.close(); out4.close(); print('beer hagolah', n4); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
+out5.close(); print('reader', n5, t5.most_common()); out.close(); out2.close(); out3.close(); out4.close(); print('beer hagolah', n4); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
