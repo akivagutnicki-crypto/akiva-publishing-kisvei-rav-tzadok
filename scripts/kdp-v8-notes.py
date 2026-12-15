@@ -84,6 +84,11 @@ def run(site, dry=False):
             if c != code: continue
             bare = lambda x: re.sub(r'[\u0591-\u05c7]', '', plain(x))
             hits = [(row, i) for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for i, pair in enumerate(row['p']) if where in bare(pair[0]) and old in bare(pair[0])]
+            if not hits:
+                done = [1 for path, rows in L for row in rows if isinstance(row, dict) and row.get('p') for pair in row['p'] if where in bare(pair[0]) and new in bare(pair[0])]
+                assert len(done) == 1, f'{code}: text fix target found 0 times'
+                print('  text fix', code, 'already applied', flush=True)
+                continue
             assert len(hits) == 1, f'{code}: text fix target found {len(hits)} times'
             row, i = hits[0]
             assert row['p'][i][0].count(old) == 1, 'raw text differs: ' + repr(row['p'][i][0][-120:])
