@@ -24,7 +24,7 @@ for f in sys.argv[1:-1]:
             a, b = row[0], row[1]
             ca, cb = (row[5] if len(row) > 5 else ''), (row[6] if len(row) > 6 else '')
             for x, y, cy in ((a, b, cb), (b, a, ca)):
-                if (TALMUD.match(x) or MT.match(x)) and cy in KEEP and ' on ' not in y and (row[2] if len(row) > 2 else '') != 'commentary':
+                if (TALMUD.match(x) or YER.match(x) or MT.match(x)) and cy in KEEP and ' on ' not in y and (row[2] if len(row) > 2 else '') != 'commentary':
                     w5.writerow([x, y, row[2] if len(row) > 2 else '', cy]); n5 += 1; t5[cy] += 1
             if BH.match(a) or BH.match(b):
                 w4.writerow(row); n4 += 1
