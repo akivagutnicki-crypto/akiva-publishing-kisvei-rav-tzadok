@@ -16,12 +16,17 @@ out3 = gzip.open(sys.argv[-1].replace('code-talmud', 'mishnah'), 'wt', newline='
 MT = re.compile(r'^Mishneh Torah, ')
 KEEP = {'Tanakh', 'Halakhah', 'Mishnah', 'Talmud', 'Midrash', 'Tosefta'}
 out5 = gzip.open(sys.argv[-1].replace('code-talmud', 'reader'), 'wt', newline=''); w5 = csv.writer(out5); n5 = 0; t5 = collections.Counter()
+# Sefaria's own placement of the Talmud commentaries that are stored per amud (Rashba, Ritva, Maharsha ...): commentary -> line
+CPL = re.compile(r"^(Rashba|Ritva|Chiddushei Ramban|Chidushei Halachot|Chidushei Agadot|Maharam|Penei Yehoshua|Rashash|Chiddushei Rabbi Akiva Eiger|Rabbeinu Chananel|Rabbeinu Gershom|Tosafot Rid|Shita Mekubetzet|Shita Mekubbetzet|Steinsaltz|Ran|Meiri|Rosh|Nimukei Yosef) on ")
+out6 = gzip.open(sys.argv[-1].replace('code-talmud', 'commentary-place'), 'wt', newline=''); w6 = csv.writer(out6); n6 = 0
 for f in sys.argv[1:-1]:
     with open(f, newline='', encoding='utf-8') as fh:
         r = csv.reader(fh); h = next(r)
         if hdr is None: hdr = h; w.writerow(h); w2.writerow(h); w3.writerow(h); w4.writerow(h); print('header', h)
         for row in r:
             a, b = row[0], row[1]
+            for x, y in ((a, b), (b, a)):
+                if CPL.match(x) and TALMUD.match(y): w6.writerow([x, y, row[2] if len(row) > 2 else '']); n6 += 1
             ca, cb = (row[5] if len(row) > 5 else ''), (row[6] if len(row) > 6 else '')
             for x, y, cy in ((a, b, cb), (b, a, ca)):
                 if (TALMUD.match(x) or YER.match(x) or MT.match(x)) and cy in KEEP and ' on ' not in y and (row[2] if len(row) > 2 else '') != 'commentary':
@@ -34,4 +39,4 @@ for f in sys.argv[1:-1]:
                 w.writerow(row); n += 1; types[row[2] if len(row) > 2 else ''] += 1
             elif (YER.match(a) and TALMUD.match(b) and not YER.match(b)) or (YER.match(b) and TALMUD.match(a) and not YER.match(a)) or (YER.match(a) and b.startswith('Mishnah ')) or (YER.match(b) and a.startswith('Mishnah ')):
                 w2.writerow(row); n2 += 1; t2[(row[2], 'mishnah' if 'Mishnah ' in a + b else 'bavli')] += 1
-out5.close(); print('reader', n5, t5.most_common()); out.close(); out2.close(); out3.close(); out4.close(); print('beer hagolah', n4); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
+out6.close(); print('commentary place', n6); out5.close(); print('reader', n5, t5.most_common()); out.close(); out2.close(); out3.close(); out4.close(); print('beer hagolah', n4); print('mishnah', n3, t3.most_common(30)); print('kept', n, types.most_common(20)); print('bavli-yerushalmi', n2, t2.most_common(20))
