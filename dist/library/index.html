@@ -2315,25 +2315,9 @@ function openNoteDialog(note) {
     d = document.createElement('dialog'); d.id = 'noteDialog'; d.className = 'source-note-dialog';
     d.innerHTML = '<div class="source-note-dialog-head"><span>Source note</span><button type="button" class="source-note-dialog-close" aria-label="Close">\u00d7</button></div><div class="source-note-dialog-body"></div>';
     d.querySelector('.source-note-dialog-close').onclick = () => d.close();
-    d.addEventListener('click', e => {
-      if (e.target === d) { d.close(); return; }
-      // A source link in the pop-up opens the reader's connections panel, as it does in an inline note,
-      // instead of leaving for Sefaria. The pop-up holds a copy of the note: map the tap back to the original.
-      const a = e.target.closest('a');
-      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      const linked = !a.classList.contains('footnote-cross-reference') && !a.hasAttribute('data-source-external')
-        && (a.dataset.readerRef || window.AkivaSourceConnections?.sourceRefFromUrl(a.getAttribute('href')));
-      if (!linked) return;
-      e.preventDefault(); e.stopPropagation();
-      const origin = d._origin, copyLinks = [...d.querySelectorAll('.source-note-dialog-body a')];
-      const twin = origin ? [...origin.querySelectorAll('a')][copyLinks.indexOf(a)] : null;
-      const anchor = twin && twin.getAttribute('href') === a.getAttribute('href') ? twin : (origin || a);
-      d.close();
-      openSourceStudy(linked, {...sourceContext(anchor), footnoteQuote: twin ? footnoteSourceQuote(twin) : null}, a.getAttribute('href'));
-    });
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
     document.body.appendChild(d);
   }
-  d._origin = note;
   const head = note.querySelector('.annotated-title');
   d.querySelector('.source-note-dialog-head span').textContent = head ? head.textContent : 'Source note';
   const body = d.querySelector('.source-note-dialog-body');

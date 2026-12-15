@@ -140,3 +140,30 @@
   document.head.appendChild(css);
   window.AkivaPanelPreview = { V, preview };
 })();
+/* Footnote pop-up links (paragraph layout, phones): a source link inside the pop-up opens the reader's own
+   connections panel, as it does in an inline footnote, instead of leaving for Sefaria. The pop-up is appended to
+   <body>, outside the text's click handler, and holds a copy of the note: map the tap back to the original note. */
+(() => {
+  'use strict';
+  if (typeof openNoteDialog !== 'function' || typeof openSourceStudy !== 'function') return;
+  let origin = null;
+  const baseOpen = openNoteDialog;
+  openNoteDialog = function (note) { origin = note; return baseOpen(note); };
+  document.addEventListener('click', e => {
+    const d = document.getElementById('noteDialog');
+    const a = e.target.closest && e.target.closest('#noteDialog a');
+    if (!d || !a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const linked = !a.classList.contains('footnote-cross-reference') && !a.hasAttribute('data-source-external')
+      && (a.dataset.readerRef || window.AkivaSourceConnections?.sourceRefFromUrl(a.getAttribute('href')));
+    if (!linked) return;
+    e.preventDefault(); e.stopPropagation();
+    const links = [...d.querySelectorAll('.source-note-dialog-body a')];
+    const twin = origin && origin.isConnected ? [...origin.querySelectorAll('a')][links.indexOf(a)] : null;
+    const same = twin && twin.getAttribute('href') === a.getAttribute('href');
+    const anchor = same ? twin : (origin && origin.isConnected ? origin : a);
+    let ctx = {};
+    try { ctx = {...sourceContext(anchor), footnoteQuote: same && typeof footnoteSourceQuote === 'function' ? footnoteSourceQuote(twin) : null}; } catch {}
+    if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+    openSourceStudy(linked, ctx, a.getAttribute('href'));
+  }, true);
+})();
