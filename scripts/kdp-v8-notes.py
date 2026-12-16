@@ -15,7 +15,8 @@ PAYLOAD = Path(__file__).resolve().parent.parent / 'sources/akiva/overlays/kdp-v
 BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
     ('KH', ['kh'], ['kometz-haminchah'], None),
     ('OZ', ['oz'], ['ohr-zarua-latzadik'], None),
-    ('MC', ['mc'], ['machshavot-charutz', 'poked-akarim'], None),
+    ('MC', ['mc'], ['machshavot-charutz'], None),
+    ('PA', ['pa'], ['poked-akarim'], None),
     ('DC', ['dc'], ['divrei-chalomot'], None),
     ('IH', ['ih'], ['iggeret-hakodesh'], None),
     ('LT', ['lt'], ['likkutei-torah-on-shabbat'], None),
@@ -25,11 +26,11 @@ BOOKS = [  # code, payload keys (in order), reader slug(s), leaf filter
 ]
 # Hand-checked placements where the Reader's wording differs from the Word edition (13 Dec 2026):
 # OZ 23 sits on the heading of os 1 in the Word edition; the Reader has no phrase there, so it goes on the os's first phrase.
-# MC 437 and RL 568 follow a citation that the Reader writes differently; the note goes after the whole citation.
-OVERRIDES = {('OZ', 1, 23): 'next-row', ('MC', 1, 437): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
+# PA 325 (formerly MC 437) and RL 568 follow a citation that the Reader writes differently; the note goes after the whole citation.
+OVERRIDES = {('OZ', 1, 23): 'next-row', ('PA', 1, 325): 'phrase-end', ('RL', 1, 568): 'phrase-end'}
 # The Reader's inline citation for this Bereishis Rabbah passage reads 46:4; "דַּיָּהּ לָעָרְלָה עַד כָּאן" is 46:3
 # (Sefaria, Bereshit Rabbah 46:3). Same length, so no note offset moves.
-TEXTFIX = [('MC', 'לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
+TEXTFIX = [('PA', 'לערלה עד כאן', '[מ״ו:ד׳]', '[מ״ו:ג׳]')]
 EDITION = 'Akiva Publishing KDP edition (December 2026): hand-vetted English source notes'
 HEB = re.compile(r'[א-ת]')
 FIN = str.maketrans('ךםןףץ', 'כמנפצ')
