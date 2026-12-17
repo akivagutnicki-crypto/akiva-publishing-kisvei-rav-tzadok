@@ -345,9 +345,12 @@ def run(mode,volumes,maps):
     paths=[];expected={};counts=Counter();targets=iter(IDS)
     # Report every unverified position together before changing any book.
     if mode=='apply':
+        baseline={}
         failures=[]
         for file_id,(ref,items) in zip(IDS,((ref,[x for x in data['notes'] if x['section']==i]) for data in volumes.values() for i,ref in enumerate(data['sections'])),strict=True):
-            pairs=[(plain(h),plain(e)) for row in read(DIR/f'{file_id}.json') for h,e in row.get('p',[])]
+            original=read(DIR/f'{file_id}.json')
+            baseline[ref]=sum(len(row.get('footnotes',[])) for row in original)
+            pairs=[(plain(h),plain(e)) for row in original for h,e in row.get('p',[])]
             assert len(pairs)==items[0]['length'],(ref,len(pairs),items[0]['length'])
             for x in items:
                 h,e=pairs[x['position']]
@@ -397,7 +400,10 @@ def run(mode,volumes,maps):
                     seen.append(num)
         assert seen==list(range(1,CONFIG[k][2]+1)),(k,len(seen),[(i,a) for i,a in enumerate(seen,1) if i!=a][:8])
         if mode=='apply':
-            assert before==old_expected,(k,before,old_expected)
+            # Later annotations can make the published count differ from the initial
+            # overlay. Confirm removal against the actual locked Pages artifact.
+            assert before==sum(baseline[ref] for ref in data['sections'])
+            if before!=old_expected:print('Live count versus historical manifest',k,before,old_expected)
             print('Replaced',before,'old notes with',len(seen),'new Word notes in',k,flush=True)
         else:render_test(data)
     assert len(expected)==742 and counts=={'pairs':113751,'links':24096},(len(expected),counts)
