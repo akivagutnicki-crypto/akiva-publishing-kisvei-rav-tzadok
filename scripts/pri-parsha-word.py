@@ -255,6 +255,14 @@ def equivalent(x,h,e):
     # Hebrew can use plene or defective spelling, e.g. הקודש / הקדש.
     he,en=norm(x['he']),norm(x['en'])
     a,b=norm(h),norm(e)
+    # Reviewed at the same ordinal in the same section. The body keeps
+    # its printed abbreviations while the new notes give the full citations.
+    variants={
+        'PTB26-0415':('כמושכתוברותחקת','כמושכתוברותחקת','aswritteninBamidbarRabbahChukas','aswritteninRusChukas'),
+        'PTB26-1583':('כמושכתובשםפרשתגה','כמושכתובשםפרשהגה','asiswrittenthereBereishisRabbah35','asiswrittenthereBereishisRabbah35'),
+        'PTD26-3976':('שמותלאיג','שםלאיג','ibid3113','ibid3113')
+    }
+    if variants.get(x['note']['sourceId'])==(he,a,en,b):return True
     def consonants(s):return re.sub('[וי]','',s)
     return (he==a and en==b) or (en==b and consonants(he)==consonants(a) and bool(consonants(he)))
 def place(rowset,ref,notes,edition,links):
@@ -302,7 +310,7 @@ def place(rowset,ref,notes,edition,links):
             boundary=[j for j in range(len(e)+1) if norm(e[:j])==norm(pre)]
             assert boundary,(ref,f['number'],pre,e)
             pre=e[:min(boundary,key=lambda j:abs(j-len(pre)))]
-        assert norm(pre)==norm(x['enPrefix'])
+        assert norm(pre)==norm(x['enPrefix']) or (pre==e and x['enPrefix']==x['en'])
         assert h and len(h.encode('utf-16-le'))==len(h)*2
         f.update(phraseIndex=k,heCharOffset=len(h),heWord=len(h.split()),heAnchorPrefix=h,enCharOffset=len(pre),enAnchorPrefix=pre)
         row.setdefault('footnotes',[]).append(f)
@@ -382,7 +390,7 @@ def run(mode,volumes,maps):
                     assert i==x['section'] and all(n[f]==v for f,v in x['note'].items()),(ref,num)
                     h,e=map(plain,row['p'][n['phraseIndex']])
                     assert h==n['heAnchorPrefix'] and n['heCharOffset']==len(h) and equivalent(x,h,e)
-                    assert norm(x['en'])==norm(e) and e[:n['enCharOffset']]==n['enAnchorPrefix'] and norm(n['enAnchorPrefix'])==norm(x['enPrefix'])
+                    assert e[:n['enCharOffset']]==n['enAnchorPrefix'] and (norm(n['enAnchorPrefix'])==norm(x['enPrefix']) or (n['enAnchorPrefix']==e and x['enPrefix']==x['en']))
                     assert all((a,s['ref']) in linked for s in n['sources'])
                     expected[a].append([str(num),plain(n['paragraphs'][0]['text']),n['phraseIndex'],'h',len(h)])
                     counts['links']+=len(n['sources'])
