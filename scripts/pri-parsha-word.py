@@ -71,6 +71,8 @@ def expand(k,maps):
     assert data['sha256']==sha and data['volume']==k
     assert len(data['sections'])==sections and len(data['notes'])==N
     assert set(x[0] for x in data['notes'])==set(range(sections))
+    lengths,positions=maps['positions'][k]
+    assert len(lengths)==sections and len(positions)==N
     rules=maps[k]
     corrected=rules['sefaria']
     used=set()
@@ -124,7 +126,7 @@ def expand(k,maps):
         assert p['text']
         f=dict(sourceId=sid,number=n,placementId=sid+'-1',kind='source',paragraphs=[p],sources=sources,
                nativeConnections=[],provenance={'edition':REV,'printedNumber':n})
-        notes.append(dict(section=i,he=he,en=en,enPrefix=en[:pos],rank=rank,count=count,note=f))
+        notes.append(dict(section=i,he=he,en=en,enPrefix=en[:pos],rank=rank,count=count,position=positions[n-1],length=lengths[i],note=f))
     assert used==set(corrected),(k,'unused Sefaria rules',len(set(corrected)-used),sorted(set(corrected)-used)[:6])
     assert targets==set(specific),(k,'unused Reader rules',sorted(set(specific)-targets)[:6])
     assert ext==numbers['external'] and internal==numbers['internal'],numbers
@@ -248,11 +250,18 @@ def update_cited(links,sections):
     if index.exists() and registered!=set(read(index)):write(index,sorted(registered))
     print('Reconciled reverse citations for this book in',updated,'index files.')
 
+def equivalent(x,h,e):
+    # The DOCX and Reader have the same bilingual sequence. The printed
+    # Hebrew can use plene or defective spelling, e.g. הקודש / הקדש.
+    he,en=norm(x['he']),norm(x['en'])
+    a,b=norm(h),norm(e)
+    def consonants(s):return re.sub('[וי]','',s)
+    return (he==a and en==b) or (en==b and consonants(he)==consonants(a) and bool(consonants(he)))
 def place(rowset,ref,notes,edition,links):
     rows=copy.deepcopy(rowset)
     before=0
     old=set();old_ids=set();anchors=set()
-    choices=defaultdict(list)
+    sequence=[]
     ordinal=0
     for row in rows:
         prior=row.pop('footnotes',[])
@@ -272,7 +281,7 @@ def place(rowset,ref,notes,edition,links):
             for target in re.findall(r'data-ref="([^"]+)"',h+e):
                 anchors.add((anchor,html.unescape(target)))
             h,e=plain(h),plain(e)
-            choices[norm(h),norm(e)].append((anchor,row,k,h,e))
+            sequence.append((anchor,row,k,h,e))
     keep=[]
     for item in links:
         pair=(item.get('a'),item.get('r'))
@@ -282,10 +291,11 @@ def place(rowset,ref,notes,edition,links):
     seen={(l.get('a'),l.get('r')) for l in keep}
     for x in notes:
         f=copy.deepcopy(x['note'])
-        key=norm(x['he']),norm(x['en'])
-        hits=choices.get(key,[])
-        assert len(hits)==x['count'],('Pair count',ref,f['number'],key[0][:65],key[1][:60],len(hits),x['count'])
-        a,row,k,h,e=hits[x['rank']]
+        assert len(sequence)==x['length'] and 0<=x['position']<len(sequence),(ref,len(sequence),x['length'])
+        a,row,k,h,e=sequence[x['position']]
+        if (norm(x['he']),norm(x['en']))!=(norm(h),norm(e)):
+            print('Spelling check',ref,f['number'],x['position'],x['he'][:85],h[:85],x['en'][:65],e[:65],flush=True)
+        assert equivalent(x,h,e),(ref,f['number'],x['position'],x['he'][:65],h[:65])
         pre=x['enPrefix']
         if pre==x['en']:pre=e
         elif not e.startswith(pre):
@@ -325,6 +335,18 @@ def run(mode,volumes,maps):
     assert len(indexed)==448,('Missing IDs',set(IDS)-set(indexed))
     routes=read(DIR/'links.json') if (DIR/'links.json').exists() else {}
     paths=[];expected={};counts=Counter();targets=iter(IDS)
+    # Report every unverified position together before changing any book.
+    if mode=='apply':
+        failures=[]
+        for file_id,(ref,items) in zip(IDS,((ref,[x for x in data['notes'] if x['section']==i]) for data in volumes.values() for i,ref in enumerate(data['sections'])),strict=True):
+            pairs=[(plain(h),plain(e)) for row in read(DIR/f'{file_id}.json') for h,e in row.get('p',[])]
+            assert len(pairs)==items[0]['length'],(ref,len(pairs),items[0]['length'])
+            for x in items:
+                h,e=pairs[x['position']]
+                if not equivalent(x,h,e):
+                    failures.append((ref,x['note']['number'],x['position'],x['he'][:90],h[:90],x['en'][:90],e[:90]))
+        for err in failures[:80]:print('Check pair',err,flush=True)
+        assert not failures,('Unverified phrases',len(failures))
     for k,data in volumes.items():
         by_section=defaultdict(list)
         for n in data['notes']:by_section[n['section']].append(n)
@@ -359,7 +381,7 @@ def run(mode,volumes,maps):
                     x=data['notes'][num-1]
                     assert i==x['section'] and all(n[f]==v for f,v in x['note'].items()),(ref,num)
                     h,e=map(plain,row['p'][n['phraseIndex']])
-                    assert h==n['heAnchorPrefix'] and n['heCharOffset']==len(h) and norm(x['he'])==norm(h)
+                    assert h==n['heAnchorPrefix'] and n['heCharOffset']==len(h) and equivalent(x,h,e)
                     assert norm(x['en'])==norm(e) and e[:n['enCharOffset']]==n['enAnchorPrefix'] and norm(n['enAnchorPrefix'])==norm(x['enPrefix'])
                     assert all((a,s['ref']) in linked for s in n['sources'])
                     expected[a].append([str(num),plain(n['paragraphs'][0]['text']),n['phraseIndex'],'h',len(h)])
@@ -437,4 +459,7 @@ if __name__=='__main__':
         blob=(SRC/'links.json.xz').read_bytes()
         assert digest(blob)=='1ef31c6131b456069a6d5f4add85f855f38954965223fa51c434b806a4dc824f'
         maps=json.loads(lzma.decompress(blob))
+        positions=(SRC/"positions.json.xz").read_bytes()
+        assert digest(positions)=="b790624a76192a4aaf41460b02d85725e4e84f1ffda956ed6f5e42dc50a8c8cc"
+        maps["positions"]=json.loads(lzma.decompress(positions))
         run(mode,{k:expand(k,maps) for k in CONFIG},maps)
