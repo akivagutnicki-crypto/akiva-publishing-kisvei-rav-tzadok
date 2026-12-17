@@ -1,6 +1,7 @@
 """Replace only the notes of Ohr Zarua LaTzadik in a preserved live Reader."""
 from pathlib import Path
 from zipfile import ZipFile
+from tempfile import TemporaryDirectory
 import concurrent.futures, copy, gzip, hashlib, html, json, re, sys, time, urllib.request, subprocess
 
 SLUG='ohr-zarua-latzadik'
@@ -153,7 +154,12 @@ def render_test(data):
     if(links!==2844) throw Error('Incorrect link count '+links);
     console.log('PASS: '+links+' source spans render with in-app Reader references.');
     """
-    subprocess.run(['node','-e',program],input=json.dumps(data['notes']),text=True,check=True)
+    # The production shell carries a large list of approved source URLs.
+    # A single command-line argument can exceed Linux's 128 KiB limit.
+    with TemporaryDirectory() as tmp:
+        script=Path(tmp)/'reader-render-check.cjs'
+        script.write_text(program)
+        subprocess.run(['node',str(script)],input=json.dumps(data['notes']),text=True,check=True)
 def validate(data):
     seen=[]
     routes=read(DIR/'links.json')
