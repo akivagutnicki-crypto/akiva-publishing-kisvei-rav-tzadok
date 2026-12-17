@@ -42,7 +42,17 @@ jobs:
         id: baseline
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/new-books-release.py metadata
+        run: |
+          # Use this job's deployments:read permission for the Pages status
+          # checks. Keep all original artifact, branch and live-site guards.
+          python3 - <<'PY'
+          from pathlib import Path
+          src = Path("scripts/new-books-release.py").read_text()
+          public_only = " and not route.startswith('/deployments')"
+          assert src.count(public_only)==1
+          Path("scripts/eh-publication-check.py").write_text(src.replace(public_only, ""))
+          PY
+          python3 scripts/eh-publication-check.py metadata
 
       - name: Download the exact current site without rebuilding the other seforim
         uses: actions/download-artifact@v4
@@ -72,7 +82,7 @@ jobs:
                   assert member.isdir() or member.isfile(), 'Unsafe archive entry'
               source.extractall(root,members=members,filter='data')
           PY
-          python3 scripts/new-books-release.py capture
+          python3 scripts/eh-publication-check.py capture
           python3 -c "import json; assert json.load(open('new-books-baseline.json'))['publication']['artifactId'] == 17084459091, 'Review the intervening release'"
 
       - name: Apply the replacement Word footnotes to Et HaOchel alone
@@ -90,7 +100,7 @@ jobs:
       - name: Recheck original live site and main branch before artifact upload
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/new-books-release.py guard
+        run: python3 scripts/eh-publication-check.py guard
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -104,7 +114,7 @@ jobs:
       - name: Recheck main and latest publication before deployment
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/new-books-release.py guard
+        run: python3 scripts/eh-publication-check.py guard
 
       - name: Deploy the Et HaOchel edition
         id: deployment
@@ -120,4 +130,3 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
           path: eh-reader-proof.json
-
