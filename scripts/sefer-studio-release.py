@@ -107,7 +107,7 @@ def latest_publication():
     for path in known:
         for page in range(1, 2):
             batch = api('/actions/workflows/' + Path(path).name +
-                        '/runs?branch=main&status=success&per_page=100&page=' +
+                        '/runs?branch=main&status=completed&per_page=100&page=' +
                         str(page))['workflow_runs']
             runs.extend(batch)
             if len(batch) < 100:
@@ -121,7 +121,7 @@ def latest_publication():
         if (str(run['id']) == current_run or run['path'] not in known or
                 run['status'] != 'completed' or run.get('conclusion') == 'skipped'):
             continue
-        jobs = api('/actions/runs/' + str(run['id']) + '/jobs?per_page=100')['jobs']
+        jobs = api('/actions/runs/' + str(run['id']) + '/jobs?filter=all&per_page=100')['jobs']
         deployed = [step for job in jobs for step in job.get('steps', [])
                     if step['name'] == known[run['path']] and
                     step['conclusion'] == 'success']
