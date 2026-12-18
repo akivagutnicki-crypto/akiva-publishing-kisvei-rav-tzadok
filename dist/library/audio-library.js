@@ -129,7 +129,7 @@
       const all = playedRead(), e = all[id] || {};
       delete e.removed; e.at = Date.now(); if (dur) e.dur = Math.round(dur);
       if (audio.ended || nearEnd(pos, dur)) { e.done = Date.now(); e.pos = 0; heard = 0; }
-      else { e.pos = Math.floor(pos); if (e.done && heard >= 30) delete e.done; }
+      else { if (pos >= 1 || !e.pos) e.pos = Math.floor(pos); if (e.done && heard >= 30) delete e.done; }
       all[id] = e; playedWrite(all);
     };
     const onPlay = () => { prev = audio.currentTime; note(); };

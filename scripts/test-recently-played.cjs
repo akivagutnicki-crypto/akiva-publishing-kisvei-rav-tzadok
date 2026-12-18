@@ -24,7 +24,7 @@ async function run(browser, base, width) {
     const page = await context.newPage();
     page.setDefaultTimeout(60000);
     const library = base + '/library/';
-    const go = async hash => { await page.goto(library + hash, {waitUntil:'domcontentloaded'}); await page.locator('.audio-library.al').first().waitFor(); };
+    const go = async hash => { await page.goto('about:blank'); await page.goto(library + hash, {waitUntil:'domcontentloaded'}); await page.locator('.audio-library.al').first().waitFor(); };
     // The default tab is still Recently Added, with Recently Played right after it.
     await go('#/audio');
     const tabs = await page.locator('.al-tab').allTextContents();
