@@ -68,13 +68,13 @@
     if (DATA && Date.now() - loadedAt < 30000) return DATA;
     const [a, b, extra] = await Promise.all([
       fetch('audio/shiurim-transcripts.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Transcript catalog unavailable'); return r.json();}),
-      fetch('audio/catalog.json?v=gutnicki-vayigash-20261217', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
+      fetch('audio/catalog.json?v=weekly-vayigash-5787-20261218', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
       fetch('audio/sefer-extra-tracks.json?v=20261204-recent', {cache: 'no-store'}).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
     ]);
     const tracks = [];
     for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - |Sefer HaZichronos - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
       audio: t.audio ? R2 + t.audio : null, pdf: t.pdf, docx: t.docx}));
-    for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx, sourcePdf: t.sourcePdf, sefarim: t.sefarim}));
+    for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx, sourcePdf: t.sourcePdf, illustratedEssay: t.illustratedEssay, sefarim: t.sefarim}));
     for (const t of extra.tracks || []) if (!tracks.some(x => x.id === t.id)) tracks.push(classify(t));
     const series = new Map();
     for (const t of tracks) {
@@ -102,6 +102,12 @@
   function seriesCard(s, filterLabel, href) {
     return `<a class="al-card" href="${esc(href || '#/audio/series/' + s.key)}"><h3>${esc(filterLabel || s.title)}</h3><p class="al-card-who">${esc(s.speaker)}</p>
       <p class="al-card-desc">${esc(DESC[s.title] || '')}</p><p class="al-card-foot"><span>${s.tracks.length} Shiurim</span><span>View All ›</span></p></a>`;
+  }
+  function essayLinks(t) {
+    const essay = t.illustratedEssay;
+    return essay ? `<div class="audio-library-actions illustrated-essay">
+      <a class="btn" href="${esc(essay.pdf)}" target="_blank" rel="noopener noreferrer">Illustrated PDF ↗</a>
+      <a href="${esc(essay.url)}">${esc(essay.title)}</a></div>` : '';
   }
   function row(t) {
     return `<a class="al-row" href="#/audio/shiur/${esc(t.id)}"><span class="al-play" aria-hidden="true">▶</span><span class="al-row-main"><strong>${esc(t.title)}</strong>
@@ -163,7 +169,7 @@
     const draw = (chip, q, sort) => {
       let L = tracks.filter(t => (!chip || t.chumash === chip) && (!q || (t.title + ' ' + t.speaker).toLowerCase().includes(q)));
       L = [...L].sort((a, b) => (a.num || a.title).localeCompare(b.num || b.title, undefined, {numeric: true}) * (sort === 'old' ? 1 : -1));
-      return `<p class="al-count">${L.length} Shiurim</p><div class="al-list">${L.map(row).join('')}</div>`;
+      return `<p class="al-count">${L.length} Shiurim</p><div class="al-list">${L.map(t => row(t) + essayLinks(t)).join('')}</div>`;
     };
     app.innerHTML = `<section class="audio-library al"><nav class="al-crumbs"><a href="#/audio">Shiurim</a> / <span>${esc(title)}</span></nav><h1>${esc(title)}</h1>${sub ? `<p class="audio-library-intro">${esc(sub)}</p>` : ''}
       ${chums.length > 1 ? `<div class="al-chips" id="alChips"><button class="al-chip" aria-pressed="true" data-c="">All</button>${chums.map(c => `<button class="al-chip" aria-pressed="false" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
@@ -214,6 +220,7 @@
         <div class="audio-library-controls"><label>Speed <select>${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
         <button type="button" class="btn al-resume" hidden>Resume</button><a class="btn" href="${esc(t.audio)}?download">↓ Download audio</a></div>
         <p class="audio-library-status" role="status">Your place is saved automatically in this browser.</p></div>` : '<p class="audio-library-status">No recording for this shiur; the transcript is below.</p>'}
+      ${essayLinks(t)}
       <div class="audio-library-actions">${t.pdf ? `<a class="btn" href="${esc(t.pdf)}" download>↓ Transcript PDF</a>` : ''}${t.docx ? `<a class="btn" href="${esc(t.docx)}" download>↓ Word transcript</a>` : ''}${t.sourcePdf ? `<a class="btn" href="${esc(t.sourcePdf)}" download>↓ Interlinear source PDF</a>` : ''}<button type="button" class="btn" id="alShare">Share</button></div>
       ${t.pdf ? `<details class="audio-library-transcript" open><summary>Read the transcript</summary><div class="al-pdf" id="alPdf"></div></details>` : ''}
       <div class="al-pn">${prev ? `<a class="al-card" href="#/audio/shiur/${esc(prev.id)}"><p class="al-card-who">PREVIOUS</p><h3>${esc(prev.title)}</h3></a>` : '<span></span>'}${next ? `<a class="al-card" href="#/audio/shiur/${esc(next.id)}"><p class="al-card-who">NEXT</p><h3>${esc(next.title)}</h3></a>` : ''}</div>

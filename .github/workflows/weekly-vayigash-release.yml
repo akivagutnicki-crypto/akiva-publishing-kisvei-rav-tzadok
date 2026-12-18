@@ -1,0 +1,109 @@
+name: Publish When the Brothers Could Not Speak with the Vayigash shiur
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - incoming/weekly-vayigash-5787/**
+      - dist/library/blog/when-the-brothers-could-not-speak/**
+      - dist/library/blog/pdfs/when-the-brothers-could-not-speak.pdf
+      - scripts/weekly-vayigash-release.py
+      - scripts/test-weekly-vayigash.cjs
+      - .github/workflows/weekly-vayigash-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: weekly-vayigash-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[weekly-vayigash-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/audio-library-release.py
+            /scripts/sefer-studio-release.py
+            /scripts/weekly-vayigash-release.py
+            /scripts/test-weekly-vayigash.cjs
+            /incoming/weekly-vayigash-5787/manifest.json
+            /incoming/gutnicki-vayigash-20261217/manifest.json
+            /dist/library/blog/when-the-brothers-could-not-speak/
+            /dist/library/blog/pdfs/when-the-brothers-could-not-speak.pdf
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayigash-release.py metadata
+      - name: Download the complete current reader
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/weekly-vayigash-baseline-art
+          merge-multiple: true
+      - name: Add the illustrated essay to the blog, parsha, shiur and three passages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/weekly-vayigash-release.py restore "$RUNNER_TEMP/weekly-vayigash-baseline-art/artifact.tar"
+          rm -rf "$RUNNER_TEMP/weekly-vayigash-baseline-art"
+          python3 scripts/weekly-vayigash-release.py apply
+          python3 scripts/weekly-vayigash-release.py verify
+          node --check .weekly-vayigash-site/library/sw.js
+          node --check .weekly-vayigash-site/library/audio-library.js
+          node --check .weekly-vayigash-site/library/sefer-shiurim.js
+      - name: Install browser verification
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audio-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/audio-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test essay, shiur and sefer links on desktop and mobile
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-weekly-vayigash.cjs .weekly-vayigash-site
+      - name: Check the preserved baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayigash-release.py guard
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .weekly-vayigash-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/weekly-vayigash-release.py guard
+      - name: Publish the illustrated Vayigash essay and shiur links
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
+      - name: Verify deployed files against the illustrated edition
+        run: python3 scripts/weekly-vayigash-release.py published
+      - name: Check live desktop and mobile behavior
+        env:
+          AUDIO_PLAYWRIGHT: ${{ runner.temp }}/audio-browser/node_modules/playwright
+        run: node scripts/test-weekly-vayigash.cjs .weekly-vayigash-site --url https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-vayigash-evidence
+          retention-days: 30
+          path: weekly-vayigash-*.json
+

@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'gutnicki-vayigash-20261217';
+  const V = 'weekly-vayigash-5787-20261218';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -56,6 +56,9 @@
         <button class="btn sefer-shiur-resume" type="button" hidden>Resume</button>
         ${t.extra ? '' : `<a class="btn" href="#/audio/shiur/${esc(t.id)}">Open in Shiurim</a>`}</div>` : `<p class="shiur-audio-meta">The transcript is below; there is no recording for this shiur.</p>`}
       ${t.sourcePdf ? `<p><a class="btn" href="${esc(t.sourcePdf)}" target="_blank" rel="noopener noreferrer">Interlinear source PDF ↗</a></p>` : ''}
+      ${t.illustratedEssay ? `<div class="shiur-audio-actions illustrated-essay">
+        <a class="btn" href="${esc(t.illustratedEssay.pdf)}" target="_blank" rel="noopener noreferrer">Illustrated PDF ↗</a>
+        <a href="${esc(t.illustratedEssay.url)}">${esc(t.illustratedEssay.title)}</a></div>` : ''}
       <details class="sefer-shiur-pdf"><summary>📄 Preview the shiur transcript</summary>
         <div class="al-pdf sefer-shiur-pages"></div>
         <div class="shiur-audio-actions"><a class="btn" href="${esc(t.pdf)}" target="_blank" rel="noopener noreferrer">Open or download PDF ↗</a><a class="btn" href="${esc(t.docx)}" download>↓ Word</a></div>
