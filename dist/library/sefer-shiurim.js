@@ -83,6 +83,7 @@
     on(audio, 'play', () => { audio.playbackRate = Number(speed.value); });
     on(audio, 'timeupdate', () => { if (Date.now() - last > 5000) { last = Date.now(); save(); } });
     on(audio, 'pause', save);
+    const untrack = window.AkivaAudioLibrary?.trackPlay?.(audio, t.id); if (untrack) off.push(untrack);
     on(resume, 'click', () => { const go = () => { audio.currentTime = pos; audio.play().catch(() => {}); };
       if (audio.readyState >= 1) go(); else { audio.addEventListener('loadedmetadata', go, {once: true}); audio.load(); } resume.hidden = true; });
     return () => { if (!audio.paused) save(); off.forEach(f => f()); };

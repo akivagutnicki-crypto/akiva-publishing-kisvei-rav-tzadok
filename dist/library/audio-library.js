@@ -97,7 +97,7 @@
     'Sefer HaZichronos': 'Rav Tzadok HaKohen’s Sefer HaZichronos on emunah and Kabbalah, section by section.',
     'Rav Tzadok HaKohen': 'Shiurim on the writings of Rav Tzadok HaKohen.'
   };
-  const TABS = [['recent', 'Recently Added Shiurim'], ['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];
+  const TABS = [['recent', 'Recently Added Shiurim'], ['played', 'Recently Played'], ['parsha', 'The Parsha'], ['moadim', 'Yamim Tovim & Moadim'], ['sefarim', 'By Sefer'], ['speakers', 'All Speakers']];
 
   function seriesCard(s, filterLabel, href) {
     return `<a class="al-card" href="${esc(href || '#/audio/series/' + s.key)}"><h3>${esc(filterLabel || s.title)}</h3><p class="al-card-who">${esc(s.speaker)}</p>
@@ -114,11 +114,87 @@
       <span class="al-row-meta">${[t.speaker, t.duration].filter(Boolean).map(esc).join(' · ')}</span></span></a>`;
   }
 
+  // Recently played: kept on this device only. Finished = played to the end or into its last minute.
+  const PLAYED = 'akiva.played', RESUME = 'akiva.played.resume';
+  const playedRead = () => { try { const v = JSON.parse(localStorage.getItem(PLAYED) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+  const playedWrite = v => { try { localStorage.setItem(PLAYED, JSON.stringify(v)); } catch {} };
+  const toSecs = s => { const p = String(s || '').split(':').map(Number); return p.length > 1 && p.every(Number.isFinite) ? p.reduce((a, n) => a * 60 + n, 0) : 0; };
+  const nearEnd = (pos, dur) => dur > 0 && pos >= dur - Math.min(60, dur * 0.05);
+  function trackPlay(audio, id) {
+    if (!audio || !id) return () => {};
+    let heard = 0, prev = null, last = 0;
+    const note = () => {
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      const pos = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      const all = playedRead(), e = all[id] || {};
+      delete e.removed; e.at = Date.now(); if (dur) e.dur = Math.round(dur);
+      if (audio.ended || nearEnd(pos, dur)) { e.done = Date.now(); e.pos = 0; heard = 0; }
+      else { e.pos = Math.floor(pos); if (e.done && heard >= 30) delete e.done; }
+      all[id] = e; playedWrite(all);
+    };
+    const onPlay = () => { prev = audio.currentTime; note(); };
+    const onTime = () => {
+      const now = audio.currentTime;
+      if (!audio.paused && prev !== null && now > prev && now - prev < 3) heard += now - prev;
+      prev = now;
+      if (!audio.paused && Date.now() - last > 5000) { last = Date.now(); note(); }
+    };
+    const onStop = () => { prev = null; note(); };
+    audio.addEventListener('play', onPlay); audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('pause', onStop); audio.addEventListener('ended', onStop);
+    return () => {
+      if (!audio.paused) note();
+      audio.removeEventListener('play', onPlay); audio.removeEventListener('timeupdate', onTime);
+      audio.removeEventListener('pause', onStop); audio.removeEventListener('ended', onStop);
+    };
+  }
+  const takeResume = id => { try { const v = sessionStorage.getItem(RESUME); sessionStorage.removeItem(RESUME); return v === id; } catch { return false; } };
+  function playedRemove(id) { const all = playedRead(); all[id] = {removed: Date.now()}; playedWrite(all); }
+  function playedLists(D) {
+    const all = playedRead();
+    // A place saved by the player before this list existed still counts as in progress.
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('akiva.shiur.') || all[k.slice(12)]) continue;
+        const s = JSON.parse(localStorage.getItem(k) || '{}');
+        if (Number.isFinite(s.position) && s.position >= 1) all[k.slice(12)] = {at: 0, pos: Math.floor(s.position)};
+      }
+    } catch {}
+    const items = Object.entries(all).map(([id, e]) => ({t: D.byId.get(id), e: e || {}})).filter(x => x.t && !x.e.removed);
+    return {
+      going: items.filter(x => !x.e.done && x.e.pos >= 1).sort((a, b) => (b.e.at || 0) - (a.e.at || 0)),
+      done: items.filter(x => x.e.done).sort((a, b) => b.e.done - a.e.done)
+    };
+  }
+  function playedRow(t, e, done) {
+    const dur = e.dur || toSecs(t.duration);
+    const pct = dur ? Math.max(2, Math.min(100, Math.round(e.pos / dur * 100))) : 0;
+    const when = done ? new Date(e.done).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+    const status = done ? 'Finished ' + when : 'Resume from ' + clock(e.pos) + (dur ? ' of ' + clock(dur) : '');
+    return `<div class="al-played-item${done ? ' is-done' : ''}" data-id="${esc(t.id)}"><a class="al-row" href="#/audio/shiur/${esc(t.id)}"${done ? '' : ' data-resume="1"'}><span class="al-play" aria-hidden="true">${done ? '✓' : '▶'}</span><span class="al-row-main"><strong>${esc(t.title)}</strong>
+      <span class="al-row-meta">${[t.speaker, t.duration].filter(Boolean).map(esc).join(' · ')}</span>
+      <span class="al-played-status">${esc(status)}</span>${done ? '' : `<span class="al-played-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>`}</span></a>
+      <button type="button" class="al-played-remove" data-remove="${esc(t.id)}" aria-label="Remove ${esc(t.title)} from Recently Played">Remove</button></div>`;
+  }
+  function playedBody(D) {
+    const {going, done} = playedLists(D);
+    let html = '<h2>Recently Played</h2><p class="audio-library-intro">Shiurim you have played on this device. Each device keeps its own list.</p>';
+    if (!going.length && !done.length) return html + '<p class="al-played-empty">Nothing played yet on this device. A shiur you start shows here under In progress, and moves to Finished when you reach the end.</p>';
+    html += `<h3 class="al-h3" id="alInProgress">In progress <span class="al-played-count">(${going.length})</span></h3>`;
+    html += going.length ? `<div class="al-list al-played">${going.map(x => playedRow(x.t, x.e, false)).join('')}</div>` : '<p class="al-played-empty">Nothing in progress.</p>';
+    html += `<h3 class="al-h3" id="alFinished">Finished <span class="al-played-count">(${done.length})</span></h3>`;
+    html += done.length ? `<div class="al-list al-played">${done.map(x => playedRow(x.t, x.e, true)).join('')}</div>` : '<p class="al-played-empty">No finished shiurim yet.</p>';
+    return html;
+  }
+
   function home(app, D, tab, cleanup) {
     tab = TABS.some(([k]) => k === tab) ? tab : 'recent';
     let body = '';
     if (tab === 'recent') {
       body = `<h2>Recently Added Shiurim</h2><p class="audio-library-intro">The 30 most recently added shiurim, newest first. This list updates as shiurim are added.</p><div class="al-list" id="alRecent">${D.recent.map(row).join('')}</div>`;
+    } else if (tab === 'played') {
+      body = playedBody(D);
     } else if (tab === 'parsha') {
       body = Object.keys(CHUMASH).map(c => {
         const ps = CHUMASH[c].filter(p => D.tracks.some(t => t.parsha === p));
@@ -150,6 +226,14 @@
       const hits = D.tracks.filter(t => [t.title, t.speaker, t.series, t.parsha, t.moed, t.sefer].join(' ').toLowerCase().includes(q));
       box.innerHTML = `<p class="al-count">${hits.length} Shiurim</p><div class="al-list">${hits.slice(0, 200).map(row).join('')}</div>`;
     });
+    if (tab === 'played') {
+      box.addEventListener('click', e => {
+        const rm = e.target.closest('[data-remove]');
+        if (rm) { e.preventDefault(); playedRemove(rm.dataset.remove); body = playedBody(D); if (!input.value.trim()) box.innerHTML = body; return; }
+        const go = e.target.closest('a[data-resume]');
+        if (go) { try { sessionStorage.setItem(RESUME, go.closest('[data-id]').dataset.id); } catch {} }
+      });
+    }
     if (tab === 'recent') {
       const timer = setInterval(async () => {
         try {
@@ -241,6 +325,8 @@
     audio.addEventListener('timeupdate', () => { if (Date.now() - last > 5000) { save(); last = Date.now(); } });
     audio.addEventListener('pause', save); audio.addEventListener('error', () => { status.textContent = 'The recording could not load. Please retry or download it.'; });
     resume.addEventListener('click', async () => { const seek = () => { audio.currentTime = pos; }; if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', seek, {once: true}); try { await audio.play(); } catch {} });
+    cleanup.push(trackPlay(audio, t.id));
+    if (takeResume(t.id) && pos >= 1) resume.click();
     const ph = () => save(); window.addEventListener('pagehide', ph);
     cleanup.push(() => { save(); audio.pause(); window.removeEventListener('pagehide', ph); });
   }
@@ -262,5 +348,5 @@
     if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => (t.sefarim || [t.sefer]).includes(s[0])), '#/audio/sefarim'); }
     return home(app, D, what, cleanupFns);
   }
-  window.AkivaAudioLibrary = {render, load, showPdf, recentTracks};
+  window.AkivaAudioLibrary = {render, load, showPdf, recentTracks, trackPlay};
 })();
