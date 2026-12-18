@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'sefer-shiurim-20261204-chanukah15';
+  const V = 'gutnicki-vayigash-20261217';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -55,6 +55,7 @@
       <div class="shiur-audio-controls"><label>Speed <select class="sefer-shiur-speed" aria-label="Playback speed">${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
         <button class="btn sefer-shiur-resume" type="button" hidden>Resume</button>
         ${t.extra ? '' : `<a class="btn" href="#/audio/shiur/${esc(t.id)}">Open in Shiurim</a>`}</div>` : `<p class="shiur-audio-meta">The transcript is below; there is no recording for this shiur.</p>`}
+      ${t.sourcePdf ? `<p><a class="btn" href="${esc(t.sourcePdf)}" target="_blank" rel="noopener noreferrer">Interlinear source PDF ↗</a></p>` : ''}
       <details class="sefer-shiur-pdf"><summary>📄 Preview the shiur transcript</summary>
         <div class="al-pdf sefer-shiur-pages"></div>
         <div class="shiur-audio-actions"><a class="btn" href="${esc(t.pdf)}" target="_blank" rel="noopener noreferrer">Open or download PDF ↗</a><a class="btn" href="${esc(t.docx)}" download>↓ Word</a></div>
@@ -184,7 +185,7 @@
     const host = section.querySelector('.sefer-shiurim');
     if (host) load().then(({map, byId}) => {
       if (gone) return;
-      const list = (map[host.dataset.ref] || []).map(id => byId.get(id)).filter(Boolean);
+      const list = (map[host.dataset.ref] || []).map(id => byId.get(id)).filter(Boolean).filter(t => window.AkivaSodYesharim?.includeShiur(t, section.dataset) !== false);
       if (!list.length) return;
       host.innerHTML = `<h3 class="sefer-shiurim-title">Shiurim on this passage${list.length > 1 ? ` (${list.length})` : ''}</h3>` + list.map(t => card(t, host.dataset.ref)).join('');
       host.hidden = false;

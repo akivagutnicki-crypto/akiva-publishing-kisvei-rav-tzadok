@@ -52,7 +52,8 @@
     const t = tr.title; let parsha = parshaOf(t) || parshaHe(t); let moed = (MOADIM.find(([, re]) => re.test(t)) || [])[0] || moedHe(t) || null;
     if (!parsha && !moed) { parsha = parshaOf(idWords(tr.id)); moed = (MOADIM.find(([, re]) => re.test(idWords(tr.id))) || [])[0] || null; }
     const sefer = (SEFARIM.find(([, re]) => re.test(t + ' ' + tr.series)) || [])[0] || null;
-    return {...tr, parsha, chumash: parsha ? chumashOf(parsha) : null, moed, sefer};
+    const sefarim = Array.isArray(tr.sefarim) && tr.sefarim.length ? tr.sefarim : [sefer].filter(Boolean);
+    return {...tr, parsha, chumash: parsha ? chumashOf(parsha) : null, moed, sefer, sefarim};
   }
 
   // Addition order is independent of the recording date. Unindexed new IDs go first.
@@ -67,13 +68,13 @@
     if (DATA && Date.now() - loadedAt < 30000) return DATA;
     const [a, b, extra] = await Promise.all([
       fetch('audio/shiurim-transcripts.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Transcript catalog unavailable'); return r.json();}),
-      fetch('audio/catalog.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
+      fetch('audio/catalog.json?v=gutnicki-vayigash-20261217', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
       fetch('audio/sefer-extra-tracks.json?v=20261204-recent', {cache: 'no-store'}).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
     ]);
     const tracks = [];
     for (const t of a) tracks.push(classify({id: t.id, title: t.title.replace(/^\d{3} - /, '').replace(/^Rabbi [A-Z][a-z]+(?: [A-Z][a-z]+)* - (?:Mei HaShiloach - |Reb Leibele Eiger |Rav Tzadok on Chanukah - |Sefer HaZichronos - )?/, ''), num: (t.title.match(/^(\d{3}) - /) || [])[1] || '', speaker: t.speaker, series: t.series, duration: t.duration,
       audio: t.audio ? R2 + t.audio : null, pdf: t.pdf, docx: t.docx}));
-    for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx}));
+    for (const t of b.tracks || []) tracks.push(classify({id: t.id, title: t.title, speaker: t.speaker, series: t.series, duration: t.duration, date: t.date, audio: t.audio, pdf: t.pdf, docx: t.docx, sourcePdf: t.sourcePdf, sefarim: t.sefarim}));
     for (const t of extra.tracks || []) if (!tracks.some(x => x.id === t.id)) tracks.push(classify(t));
     const series = new Map();
     for (const t of tracks) {
@@ -124,8 +125,8 @@
         return `<a class="al-card" href="#/audio/moed/${esc(slug(m))}"><h3>${esc(m)}</h3><p class="al-card-desc">${esc(sp.join(', '))}</p><p class="al-card-foot"><span>${n.length} Shiurim</span><span>View All ›</span></p></a>`;
       }).join('')}</div>`;
     } else if (tab === 'sefarim') {
-      body = `<div class="al-grid">${SEFARIM.map(([s]) => s).filter(s => D.tracks.some(t => t.sefer === s)).map(s => {
-        const n = D.tracks.filter(t => t.sefer === s);
+      body = `<div class="al-grid">${SEFARIM.map(([s]) => s).filter(s => D.tracks.some(t => (t.sefarim || [t.sefer]).includes(s))).map(s => {
+        const n = D.tracks.filter(t => (t.sefarim || [t.sefer]).includes(s));
         return `<a class="al-card" href="#/audio/sefer/${esc(slug(s))}"><h3>${esc(s)}</h3><p class="al-card-desc">${esc([...new Set(n.map(t => t.speaker))].join(', '))}</p><p class="al-card-foot"><span>${n.length} Shiurim</span><span>View All ›</span></p></a>`;
       }).join('')}</div>`;
     } else {
@@ -213,7 +214,7 @@
         <div class="audio-library-controls"><label>Speed <select>${SPEEDS.map(n => `<option value="${n}"${n === 1 ? ' selected' : ''}>${n}×</option>`).join('')}</select></label>
         <button type="button" class="btn al-resume" hidden>Resume</button><a class="btn" href="${esc(t.audio)}?download">↓ Download audio</a></div>
         <p class="audio-library-status" role="status">Your place is saved automatically in this browser.</p></div>` : '<p class="audio-library-status">No recording for this shiur; the transcript is below.</p>'}
-      <div class="audio-library-actions">${t.pdf ? `<a class="btn" href="${esc(t.pdf)}" download>↓ Transcript PDF</a>` : ''}${t.docx ? `<a class="btn" href="${esc(t.docx)}" download>↓ Word transcript</a>` : ''}<button type="button" class="btn" id="alShare">Share</button></div>
+      <div class="audio-library-actions">${t.pdf ? `<a class="btn" href="${esc(t.pdf)}" download>↓ Transcript PDF</a>` : ''}${t.docx ? `<a class="btn" href="${esc(t.docx)}" download>↓ Word transcript</a>` : ''}${t.sourcePdf ? `<a class="btn" href="${esc(t.sourcePdf)}" download>↓ Interlinear source PDF</a>` : ''}<button type="button" class="btn" id="alShare">Share</button></div>
       ${t.pdf ? `<details class="audio-library-transcript" open><summary>Read the transcript</summary><div class="al-pdf" id="alPdf"></div></details>` : ''}
       <div class="al-pn">${prev ? `<a class="al-card" href="#/audio/shiur/${esc(prev.id)}"><p class="al-card-who">PREVIOUS</p><h3>${esc(prev.title)}</h3></a>` : '<span></span>'}${next ? `<a class="al-card" href="#/audio/shiur/${esc(next.id)}"><p class="al-card-who">NEXT</p><h3>${esc(next.title)}</h3></a>` : ''}</div>
       <p><a class="al-back" href="#/audio/series/${esc(S?.key || '')}">← Back to ${esc(t.series)}</a></p></section>`;
@@ -251,7 +252,7 @@
     if (what === 'series') { const s = D.series.find(x => x.key === arg); if (s) return listPage(app, D, s.title, `${s.speaker} · ${DESC[s.title] || ''}`, s.tracks); }
     if (what === 'parsha') { const p = Object.values(CHUMASH).flat().find(x => slug(x) === arg); if (p) return listPage(app, D, 'Parshas ' + p, 'Every speaker’s shiurim on this parsha.', D.tracks.filter(t => t.parsha === p), '#/audio/parsha'); }
     if (what === 'moed') { const m = MOADIM.find(([x]) => slug(x) === arg); if (m) return listPage(app, D, m[0], 'Shiurim for this Yom Tov and season, from every speaker.', D.tracks.filter(t => t.moed === m[0]), '#/audio/moadim'); }
-    if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => t.sefer === s[0]), '#/audio/sefarim'); }
+    if (what === 'sefer') { const s = SEFARIM.find(([x]) => slug(x) === arg); if (s) return listPage(app, D, s[0], 'Shiurim on this sefer, from every speaker.', D.tracks.filter(t => (t.sefarim || [t.sefer]).includes(s[0])), '#/audio/sefarim'); }
     return home(app, D, what, cleanupFns);
   }
   window.AkivaAudioLibrary = {render, load, showPdf, recentTracks};
