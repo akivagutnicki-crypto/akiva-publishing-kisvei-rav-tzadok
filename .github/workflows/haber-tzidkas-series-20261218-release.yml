@@ -1,0 +1,85 @@
+name: List Rabbi Haber's Tzidkas HaTzaddik series (shiurim 1-132) in the Audio section
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - incoming/haber-tzidkas-series-20261218/**
+      - scripts/haber-tzidkas-series-20261218-release.py
+      - .github/workflows/haber-tzidkas-series-20261218-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[haber-tzidkas-series-20261218-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/haber-tzidkas-series-20261218/
+      - name: Identify the current complete publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/haber-tzidkas-series-20261218-release.py metadata
+      - name: Download the complete current reader
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/haber-tzidkas-series-20261218-baseline-art
+          merge-multiple: true
+      - name: Add the shiurim, documents and passage links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/haber-tzidkas-series-20261218-release.py restore "$RUNNER_TEMP/haber-tzidkas-series-20261218-baseline-art/artifact.tar"
+          rm -rf "$RUNNER_TEMP/haber-tzidkas-series-20261218-baseline-art"
+          python3 scripts/haber-tzidkas-series-20261218-release.py apply
+          python3 scripts/haber-tzidkas-series-20261218-release.py verify
+          node --check .haber-tzidkas-series-20261218-site/library/audio-library.js
+      - name: Check the preserved baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/haber-tzidkas-series-20261218-release.py guard
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .haber-tzidkas-series-20261218-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/haber-tzidkas-series-20261218-release.py guard
+      - name: Publish the shiur and its transcript
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
+      - name: Verify live files
+        run: python3 scripts/haber-tzidkas-series-20261218-release.py published
+      - name: Retain publication evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haber-tzidkas-series-20261218-evidence
+          retention-days: 30
+          path: haber-tzidkas-series-20261218-*.json
