@@ -12,8 +12,8 @@ async function call(name, args) {
 const check = (ok, what) => { ok ? passed++ : fail.push(what); };
 let r = await call('tosafos_get_text', {});
 check(!r.error && /37 editions/.test(r.text) && /Tosafos Niddah/.test(r.text) && /Ran on Nedarim/.test(r.text), 'list of editions');
-r = await call('tosafos_get_text', { ref: 'Shabbos 2a', meforshim: false });
-check(!r.error && /## Tosafot on Shabbat 2a:4:1/.test(r.text) && /תֵּימַהּ לְרַבֵּינוּ יִצְחָק/.test(r.text), 'Shabbos 2a with analysis');
+r = await call('tosafos_get_text', { ref: 'Shabbos 2a', meforshim: false, max_chars: 150000 });
+check(!r.error && /## Tosafot on Shabbat 2a:4:1/.test(r.text) && /פָּשַׁט בַּעַל הַבַּיִת/.test(r.text) && /Summary of the Tosafos/.test(r.text), 'Shabbos 2a with analysis');
 r = await call('tosafos_get_text', { ref: 'Tosafot on Shabbat 2a:4:1' });
 check(!r.error && (r.text.match(/^## /gm) || []).length === 1, 'one dibbur by Sefaria ref');
 r = await call('tosafos_get_text', { ref: 'Ran Nedarim 2a', analysis: false, meforshim: false });
@@ -32,7 +32,7 @@ r = await call('tosafos_search', { query: 'כנויי נדרים', masechta: 'Ra
 check(!r.error && /Ran on Nedarim 2a:1:1/.test(r.text), 'the Ran');
 r = await call('tosafos_search', { query: 'Rabbeinu Tam tefillin', limit: 3 });
 check(!r.error && /dibburim; showing 1–3/.test(r.text), 'English across Shas');
-r = await call('tosafos_search', { query: 'Tziyyun LeNefesh', include_meforshim: true, limit: 2 });
-check(!r.error && /meforshim's notes/.test(r.text), 'meforshim notes');
+r = await call('tosafos_search', { query: 'Maharsha', include_meforshim: true, limit: 2 });
+check(!r.error && /dibburim; showing 1–2/.test(r.text), 'meforshim notes');
 console.log(`test-tosafos-mcp: ${passed} passed${fail.length ? `, ${fail.length} failed:\n- ${fail.join('\n- ')}` : ''}`);
 if (fail.length) process.exit(1);

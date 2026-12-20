@@ -1,5 +1,5 @@
 {
-"version": "tosafos-ran-20261219",
+"version": "tosafos-ran-v3-20261220",
 "editions": [
 {
 "slug": "ran-on-nedarim",
@@ -7,7 +7,7 @@
 "tractate": "Nedarim",
 "seder": "Seder Nashim",
 "dhs": 1977,
-"mefarshim": 1632,
+"mefarshim": 1190,
 "docx": "Ran_on_Nedarim_Complete_Ch1-11_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -734,7 +734,8 @@
 "commentary": "Ran",
 "he": "נדרים",
 "ashkenazi": "Nedarim",
-"sefaria": "Ran on Nedarim"
+"sefaria": "Ran on Nedarim",
+"src": "f5536314-Ran_on_Nedarim_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-arakhin",
@@ -742,7 +743,7 @@
 "tractate": "Arakhin",
 "seder": null,
 "dhs": 326,
-"mefarshim": 517,
+"mefarshim": 159,
 "docx": "Tosafot_Arakhin_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -1005,7 +1006,8 @@
 "commentary": "Tosafot",
 "he": "ערכין",
 "ashkenazi": "Arakhin",
-"sefaria": "Tosafot on Arakhin"
+"sefaria": "Tosafot on Arakhin",
+"src": "bad455f6-Tosafot_Arachin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-avodah-zarah",
@@ -1013,7 +1015,7 @@
 "tractate": "Avodah Zarah",
 "seder": "Seder Nezikin",
 "dhs": 776,
-"mefarshim": 2310,
+"mefarshim": 846,
 "docx": "Tosafot_Avodah_Zarah_Complete_Ch1-5_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -1620,7 +1622,8 @@
 "commentary": "Tosafot",
 "he": "עבודה זרה",
 "ashkenazi": "Avodah Zarah",
-"sefaria": "Tosafot on Avodah Zarah"
+"sefaria": "Tosafot on Avodah Zarah",
+"src": "95182cd3-Tosafot_Avodah_Zarah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-bava-batra",
@@ -1628,7 +1631,7 @@
 "tractate": "Bava Batra",
 "seder": "Seder Nezikin",
 "dhs": 1343,
-"mefarshim": 4451,
+"mefarshim": 1973,
 "docx": "Tosafot_Bava_Batra_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -3003,7 +3006,8 @@
 "commentary": "Tosafot",
 "he": "בבא בתרא",
 "ashkenazi": "Bava Basra",
-"sefaria": "Tosafot on Bava Batra"
+"sefaria": "Tosafot on Bava Batra",
+"src": "27b682cd-Tosafot_Bava_Basra_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-bava-kamma",
@@ -3011,7 +3015,7 @@
 "tractate": "Bava Kamma",
 "seder": "Seder Nezikin",
 "dhs": 1273,
-"mefarshim": 6955,
+"mefarshim": 3569,
 "docx": "Tosafot_Bava_Kamma_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -3954,7 +3958,8 @@
 "commentary": "Tosafot",
 "he": "בבא קמא",
 "ashkenazi": "Bava Kamma",
-"sefaria": "Tosafot on Bava Kamma"
+"sefaria": "Tosafot on Bava Kamma",
+"src": "dc121af2-Tosafot_Bava_Kamma_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-bava-metzia",
@@ -3962,7 +3967,7 @@
 "tractate": "Bava Metzia",
 "seder": "Seder Nezikin",
 "dhs": 1110,
-"mefarshim": 5614,
+"mefarshim": 2160,
 "docx": "Tosafot_Bava_Metzia_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -4909,7 +4914,8 @@
 "commentary": "Tosafot",
 "he": "בבא מציעא",
 "ashkenazi": "Bava Metzia",
-"sefaria": "Tosafot on Bava Metzia"
+"sefaria": "Tosafot on Bava Metzia",
+"src": "6960e6c6-Tosafot_Bava_Metzia_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-beitzah",
@@ -4917,7 +4923,7 @@
 "tractate": "Beitzah",
 "seder": "Seder Moed",
 "dhs": 272,
-"mefarshim": 1668,
+"mefarshim": 122,
 "docx": "Tosafot_Beitzah_Complete_Ch1-5_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -5220,7 +5226,8 @@
 "commentary": "Tosafot",
 "he": "ביצה",
 "ashkenazi": "Beitzah",
-"sefaria": "Tosafot on Beitzah"
+"sefaria": "Tosafot on Beitzah",
+"src": "4913920c-Tosafot_Beitzah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-bekhorot",
@@ -5228,7 +5235,7 @@
 "tractate": "Bekhorot",
 "seder": null,
 "dhs": 503,
-"mefarshim": 1337,
+"mefarshim": 465,
 "docx": "Tosafot_Bekhorot_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -5707,7 +5714,8 @@
 "commentary": "Tosafot",
 "he": "בכורות",
 "ashkenazi": "Bechoros",
-"sefaria": "Tosafot on Bekhorot"
+"sefaria": "Tosafot on Bekhorot",
+"src": "f177d3a4-Tosafot_Bechoros_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-berakhot",
@@ -5715,7 +5723,7 @@
 "tractate": "Berakhot",
 "seder": null,
 "dhs": 501,
-"mefarshim": 2188,
+"mefarshim": 860,
 "docx": "Tosafot_Berakhot_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -6174,7 +6182,8 @@
 "commentary": "Tosafot",
 "he": "ברכות",
 "ashkenazi": "Berachos",
-"sefaria": "Tosafot on Berakhot"
+"sefaria": "Tosafot on Berakhot",
+"src": "8533aab3-Tosafot_Berakhot_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-chagigah",
@@ -6182,7 +6191,7 @@
 "tractate": "Chagigah",
 "seder": "Seder Moed",
 "dhs": 273,
-"mefarshim": 1031,
+"mefarshim": 67,
 "docx": "Tosafot_Chagigah_Complete_Ch1-3_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -6393,7 +6402,8 @@
 "commentary": "Tosafot",
 "he": "חגיגה",
 "ashkenazi": "Chagigah",
-"sefaria": "Tosafot on Chagigah"
+"sefaria": "Tosafot on Chagigah",
+"src": "9bd657a5-Tosafot_Chagigah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-chullin",
@@ -6401,7 +6411,7 @@
 "tractate": "Chullin",
 "seder": null,
 "dhs": 1310,
-"mefarshim": 4506,
+"mefarshim": 1465,
 "docx": "Tosafot_Chullin_Complete_Ch1-12_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -7524,7 +7534,8 @@
 "commentary": "Tosafot",
 "he": "חולין",
 "ashkenazi": "Chullin",
-"sefaria": "Tosafot on Chullin"
+"sefaria": "Tosafot on Chullin",
+"src": "23fd1654-Tosafot_Chullin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-eruvin",
@@ -7532,7 +7543,7 @@
 "tractate": "Eruvin",
 "seder": "Seder Moed",
 "dhs": 903,
-"mefarshim": 2850,
+"mefarshim": 634,
 "docx": "Tosafot_Eruvin_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -8363,7 +8374,8 @@
 "commentary": "Tosafot",
 "he": "עירובין",
 "ashkenazi": "Eruvin",
-"sefaria": "Tosafot on Eruvin"
+"sefaria": "Tosafot on Eruvin",
+"src": "145bc407-Tosafot_Eruvin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-gittin",
@@ -8371,7 +8383,7 @@
 "tractate": "Gittin",
 "seder": "Seder Nashim",
 "dhs": 943,
-"mefarshim": 3112,
+"mefarshim": 1445,
 "docx": "Tosafot_Gittin_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -9078,7 +9090,8 @@
 "commentary": "Tosafot",
 "he": "גיטין",
 "ashkenazi": "Gittin",
-"sefaria": "Tosafot on Gittin"
+"sefaria": "Tosafot on Gittin",
+"src": "8ec0c7ed-Tosafot_Gittin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-horayot",
@@ -9086,7 +9099,7 @@
 "tractate": "Horayot",
 "seder": "Seder Nezikin",
 "dhs": 63,
-"mefarshim": 57,
+"mefarshim": 9,
 "docx": "Tosafot_Horayot_Complete_Ch1-3_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -9149,7 +9162,8 @@
 "commentary": "Tosafot",
 "he": "הוריות",
 "ashkenazi": "Horayos",
-"sefaria": "Tosafot on Horayot"
+"sefaria": "Tosafot on Horayot",
+"src": "f5e0b26d-Tosafot_Horayos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-keritot",
@@ -9157,7 +9171,7 @@
 "tractate": "Keritot",
 "seder": null,
 "dhs": 228,
-"mefarshim": 232,
+"mefarshim": 48,
 "docx": "Tosafot_Keritot_Complete_Ch1-6_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -9356,7 +9370,8 @@
 "commentary": "Tosafot",
 "he": "כריתות",
 "ashkenazi": "Kerisus",
-"sefaria": "Tosafot on Keritot"
+"sefaria": "Tosafot on Keritot",
+"src": "7799a14a-Tosafot_Kerisos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-ketubot",
@@ -9364,7 +9379,7 @@
 "tractate": "Ketubot",
 "seder": "Seder Nashim",
 "dhs": 1250,
-"mefarshim": 8046,
+"mefarshim": 2611,
 "docx": "Tosafot_Ketubot_Complete_Ch1-13_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -10255,7 +10270,8 @@
 "commentary": "Tosafot",
 "he": "כתובות",
 "ashkenazi": "Kesubos",
-"sefaria": "Tosafot on Ketubot"
+"sefaria": "Tosafot on Ketubot",
+"src": "8dafbf36-Tosafot_Kesubos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-kiddushin",
@@ -10263,7 +10279,7 @@
 "tractate": "Kiddushin",
 "seder": "Seder Nashim",
 "dhs": 631,
-"mefarshim": 2407,
+"mefarshim": 773,
 "docx": "Tosafot_Kiddushin_Complete_Ch1-4_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -10902,7 +10918,8 @@
 "commentary": "Tosafot",
 "he": "קידושין",
 "ashkenazi": "Kiddushin",
-"sefaria": "Tosafot on Kiddushin"
+"sefaria": "Tosafot on Kiddushin",
+"src": "e5028c4c-Tosafot_Kiddushin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-makkot",
@@ -10910,7 +10927,7 @@
 "tractate": "Makkot",
 "seder": "Seder Nezikin",
 "dhs": 168,
-"mefarshim": 739,
+"mefarshim": 314,
 "docx": "Tosafot_Makkot_Complete_Ch1-3_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -11089,7 +11106,8 @@
 "commentary": "Tosafot",
 "he": "מכות",
 "ashkenazi": "Makkos",
-"sefaria": "Tosafot on Makkot"
+"sefaria": "Tosafot on Makkot",
+"src": "eff58ed5-Tosafot_Makkos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-megillah",
@@ -11097,7 +11115,7 @@
 "tractate": "Megillah",
 "seder": "Seder Moed",
 "dhs": 233,
-"mefarshim": 981,
+"mefarshim": 69,
 "docx": "Tosafot_Megillah_Complete_Ch1-4_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -11340,7 +11358,8 @@
 "commentary": "Tosafot",
 "he": "מגילה",
 "ashkenazi": "Megillah",
-"sefaria": "Tosafot on Megillah"
+"sefaria": "Tosafot on Megillah",
+"src": "31a65a58-Tosafot_Megillah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-meilah",
@@ -11348,7 +11367,7 @@
 "tractate": "Meilah",
 "seder": null,
 "dhs": 298,
-"mefarshim": 304,
+"mefarshim": 51,
 "docx": "Tosafot_Meilah_Complete_Ch1-6_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -11519,7 +11538,8 @@
 "commentary": "Tosafot",
 "he": "מעילה",
 "ashkenazi": "Me'ilah",
-"sefaria": "Tosafot on Meilah"
+"sefaria": "Tosafot on Meilah",
+"src": "72c11e98-Tosafot_Meilah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-menachot",
@@ -11527,7 +11547,7 @@
 "tractate": "Menachot",
 "seder": null,
 "dhs": 1068,
-"mefarshim": 2132,
+"mefarshim": 664,
 "docx": "Tosafot_Menachot_Complete_Ch1-13_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -12402,7 +12422,8 @@
 "commentary": "Tosafot",
 "he": "מנחות",
 "ashkenazi": "Menachos",
-"sefaria": "Tosafot on Menachot"
+"sefaria": "Tosafot on Menachot",
+"src": "3a83e8f9-Tosafot_Menachos_Yeshivish_v3_Hyperlinked_Master_1.docx"
 },
 {
 "slug": "tosafot-moed-katan",
@@ -12410,7 +12431,7 @@
 "tractate": "Moed Katan",
 "seder": "Seder Moed",
 "dhs": 298,
-"mefarshim": 834,
+"mefarshim": 102,
 "docx": "Tosafot_Moed_Katan_Complete_Ch1-3_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -12629,7 +12650,8 @@
 "commentary": "Tosafot",
 "he": "מועד קטן",
 "ashkenazi": "Moed Katan",
-"sefaria": "Tosafot on Moed Katan"
+"sefaria": "Tosafot on Moed Katan",
+"src": "2af113df-Tosafot_Moed_Katan_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-nazir",
@@ -12637,7 +12659,7 @@
 "tractate": "Nazir",
 "seder": "Seder Nashim",
 "dhs": 1331,
-"mefarshim": 1085,
+"mefarshim": 332,
 "docx": "Tosafot_Nazir_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -13160,7 +13182,8 @@
 "commentary": "Tosafot",
 "he": "נזיר",
 "ashkenazi": "Nazir",
-"sefaria": "Tosafot on Nazir"
+"sefaria": "Tosafot on Nazir",
+"src": "4addc358-Tosafot_Nazir_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-nedarim",
@@ -13168,7 +13191,7 @@
 "tractate": "Nedarim",
 "seder": "Seder Nashim",
 "dhs": 1257,
-"mefarshim": 333,
+"mefarshim": 63,
 "docx": "Tosafot_Nedarim_Complete_Ch1-11_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -13819,7 +13842,8 @@
 "commentary": "Tosafot",
 "he": "נדרים",
 "ashkenazi": "Nedarim",
-"sefaria": "Tosafot on Nedarim"
+"sefaria": "Tosafot on Nedarim",
+"src": "c6a9ece3-Tosafot_Nedarim_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-niddah",
@@ -13827,7 +13851,7 @@
 "tractate": "Niddah",
 "seder": null,
 "dhs": 710,
-"mefarshim": 1869,
+"mefarshim": 815,
 "docx": "Tosafot_Niddah_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -14406,7 +14430,8 @@
 "commentary": "Tosafot",
 "he": "נדה",
 "ashkenazi": "Niddah",
-"sefaria": "Tosafot on Niddah"
+"sefaria": "Tosafot on Niddah",
+"src": "bb7c6fb9-Tosafot_Niddah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-pesachim",
@@ -14414,7 +14439,7 @@
 "tractate": "Pesachim",
 "seder": "Seder Moed",
 "dhs": 1065,
-"mefarshim": 4793,
+"mefarshim": 1321,
 "docx": "Tosafot_Pesachim_Complete_Ch1-10_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -15361,7 +15386,8 @@
 "commentary": "Tosafot",
 "he": "פסחים",
 "ashkenazi": "Pesachim",
-"sefaria": "Tosafot on Pesachim"
+"sefaria": "Tosafot on Pesachim",
+"src": "546e452a-Tosafot_Pesachim_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-rosh-hashanah",
@@ -15369,7 +15395,7 @@
 "tractate": "Rosh Hashanah",
 "seder": "Seder Moed",
 "dhs": 330,
-"mefarshim": 1657,
+"mefarshim": 81,
 "docx": "Tosafot_Rosh_Hashanah_Complete_Ch1-4_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -15644,7 +15670,8 @@
 "commentary": "Tosafot",
 "he": "ראש השנה",
 "ashkenazi": "Rosh Hashanah",
-"sefaria": "Tosafot on Rosh Hashanah"
+"sefaria": "Tosafot on Rosh Hashanah",
+"src": "77ba8662-Tosafot_Rosh_Hashanah_Yeshivish_v3_Hyperlinked_Master_1.docx"
 },
 {
 "slug": "tosafot-sanhedrin",
@@ -15652,7 +15679,7 @@
 "tractate": "Sanhedrin",
 "seder": "Seder Nezikin",
 "dhs": 642,
-"mefarshim": 3539,
+"mefarshim": 1306,
 "docx": "Tosafot_Sanhedrin_Complete_Ch1-11_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -16355,7 +16382,8 @@
 "commentary": "Tosafot",
 "he": "סנהדרין",
 "ashkenazi": "Sanhedrin",
-"sefaria": "Tosafot on Sanhedrin"
+"sefaria": "Tosafot on Sanhedrin",
+"src": "7a09637a-Tosafot_Sanhedrin_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-shabbat",
@@ -16363,7 +16391,7 @@
 "tractate": "Shabbat",
 "seder": "Seder Moed",
 "dhs": 1553,
-"mefarshim": 7004,
+"mefarshim": 2576,
 "docx": "Tosafot_Shabbat_Complete_Ch1-24_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -17582,7 +17610,8 @@
 "commentary": "Tosafot",
 "he": "שבת",
 "ashkenazi": "Shabbos",
-"sefaria": "Tosafot on Shabbat"
+"sefaria": "Tosafot on Shabbat",
+"src": "2e32558f-Tosafot_Shabbat_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-shevuot",
@@ -17590,7 +17619,7 @@
 "tractate": "Shevuot",
 "seder": "Seder Nezikin",
 "dhs": 520,
-"mefarshim": 2222,
+"mefarshim": 1035,
 "docx": "Tosafot_Shevuot_Complete_Ch1-8_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -17981,7 +18010,8 @@
 "commentary": "Tosafot",
 "he": "שבועות",
 "ashkenazi": "Shevuos",
-"sefaria": "Tosafot on Shevuot"
+"sefaria": "Tosafot on Shevuot",
+"src": "f737a619-Tosafot_Shevuos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-sotah",
@@ -17989,7 +18019,7 @@
 "tractate": "Sotah",
 "seder": "Seder Nashim",
 "dhs": 307,
-"mefarshim": 1460,
+"mefarshim": 346,
 "docx": "Tosafot_Sotah_Complete_Ch1-9_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -18324,7 +18354,8 @@
 "commentary": "Tosafot",
 "he": "סוטה",
 "ashkenazi": "Sotah",
-"sefaria": "Tosafot on Sotah"
+"sefaria": "Tosafot on Sotah",
+"src": "21db4f80-Tosafot_Sotah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-sukkah",
@@ -18332,7 +18363,7 @@
 "tractate": "Sukkah",
 "seder": "Seder Moed",
 "dhs": 450,
-"mefarshim": 2474,
+"mefarshim": 265,
 "docx": "Tosafot_Sukkah_Complete_Ch1-5_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -18775,7 +18806,8 @@
 "commentary": "Tosafot",
 "he": "סוכה",
 "ashkenazi": "Sukkah",
-"sefaria": "Tosafot on Sukkah"
+"sefaria": "Tosafot on Sukkah",
+"src": "d0f0f33a-Tosafot_Sukkah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-taanit",
@@ -18783,7 +18815,7 @@
 "tractate": "Taanit",
 "seder": "Seder Moed",
 "dhs": 224,
-"mefarshim": 343,
+"mefarshim": 53,
 "docx": "Tosafot_Taanit_Complete_Ch1-4_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -19014,7 +19046,8 @@
 "commentary": "Tosafot",
 "he": "תענית",
 "ashkenazi": "Taanis",
-"sefaria": "Tosafot on Taanit"
+"sefaria": "Tosafot on Taanit",
+"src": "9c3076f3-Tosafot_Taanis_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-temurah",
@@ -19022,7 +19055,7 @@
 "tractate": "Temurah",
 "seder": null,
 "dhs": 269,
-"mefarshim": 484,
+"mefarshim": 134,
 "docx": "Tosafot_Temurah_Complete_Ch1-7_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -19285,7 +19318,8 @@
 "commentary": "Tosafot",
 "he": "תמורה",
 "ashkenazi": "Temurah",
-"sefaria": "Tosafot on Temurah"
+"sefaria": "Tosafot on Temurah",
+"src": "803d390e-Tosafot_Temurah_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-yevamot",
@@ -19293,7 +19327,7 @@
 "tractate": "Yevamot",
 "seder": "Seder Nashim",
 "dhs": 1307,
-"mefarshim": 5742,
+"mefarshim": 1573,
 "docx": "Tosafot_Yevamot_Complete_Ch1-16_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -20268,7 +20302,8 @@
 "commentary": "Tosafot",
 "he": "יבמות",
 "ashkenazi": "Yevamos",
-"sefaria": "Tosafot on Yevamot"
+"sefaria": "Tosafot on Yevamot",
+"src": "a25cb700-Tosafot_Yevamos_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-yoma",
@@ -20276,7 +20311,7 @@
 "tractate": "Yoma",
 "seder": "Seder Moed",
 "dhs": 493,
-"mefarshim": 2005,
+"mefarshim": 255,
 "docx": "Tosafot_Yoma_Complete_Ch1-8_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -20927,7 +20962,8 @@
 "commentary": "Tosafot",
 "he": "יומא",
 "ashkenazi": "Yoma",
-"sefaria": "Tosafot on Yoma"
+"sefaria": "Tosafot on Yoma",
+"src": "f08743dd-Tosafot_Yoma_Yeshivish_v3_Hyperlinked_Master.docx"
 },
 {
 "slug": "tosafot-zevachim",
@@ -20935,7 +20971,7 @@
 "tractate": "Zevachim",
 "seder": null,
 "dhs": 1031,
-"mefarshim": 1818,
+"mefarshim": 641,
 "docx": "Tosafot_Zevachim_Complete_Ch1-14_Analytical_v2_Hyperlinked_7x10_KDP.docx",
 "amudim": [
 [
@@ -21878,7 +21914,8 @@
 "commentary": "Tosafot",
 "he": "זבחים",
 "ashkenazi": "Zevachim",
-"sefaria": "Tosafot on Zevachim"
+"sefaria": "Tosafot on Zevachim",
+"src": "55a3f94c-Tosafot_Zevachim_Yeshivish_v3_Hyperlinked_Master.docx"
 }
 ]
 }
