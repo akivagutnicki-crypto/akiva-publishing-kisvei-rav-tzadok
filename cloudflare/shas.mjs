@@ -516,6 +516,9 @@ async function search(a) {
   const use = all.filter(s => kinds.has(s.k) && (s.k !== 'halachah' || ((!works || works.has(s.w)) && (!secs || secs.has(s.sec))))
     && (s.k !== 'talmud' || !packs || packs.has(s.sec)) && (s.k !== 'tosafos' || !packs || ti.editions.some(e => e.e === s.w && packs.has(e.p))));
   if (!use.length) throw new ToolError('Nothing to search with these filters.');
+  const KO = ['halachah', 'talmud', 'tosafos'], WO = ['sa', 'mb', 'ah', 'harav', 'kh', 'heatid'], SO = Object.keys(SECTIONS);
+  const rank = x => KO.indexOf(x.k) * 1e6 + (x.k === 'halachah' ? WO.indexOf(x.w) * 1e4 + SO.indexOf(x.sec) * 100 : 0);
+  use.sort((x, y) => rank(x) - rank(y) || all.indexOf(x) - all.indexOf(y));
   const field = a.field || 'both';
   const lim = Math.min(a.limit || 20, 100), off = a.offset || 0;
   const exact = [], rest = [];
