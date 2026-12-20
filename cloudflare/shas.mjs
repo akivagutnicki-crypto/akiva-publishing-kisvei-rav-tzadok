@@ -34,7 +34,12 @@ const CACHE_MAX = 400;
 async function getData(path, { big = false } = {}) {
   if (cache.has(path)) { const v = cache.get(path); cache.delete(path); cache.set(path, v); return v; }
   const p = (async () => {
-    const r = await fetch(`${ORIGIN}/${path}`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    let r;
+    for (let i = 0; i < 4; i++) {            // GitHub Pages answers 429/5xx now and then; wait and retry
+      r = await fetch(`${ORIGIN}/${path}`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+      if (r.status !== 429 && r.status < 500) break;
+      await new Promise(ok => setTimeout(ok, 400 * (i + 1)));
+    }
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`${r.status} for ${path}`);
     let bytes = new Uint8Array(await r.arrayBuffer());
