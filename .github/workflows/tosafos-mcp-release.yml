@@ -1,0 +1,137 @@
+name: Add the bilingual Tosafos and Ran edition to the Kisvei MCP connector
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - sources/akiva/tosafos/**
+      - scripts/build-tosafos-mcp.mjs
+      - scripts/test-tosafos-mcp.mjs
+      - .github/workflows/tosafos-mcp-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tosafos-mcp-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      NEW_BOOKS_SITE: .tosafos-site
+    steps:
+      - name: Checkout the reader source
+        uses: actions/checkout@v6
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Identify the currently published complete Pages artifact
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py metadata
+
+      - name: Download the exact current site
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/tosafos-baseline
+          merge-multiple: true
+
+      - name: Safely restore every published file
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,tarfile
+          root=pathlib.Path('.tosafos-site').resolve()
+          root.mkdir(exist_ok=True)
+          archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'tosafos-baseline/artifact.tar'
+          assert archive.is_file(), 'Missing complete Pages archive'
+          with tarfile.open(archive,'r:') as source:
+              members=source.getmembers()
+              for member in members:
+                  target=(root/member.name).resolve()
+                  assert target==root or root in target.parents, 'Path outside site'
+                  assert member.isdir() or member.isfile(), 'Unsafe archive entry'
+              source.extractall(root,members=members,filter='data')
+          PY
+          rm -rf "$RUNNER_TEMP/tosafos-baseline"
+          python3 scripts/new-books-release.py capture
+
+      - name: Add only mcp-data/tosafos and test the two tools on it
+        run: |
+          node scripts/build-tosafos-mcp.mjs .tosafos-site/mcp-data
+          node scripts/test-tosafos-mcp.mjs .tosafos-site/mcp-data
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          state=json.loads(pathlib.Path('new-books-baseline.json').read_text())
+          root=pathlib.Path('.tosafos-site')
+          changed=[]
+          for f in sorted(root.rglob('*')):
+              if f.is_file():
+                  name=f.relative_to(root).as_posix()
+                  d=hashlib.sha256(f.read_bytes()).hexdigest()
+                  if state['files'].get(name)!=d: changed.append(name)
+          missing=[n for n in state['files'] if not (root/n).is_file()]
+          assert not missing, 'Published files lost: %s' % missing[:5]
+          assert changed and all(n.startswith('mcp-data/tosafos/') for n in changed), 'Unexpected change: %s' % [n for n in changed if not n.startswith('mcp-data/tosafos/')][:5]
+          print('Only mcp-data/tosafos changed:', len(changed), 'files')
+          PY
+
+      - name: Recheck original live site and main branch before artifact upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py guard
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the complete preserved site with the Tosafos data added
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .tosafos-site
+          retention-days: 14
+
+      - name: Recheck main and latest publication before deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py guard
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the Tosafos data is live
+        run: |
+          for attempt in $(seq 1 18); do
+            if curl -fsS "https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/mcp-data/tosafos/index.json?check=$(date +%s%N)" | python3 -c "import json,sys;d=json.load(sys.stdin);assert len(d['editions'])==37;print('live',d['version'])" \
+              && curl -fsS -o /tmp/shabbat.gz "https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/mcp-data/tosafos/search/tosafot-shabbat.json.gz?check=$(date +%s%N)" \
+              && python3 -c "import gzip,json;d=open('/tmp/shabbat.gz','rb').read();d=gzip.decompress(d) if d[:2]==b'\x1f\x8b' else d;r=json.loads(d);assert len(r)==1553;print('search file ok')"; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+
+      - name: Save release verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tosafos-mcp-release-verification
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            new-books-publication.json
+            new-books-baseline.json

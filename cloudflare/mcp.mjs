@@ -12,6 +12,7 @@
 //   kisvei_get_cited_sources     the sources a library passage cites
 //   mafteach_find_topic / mafteach_lookup_source / mafteach_lookup_passage / mafteach_search
 //                                HaMafteach HaShalem, the complete index to R. Tzadok's works (topics, sources, passages)
+//   tosafos_search / tosafos_get_text  Akiva Publishing's bilingual Tosafos on Shas and Ran on Nedarim (mcp-data/tosafos/)
 //
 // Transport: Streamable HTTP with JSON responses and no sessions. It answers both the current protocol
 // (2026-07-28: protocol version and capabilities in each request's _meta, server/discover) and the earlier
@@ -29,7 +30,8 @@ const META = 'io.modelcontextprotocol/';
 const INSTRUCTIONS = `Kisvei Rav Tzadok Library: the writings of R. Tzadok HaKohen of Lublin and works of the Izhbitz-Radzin school, as published in Akiva Publishing's online library. Akiva Publishing interlinear editions give vocalized Hebrew phrase by phrase with English and source notes (© Akiva Publishing); the other works are the original Hebrew of public-domain printings.
 How to use: kisvei_search finds passages (Hebrew is matched without nikkud, prefixes included; spelling "loose" also ignores ו/י spelling differences); kisvei_get_text returns the exact text of a ref; kisvei_get_contents browses a book; kisvei_find_citing_passages lists every passage citing a source such as "Berakhot 6b" or "Genesis 1:1"; kisvei_get_cited_sources lists what a passage cites; kisvei_find_parallels lists the passages in Kisvei Rav Tzadok and the Ishbitz-Radzin works that share a passage's sources.
 Quote the text exactly as returned and give its ref. Refs follow the reader, e.g. "Resisei Layla 5:2", "Tzidkat HaTzadik 100", "Peri Tzadik, Bereshit 1:3". Ashkenazi spellings (Tzidkas HaTzaddik, Pri Tzaddik, Bereishis, Berachos) are accepted.
-HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes. The Akiva Publishing shiur transcripts (657 shiurim by Rabbi Akiva Gutnicki, Rabbi Yaacov Haber, Rabbi Moshe Teitelbaum, Rabbi Binyomin Weinrib, Rabbi Moshe Weinberger, Rabbi Noach Isaac Oelbaum, Rabbi Moshe Tzvi Weinberg, Rabbi Yussie Zakutinsky, Rabbi Moshe Tuvia Lieff, Rabbi Ahron Lopiansky and Rabbi Yosef Gavriel Bechhofer) are indexed too, marked as shiur transcripts with a link to the transcript PDF and the recording: mafteach_lookup_passage lists the shiurim that teach a passage, mafteach_lookup_source the shiurim whose footnotes cite a source, mafteach_find_topic the shiur sections filed under a heading ("Stories of tzaddikim" holds Rabbi Lieff's stories), and mafteach_search finds words in them, in English too; corpus "shiurim" shows only them. Beyond the printed index, Akiva Publishing's concordance covers every sefer in the library from top to bottom (R. Tzadok's sefarim and Pri Tzaddik, Mei HaShiloach I-II, Beis Yaakov, Sod Yesharim, Ein HaTecheiles and the other works of R. Gershon Henoch, Tiferes Yosef, Ne'os Deshe, Tiferes HaChanochi, Orchos Chaim, Toras Emes and Imrei Emes, Sidrei Taharos, Otzar HaMelech, Tiferes Tzvi): every os, siman, seif and paragraph with its opening words under the sefer's own table of contents, the sefer's headings filed under the index's topics, the index's concepts found in each passage, and the recurring phrases and concepts of these sefarim as headings of their own (for example ברוב חכמה רב כעס, מגו חשוכא נהורא, ידיעה ובחירה, שם הוי"ה ושם אלקים, עתיקא, כתר עליון, אבא ואמא, זעיר אנפין, תפיסת האדם, and the Tannaim and Amoraim). mafteach_build gathers the material for a shiur, a blog post or the Weekly Torah newsletter: for a parsha or Yom Tov, every section of every sefer on it (Pri Tzaddik, Mei HaShiloach, Beis Yaakov, Sod Yesharim, Ne'os Deshe, Tiferes HaChanochi, Toras Emes, Imrei Emes...) with opening words and leading concepts, the concepts that run through several schools, and the Akiva shiurim on it; for a topic, the passages treated at length, the strongest passages per school and the shiurim; with a suggested plan for the shape asked for. These lines are marked "Akiva Publishing concordance" and are not lines of the printed index; always open the passage with kisvei_get_text before relying on one.`;
+HaMafteach HaShalem (R' Chaim Hirsch's complete index to R. Tzadok's works) is searchable too: mafteach_find_topic (a topic, person or concept: Hebrew, English, or Ashkenazi/Sefardi transliteration such as "emunah", "bitachon", "Shabbos", "Avrohom Avinu"), mafteach_lookup_source (a pasuk, daf or midrash: "Bereishis 2:7", "Berachos 6b", "Bereshit Rabbah 2:4"), mafteach_lookup_passage (the topics and sources indexed to a passage, for footnotes: "Tzidkas HaTzaddik 100", "Pri Tzaddik Vayechi 11") and mafteach_search (Hebrew words or a quote inside the entries). Its entries were OCR'd from the printed index; open the passage with kisvei_get_text before citing it. The Mafteach indexes only R. Tzadok's sefarim and Pri Tzaddik; for the Ishbitz-Radzin editions (Beis Yaakov, Sha'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim and Eser Milin, Tiferes Yosef, Sidrei Taharos on Ohalos and on Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger) and for R. Tzadok's Otzar HaMelech and Tiferes Tzvi (Parts I and II), which the printed index does not cover, mafteach_lookup_source and mafteach_lookup_passage also return the verified sources of the Akiva Publishing edition notes, marked as edition notes. The Akiva Publishing shiur transcripts (657 shiurim by Rabbi Akiva Gutnicki, Rabbi Yaacov Haber, Rabbi Moshe Teitelbaum, Rabbi Binyomin Weinrib, Rabbi Moshe Weinberger, Rabbi Noach Isaac Oelbaum, Rabbi Moshe Tzvi Weinberg, Rabbi Yussie Zakutinsky, Rabbi Moshe Tuvia Lieff, Rabbi Ahron Lopiansky and Rabbi Yosef Gavriel Bechhofer) are indexed too, marked as shiur transcripts with a link to the transcript PDF and the recording: mafteach_lookup_passage lists the shiurim that teach a passage, mafteach_lookup_source the shiurim whose footnotes cite a source, mafteach_find_topic the shiur sections filed under a heading ("Stories of tzaddikim" holds Rabbi Lieff's stories), and mafteach_search finds words in them, in English too; corpus "shiurim" shows only them. Beyond the printed index, Akiva Publishing's concordance covers every sefer in the library from top to bottom (R. Tzadok's sefarim and Pri Tzaddik, Mei HaShiloach I-II, Beis Yaakov, Sod Yesharim, Ein HaTecheiles and the other works of R. Gershon Henoch, Tiferes Yosef, Ne'os Deshe, Tiferes HaChanochi, Orchos Chaim, Toras Emes and Imrei Emes, Sidrei Taharos, Otzar HaMelech, Tiferes Tzvi): every os, siman, seif and paragraph with its opening words under the sefer's own table of contents, the sefer's headings filed under the index's topics, the index's concepts found in each passage, and the recurring phrases and concepts of these sefarim as headings of their own (for example ברוב חכמה רב כעס, מגו חשוכא נהורא, ידיעה ובחירה, שם הוי"ה ושם אלקים, עתיקא, כתר עליון, אבא ואמא, זעיר אנפין, תפיסת האדם, and the Tannaim and Amoraim). mafteach_build gathers the material for a shiur, a blog post or the Weekly Torah newsletter: for a parsha or Yom Tov, every section of every sefer on it (Pri Tzaddik, Mei HaShiloach, Beis Yaakov, Sod Yesharim, Ne'os Deshe, Tiferes HaChanochi, Toras Emes, Imrei Emes...) with opening words and leading concepts, the concepts that run through several schools, and the Akiva shiurim on it; for a topic, the passages treated at length, the strongest passages per school and the shiurim; with a suggested plan for the shape asked for. These lines are marked "Akiva Publishing concordance" and are not lines of the printed index; always open the passage with kisvei_get_text before relying on one.
+Akiva Publishing's bilingual Tosafos on Shas (36 masechtos) and Ran on Nedarim are here too: tosafos_search finds a dibbur by its Hebrew or English words (optionally in the later meforshim's notes), tosafos_get_text reads an amud or one dibbur with the Hebrew, English, phrase-by-phrase analysis, footnotes and meforshim. Refs follow Sefaria ("Tosafot on Shabbat 2a:4:1", "Ran on Nedarim 2a:2:1"); Ashkenazi names work ("Shabbos 2a", "Bava Basra 2a"). The English and the analysis are the edition's own: quote and cite the Tosafos itself.`;
 
 // ---------------------------------------------------------------- data
 
@@ -747,6 +749,41 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { title: 'Study a question in depth', ...RO },
+  },
+  {
+    name: 'tosafos_search',
+    title: 'Search Tosafos and the Ran',
+    description: 'Search Akiva Publishing\'s bilingual edition of Tosafos on Shas (36 masechtos, Berachos to Niddah) and the Ran on Nedarim: 27,236 dibburim, each with the Hebrew, an English rendering, an analysis phrase by phrase with footnotes, and the notes of the later meforshim (90,731). Hebrew is matched without nikkud (prefixes and quote marks ignored; spelling "loose" also ignores ו/י); English matches the rendering, analysis and footnotes. All words must appear; "double quotes" for an exact phrase; -word to exclude. Returns refs in Sefaria form ("Tosafot on Shabbat 2a:4:1", "Ran on Nedarim 2a:2:1") with the dibbur hamaschil and its English; open one with tosafos_get_text. Use it to find a Tosafos that Rav Tzadok or an edition cites and to quote its words; the analysis and English are the edition\'s own, so cite the Tosafos itself.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Hebrew or English words, a "quoted phrase", -excluded words.' },
+        masechta: { type: 'string', description: 'Limit to one masechta, any spelling ("Shabbos", "Bava Basra", "כתובות"), or "Ran".' },
+        include_meforshim: { type: 'boolean', default: false, description: 'Also search the notes of the later meforshim on each Tosafos.' },
+        spelling: { type: 'string', enum: ['exact', 'loose'], default: 'exact', description: 'loose also ignores ו/י spelling differences.' },
+        offset: { type: 'integer', minimum: 0, default: 0 },
+        limit: { type: 'integer', minimum: 1, maximum: 40, default: 12 },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Search Tosafos and the Ran', ...RO },
+  },
+  {
+    name: 'tosafos_get_text',
+    title: 'Read Tosafos or the Ran',
+    description: 'Read Akiva Publishing\'s bilingual edition of Tosafos (or the Ran on Nedarim): every dibbur on an amud, or one dibbur, with the vocalized Hebrew, the English, the analysis section by section (Hebrew and English phrase by phrase, with footnotes), the notes of the later meforshim, and Sefaria links to the Tosafos and to the Gemara line. Refs: "Shabbos 2a" or "Tosafos Shabbos 2a" (the whole amud), "Tosafot on Shabbat 2a:4:1" (one dibbur), "Ran Nedarim 2a", "Ran on Nedarim 2a:2:1", "תוספות כתובות ב ע״א". A masechta alone lists its amudim; no ref lists the editions. Quote the Tosafos exactly as returned, with its ref.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ref: { type: 'string', description: 'An amud, a dibbur, or a masechta; empty for the list of editions.' },
+        analysis: { type: 'boolean', default: true, description: 'Include the analysis (phrase-by-phrase Hebrew and English, footnotes).' },
+        meforshim: { type: 'boolean', default: true, description: 'Include the notes of the later meforshim.' },
+        max_chars: { type: 'integer', minimum: 2000, maximum: 150000, default: 40000, description: 'Stop after about this many characters; the reply says where to continue.' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: 'Read Tosafos or the Ran', ...RO },
   },
 ];
 
@@ -1810,13 +1847,14 @@ async function mafLookupSource({ source, corpus, offset, limit, response_format 
   const label = ps.kind === 'named' ? ps.title : `${ps.title}${ps.addr ? ' ' + ps.addr : ''}`;
   const { total, page, more } = mafPage(entries, offset, limit);
   if (response_format === 'json') return json({ source: label, total, offset, next_offset: more, entries: page.map(e => mafJson(M, e)) });
-  if (!total) return `# ${label}\nHaMafteach HaShalem lists no entries for ${label}${corpus !== 'all' ? ` in ${corpus}` : ''}. (Its source volumes are OCR'd; also try kisvei_find_citing_passages.)`;
+  if (!total) { const t = ps.kind === 'shas' && !/^Jerusalem/.test(ps.title) ? await tosOnDaf(ps.title, ps.addr) : ''; return `# ${label}\nHaMafteach HaShalem lists no entries for ${label}${corpus !== 'all' ? ` in ${corpus}` : ''}. (Its source volumes are OCR'd; also try kisvei_find_citing_passages.)${t ? '\n' + t : ''}`; }
   const nEd = entries.filter(e => e.ed).length, nIdx = total - nEd;
   const out = [`# ${label} — where ${nEd ? (nIdx ? 'Rav Tzadok and the Akiva Publishing editions draw' : 'the Akiva Publishing editions draw') : 'Rav Tzadok draws'} on it`,
     `${nEd ? `HaMafteach HaShalem: ${nIdx} entr${nIdx === 1 ? 'y' : 'ies'}; Akiva Publishing edition notes: ${nEd}` : `HaMafteach HaShalem: ${total} entr${total === 1 ? 'y' : 'ies'}`}; showing ${offset + 1}–${offset + page.length}. Each line: the quoted words, then the passages.`, ''];
   for (const e of page) out.push(mafEntryLine(M, e, { source: true }));
   if (more != null) out.push('', `More: offset ${more}.`);
   out.push('', 'Refs in Library form open with kisvei_get_text. Index entries are OCR\'d from the printed Mafteach: check the passage before citing.');
+  if (ps.kind === 'shas' && !/^Jerusalem/.test(ps.title)) { const t = await tosOnDaf(ps.title, ps.addr); if (t) out.push(t); }
   return out.join('\n');
 }
 
@@ -2070,7 +2108,181 @@ async function faqTool({ query, theme, limit = 3 }) {
   return [`# Mafteach FAQ: closest to "${query}"`, '', ...scored.map(x => show(x.f)), '', 'Refs open with kisvei_get_text; quote from there.'].join('\n\n');
 }
 
+// ---------------------------------------------------------------- Tosafos and the Ran (Akiva Publishing bilingual daf edition)
+// Data: mcp-data/tosafos/ (scripts/build-tosafos-mcp.mjs): index.json, text/<slug>.json.gz, search/<slug>.json.gz.
+const TOS_CACHE = new Map();
+async function tosLoad(file, keep = 4) {
+  const key = 'tosafos/' + file;
+  let p = TOS_CACHE.get(key);
+  if (p) { TOS_CACHE.delete(key); TOS_CACHE.set(key, p); return p; }
+  p = (async () => {
+    let bytes;
+    if (typeof process !== 'undefined' && process.env?.MCP_DATA_DIR) {
+      const { readFile } = await import('node:fs/promises');
+      bytes = new Uint8Array(await readFile(`${process.env.MCP_DATA_DIR}/${key}`));
+    } else {
+      const res = await fetch(new URL(`mcp-data/${key}`, `${ORIGIN.replace(/\/+$/, '')}/`));
+      if (!res.ok) throw new Error(`Tosafos data ${file} is unavailable (HTTP ${res.status})`);
+      bytes = new Uint8Array(await res.arrayBuffer());
+    }
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {   // gzip (unless the server already decoded it)
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return JSON.parse(await new Response(stream).text());
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  })();
+  p.catch(() => TOS_CACHE.delete(key));
+  TOS_CACHE.set(key, p);
+  const group = file.split('/')[0];
+  const same = [...TOS_CACHE.keys()].filter(k => k.startsWith('tosafos/' + group + '/') && k !== key);
+  for (const k of same.slice(0, Math.max(0, same.length - (keep - 1)))) TOS_CACHE.delete(k);
+  return p;
+}
+const tosIndex = () => tosLoad('index.json', 99);
+const TOS_RAN = /^(the\s+)?(ran|הר"?ן|ר"?ן)(\s+on)?(\s|$)/i;
+const tosName = e => `${e.commentary === 'Ran' ? 'Ran on' : 'Tosafos'} ${e.ashkenazi}`;
+
+// "Shabbos", "Tosafos Bava Basra", "Ran", "Ran on Nedarim", "כתובות" -> the edition(s); null if no masechta is named.
+function tosEditions(ix, name) {
+  let s = String(name || '').trim();
+  const ran = TOS_RAN.test(s);
+  s = s.replace(TOS_RAN, '').replace(/^(tosafos|tosafot|tosfos|tosafoth|תוספות|תוס'?)(\s+on)?\s*/i, '').trim();
+  if (!s) return ran ? ix.editions.filter(e => e.commentary === 'Ran') : null;
+  const he = /[א-ת]/.test(s);
+  const k = he ? heKey(s) : skel(s);
+  const hit = ix.editions.filter(e => (he ? heKey(e.he) === k : [e.tractate, e.ashkenazi].some(n => skel(n) === k)));
+  return ran ? hit.filter(e => e.commentary === 'Ran') : hit;
+}
+
+// Parse a ref into {editions, ran, amud ("2a" or ''), dibbur ("2a:4:1" or null)}.
+function tosParseRef(ix, ref) {
+  let s = String(ref || '').trim().replace(/\s+/g, ' ');
+  let addr = '';
+  const m = s.match(/\s(\d+[ab](?:[:.]\d+(?:[:.]\d+)?)?)$/i);
+  if (m) { addr = m[1].toLowerCase().replace(/\./g, ':'); s = s.slice(0, m.index); }
+  else {
+    const h = s.match(/\s([א-ת"'׳״]+)\s*(ע["׳״']?[אב]|עמוד [אב]|[.:])$/);
+    if (h) { addr = `${gematria(h[1])}${/ב|:/.test(h[2]) ? 'b' : 'a'}`; s = s.slice(0, h.index); }
+  }
+  const eds = tosEditions(ix, s);
+  if (eds == null || !eds.length) throw new ToolError(`no Tosafos or Ran edition is named "${s}". Masechtos: ${ix.editions.filter(e => e.commentary !== 'Ran').map(e => e.ashkenazi).join(', ')}; and the Ran on Nedarim.`);
+  return { editions: eds, ran: TOS_RAN.test(s), amud: addr ? addr.split(':')[0] : '', dibbur: addr.includes(':') ? addr : null };
+}
+
+function tosListEditions(ix) {
+  const out = [`# Akiva Publishing bilingual Tosafos and Ran: ${ix.editions.length} editions`, ''];
+  for (const e of ix.editions) out.push(`- ${tosName(e)} (${e.he}): ${e.dhs} dibburim on ${e.amudim.length} amudim (${e.amudim[0][0]}–${e.amudim[e.amudim.length - 1][0]}), ${e.mefarshim} notes of the meforshim`);
+  out.push('', 'Read an amud with tosafos_get_text, e.g. "Shabbos 2a"; search with tosafos_search.');
+  return out.join('\n');
+}
+
+const tosStr = x => (typeof x === 'string' ? x : `${x?.ref || ''}: ${x?.text || ''}`);
+
+async function tosGetText({ ref, analysis = true, meforshim = true, max_chars = 40000 }) {
+  const ix = await tosIndex();
+  if (!ref || !String(ref).trim()) return tosListEditions(ix);
+  const pr = tosParseRef(ix, ref);
+  // "Nedarim 2a" means the Tosafos; "Ran Nedarim 2a" the Ran.
+  const eds = pr.ran ? pr.editions : pr.editions.filter(e => e.commentary !== 'Ran');
+  if (!pr.amud) {
+    const out = [];
+    for (const e of eds) out.push(`# ${tosName(e)} (${e.he}): ${e.dhs} dibburim`, e.amudim.map(([a, n]) => `${a} (${n})`).join(', '), '');
+    out.push(`Read an amud with tosafos_get_text, e.g. "${pr.ran ? 'Ran ' : ''}${eds[0].ashkenazi} ${eds[0].amudim[0][0]}".`);
+    return out.join('\n');
+  }
+  const out = []; let used = 0, stopped = null, found = 0;
+  for (const e of eds) {
+    const d = await tosLoad(`text/${e.slug}.json.gz`, 3);
+    const rows = d.rows.filter(r => r.a === pr.amud && (!pr.dibbur || r.r.endsWith(' ' + pr.dibbur)));
+    if (!rows.length) continue;
+    out.push(`# ${tosName(e)} ${pr.dibbur || pr.amud} — Akiva Publishing bilingual edition (${rows.length} dibbur${rows.length === 1 ? '' : 'im'})`, '');
+    for (const r of rows) {
+      const lines = [`## ${r.r}`, `**${r.h}**`, r.e || '', `Sefaria: ${r.t}${r.g ? ` · Gemara: ${r.g}` : ''}`];
+      if (analysis) for (const sec of r.s || []) {
+        lines.push('', `*${sec.type}*${sec.note ? ': ' + sec.note : ''}`);
+        for (const ph of sec.phrases || []) {
+          lines.push(`${ph.he} — ${ph.en}`);
+          for (const f of ph.footnotes || []) lines.push(`  [note] ${tosStr(f)}`);
+        }
+      }
+      if (meforshim && (r.m || []).length) lines.push('', 'Meforshim:', ...r.m.map(x => `- ${tosStr(x)}`));
+      const text = lines.join('\n') + '\n';
+      if (used + text.length > max_chars && found) { stopped = r.r; break; }
+      out.push(text); used += text.length; found++;
+    }
+    if (stopped) break;
+  }
+  if (!found) throw new ToolError(`no dibbur at "${ref}". ${eds.map(e => `${tosName(e)} runs ${e.amudim[0][0]}–${e.amudim[e.amudim.length - 1][0]}`).join('; ')}; give the masechta alone to list its amudim.`);
+  if (stopped) out.push(`… stopped at the length limit. Continue with ref "${stopped}", raise max_chars, or set analysis false.`);
+  out.push('The English and the analysis are the edition\'s own; quote and cite the Tosafos (or Ran) itself by its ref.');
+  return out.join('\n');
+}
+
+function tosQuery(q, loose) {
+  const fix = x => { let n = norm(x, 'exact').trim(); if (loose) n = n.replace(/[וי]/g, '').replace(/ +/g, ' ').trim(); return n; };
+  const all = [], not = [];
+  String(q).replace(/"([^"]+)"|(\S+)/g, (_, ph, w) => {
+    if (ph) { const n = fix(ph); if (n) all.push(n); }
+    else if (w.startsWith('-') && w.length > 1) { const n = fix(w.slice(1)); if (n) not.push(n); }
+    else { const n = fix(w); if (n) all.push(...n.split(' ')); }
+    return '';
+  });
+  return { all, not };
+}
+
+async function tosSearch({ query, masechta, include_meforshim = false, spelling = 'exact', offset = 0, limit = 12 }) {
+  const ix = await tosIndex();
+  const loose = spelling === 'loose';
+  const q = tosQuery(query, loose);
+  if (!q.all.length) throw new ToolError('give at least one word to search for.');
+  let eds = ix.editions;
+  if (masechta) {
+    eds = tosEditions(ix, masechta) || [];
+    if (!eds.length) throw new ToolError(`no masechta is named "${masechta}". Masechtos: ${ix.editions.filter(e => e.commentary !== 'Ran').map(e => e.ashkenazi).join(', ')}; or "Ran".`);
+  }
+  const strip = x => x.replace(/[וי]/g, '').replace(/ +/g, ' ');
+  const hits = []; let total = 0;
+  for (const e of eds) {
+    const rows = await tosLoad(`search/${e.slug}.json.gz`, 6);
+    for (const r of rows) {
+      let main = r[4], mf = include_meforshim ? r[5] : '';
+      if (loose) { main = strip(main); if (mf) mf = strip(mf); }
+      const hay = mf ? main + mf : main;
+      if (!q.all.every(w => hay.includes(w)) || q.not.some(w => hay.includes(w))) continue;
+      total++;
+      if (hits.length < offset + limit) hits.push({ r, inMain: q.all.every(w => main.includes(w)) });
+    }
+  }
+  const where = masechta ? eds.map(tosName).join(', ') : 'Tosafos or the Ran';
+  if (!total) return `No dibbur in ${where} has all of: ${query}.${loose ? '' : ' Try spelling "loose".'}${include_meforshim ? '' : ' Try include_meforshim true.'}`;
+  const page = hits.slice(offset, offset + limit);
+  const out = [`# ${where}: "${query}"`, `${total} dibbur${total === 1 ? '' : 'im'}; showing ${offset + 1}–${offset + page.length}${total > offset + limit ? ` (more: offset ${offset + limit})` : ''}.`, ''];
+  for (const { r, inMain } of page) out.push(`- ${r[0]} — ${r[2]}${r[3] ? ` — ${r[3]}` : ''}${inMain ? '' : ' (found in the meforshim\'s notes)'}`);
+  out.push('', 'Open a dibbur (its ref as listed) or its whole amud with tosafos_get_text.');
+  return out.join('\n');
+}
+
+// One line for mafteach_lookup_source on a Bavli daf: the Tosafos (and Ran) on it in the edition; '' when none.
+async function tosOnDaf(title, addr) {
+  try {
+    const ix = await tosIndex();
+    const m = String(addr).match(/^(\d+)([ab])?$/); if (!m) return '';
+    const he = /[א-ת]/.test(title), k = he ? heKey(title) : skel(String(title).replace(/^(Talmud Bavli|Bavli)\s+/i, ''));
+    const eds = ix.editions.filter(e => (he ? heKey(e.he) === k : [e.tractate, e.ashkenazi].some(n => skel(n) === k)));
+    const parts = [];
+    for (const e of eds) {
+      const n = e.amudim.filter(([a]) => (m[2] ? a === m[1] + m[2] : a === m[1] + 'a' || a === m[1] + 'b')).reduce((t, [, k]) => t + k, 0);
+      if (n) parts.push(`${n} dibbur${n === 1 ? '' : 'im'} of ${e.commentary === 'Ran' ? 'the Ran' : 'Tosafos'}`);
+    }
+    if (!parts.length) return '';
+    const t = eds.find(e => e.commentary !== 'Ran') || eds[0];
+    return `Akiva Publishing's bilingual Tosafos and Ran: ${parts.join(' and ')} on ${title} ${addr}; read them with tosafos_get_text "${t.commentary === 'Ran' ? 'Ran ' : ''}${t.ashkenazi} ${m[2] ? addr : m[1] + 'a'}".`;
+  } catch { return ''; }
+}
+
 const HANDLERS = {
+  tosafos_search: tosSearch,
+  tosafos_get_text: tosGetText,
   mafteach_faq: faqTool,
   kisvei_meaning_search: meaningTool,
   mafteach_study: study,
