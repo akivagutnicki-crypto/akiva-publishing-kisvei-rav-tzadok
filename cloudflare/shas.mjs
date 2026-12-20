@@ -36,7 +36,7 @@ async function getData(path, { big = false } = {}) {
   const p = (async () => {
     let r;
     for (let i = 0; i < 4; i++) {            // GitHub Pages answers 429/5xx now and then; wait and retry
-      r = await fetch(`${ORIGIN}/${path}`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+      r = await fetch(`${ORIGIN}/${path}`, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 3600, 404: 60, '500-599': 0 } }, ...(i ? { cache: 'no-store' } : {}) });
       if (r.status !== 429 && r.status < 500) break;
       await new Promise(ok => setTimeout(ok, 400 * (i + 1)));
     }
