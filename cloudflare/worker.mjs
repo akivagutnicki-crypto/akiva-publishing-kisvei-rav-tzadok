@@ -8,6 +8,7 @@ import audio, { AUDIO_PATH } from './audio.mjs';
 import unified, { handlesUnifiedPath } from './unified.mjs';
 export { SoferKeyStore } from './unified.mjs';
 import studio from './studio.mjs';
+import shasMcp from './shas.mjs';
 export { SeferStudioSession } from './studio.mjs';
 
 async function health(env) {
@@ -159,6 +160,8 @@ export default {
     if (pathname.startsWith('/audio-files/')) return audioFile(request, env);
     if (pathname === PROVIDER_OCR_PATH) return providerOcr.fetch(request, env);
     if (pathname === '/sefer-studio-api/ocr') return ocr.fetch(request, env);
+    // The Shas & Halachah Library app's own connector (reads that app's published data)
+    if (pathname === '/shas-mcp' || pathname === '/shas-mcp/') return shasMcp(request, env);
     if (pathname === '/health' && request.method === 'GET') return health(env);
     if (pathname === '/ask' || pathname === '/ask/') return ask(request, env);
     if (pathname === '/search' || pathname === '/search/') return searchMeaning(request, env);
