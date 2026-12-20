@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 REPO = 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok'
@@ -75,11 +76,21 @@ def inventory(root):
 
 
 def live_digest(name):
-    url = PUBLIC + name + ('&' if '?' in name else '?') + 'new_books_check=' + str(time.time_ns())
-    request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        assert response.status == 200
-        return hashlib.sha256(response.read()).hexdigest()
+    # GitHub Pages sometimes answers 403 (rate limit), 429 or 5xx for a moment: retry those with a growing pause.
+    for attempt in range(8):
+        url = PUBLIC + name + ('&' if '?' in name else '?') + 'new_books_check=' + str(time.time_ns())
+        request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                assert response.status == 200
+                return hashlib.sha256(response.read()).hexdigest()
+        except urllib.error.HTTPError as error:
+            if error.code not in (403, 429, 500, 502, 503, 504) or attempt == 7:
+                raise
+        except urllib.error.URLError:
+            if attempt == 7:
+                raise
+        time.sleep(15 * (attempt + 1))
 
 
 def guard(state):

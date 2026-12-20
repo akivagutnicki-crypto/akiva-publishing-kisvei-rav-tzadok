@@ -7,6 +7,7 @@ on:
       - sources/akiva/tosafos/**
       - scripts/build-tosafos-mcp.mjs
       - scripts/test-tosafos-mcp.mjs
+      - scripts/new-books-release.py
       - .github/workflows/tosafos-mcp-release.yml
 permissions:
   contents: read
