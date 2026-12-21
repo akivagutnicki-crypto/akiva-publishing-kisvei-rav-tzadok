@@ -376,7 +376,7 @@ async function talmudGet(a) {
   const R = await parseTalmudRef(a.ref);
   const d = await getData(`data/texts/${R.pack}/${R.chunk}.json.gz`);
   if (!d) throw new ToolError(`${R.title} ${R.chunk.replace('-', ':')} is not in the library${R.b ? ` (it has ${R.b.ch[0]}–${R.b.ch.at(-1)})` : ''}.`);
-  const inc = new Set(a.include || ['halachah']);
+  const inc = new Set(a.include || ['halachah', 'rashi_tosafos']);
   const x = (inc.has('commentaries') || inc.has('links') || inc.has('halachah')) ? await getData(`data/x/${R.pack}/${R.chunk}.json.gz`) : null;
   const segs = d.s.map((s, i) => [i + 1, s]).filter(([i]) => !R.seg || i === R.seg);
   if (!segs.length) throw new ToolError(`${R.title} ${R.chunk} has ${d.s.length} segments.`);
@@ -384,6 +384,16 @@ async function talmudGet(a) {
   const out = [`# ${R.title} ${disp}${R.seg ? ':' + R.seg : ''}`, `App: ${APP()}/t/${R.pack}/${R.chunk}${R.seg ? '/' + R.seg : ''}`, d.l ? `Text: ${d.l}` : '', ''];
   const hBySeg = {};
   for (const h of x?.h || []) (hBySeg[h[0]] = hBySeg[h[0]] || []).push(h);
+  // Akiva Publishing's Rashi, Tosafos and Ran on this amud, by Gemara line
+  const cBySeg = {};
+  if (R.kind === 'bavli' && inc.has('rashi_tosafos')) {
+    const ti = await tosIndex();
+    const eds = ti.editions.filter(e => e.p === R.pack && e.amudim.some(z => z[0] === R.chunk)).sort((p, q) => (q.k === 'rashi') - (p.k === 'rashi'));
+    for (const e of eds) {
+      const f = await getData(`data/tos/${e.e}/${R.chunk}.json.gz`);
+      (f?.d || []).forEach((d, i) => { if (d.l) (cBySeg[d.l] = cBySeg[d.l] || []).push([e, i, d]); });
+    }
+  }
   for (const [i, s] of segs) {
     const [he, en] = Array.isArray(s) ? s : [s, ''];
     out.push(`[${i}] ${a.format === 'english' ? '' : stripTags(he)}`);
@@ -395,6 +405,7 @@ async function talmudGet(a) {
         out.push(`    ↳ cited in ${await halachahRef(h[3], h[4], String(h[5]), h[6])}${h[9] === '1' || h[11] === 'n' ? ' (in a note)' : ''} → ${readLink(h[4], h[3], String(h[5]), h[6])}`);
       }
     }
+    for (const [e, k, d] of cBySeg[i] || []) out.push(`    ↳ ${KN(e)}, dibbur ${k + 1}: ${stripTags(d.h)} — ${stripTags(d.e)} [${d.r}] → ${APP()}/${e.k === 'rashi' ? 'rashi' : 'tosafos'}/${e.e}/${R.chunk}/${k + 1} (read it with tosafos_read "${e.k === 'rashi' ? 'Rashi ' : e.k === 'ran' ? 'Ran ' : ''}${R.title} ${R.chunk}:${k + 1}")`);
     if (inc.has('commentaries') && x?.c?.[i]) for (const [name, ref, texts] of x.c[i]) out.push(`    • ${name} [${ref}]: ${stripTags((texts || []).join(' '))}`);
     if (inc.has('links') && x?.l?.[i]) out.push(`    links: ${x.l[i].map(l => `${l[1]} (${l[0]})`).join('; ')}`);
   }
@@ -631,10 +642,10 @@ const TOOLS = [
       ref: S('string', 'As in halachah_get_text.'), work: S('string', 'Work.'), section: S('string', 'Section.'), siman: S('string', 'Siman.'),
       seif: S('string', 'Se\'if.'), seif_katan: S('string', 'Se\'if katan.'), os: S('string', 'Os.'), max_chars: S('integer', 'Most characters (default 30000).') } } },
   { name: 'talmud_get_text', title: 'Read the Gemara, Yerushalmi or Rambam',
-    description: 'Read an amud of the Bavli, a halachah of the Yerushalmi, a perek of the Rambam (or a Mishnah or Tanach chapter): numbered lines, Hebrew/Aramaic with English, and under each line the halachah works in the library that cite it (with app links). Optionally the commentaries on each line (Rashi, Tosafos, Rashba, Ritva, Penei Yehoshua, Maharsha, Steinsaltz…) and the links (halachah, midrash, parallels). Examples: {"ref": "Berachos 2a"}, {"ref": "Shabbos 31a:5", "include": ["halachah", "commentaries"]}, {"ref": "Yerushalmi Berachos 1:1"}, {"ref": "Rambam Hilchos Shabbos 1:1"}.',
+    description: 'Read an amud of the Bavli, a halachah of the Yerushalmi, a perek of the Rambam (or a Mishnah or Tanach chapter): numbered lines, Hebrew/Aramaic with English, and under each line Akiva Publishing\'s interlinear Rashi, Tosafos and Ran on it and the halachah works in the library that cite it (with app links). Optionally the commentaries on each line (Rashi, Tosafos, Rashba, Ritva, Penei Yehoshua, Maharsha, Steinsaltz…) and the links (halachah, midrash, parallels). Examples: {"ref": "Berachos 2a"}, {"ref": "Shabbos 31a:5", "include": ["halachah", "commentaries"]}, {"ref": "Yerushalmi Berachos 1:1"}, {"ref": "Rambam Hilchos Shabbos 1:1"}.',
     inputSchema: { type: 'object', required: ['ref'], properties: {
       ref: S('string', 'Masechta and amud (":line" for one line); "Yerushalmi X perek:halachah"; "Rambam Hilchos X perek:halachah"; "Mishnah X perek:mishnah"; a Tanach chapter.'),
-      include: S('array', 'Extras per line: "halachah" (default), "commentaries", "links".', { items: { type: 'string', enum: ['halachah', 'commentaries', 'links'] } }),
+      include: S('array', 'Extras per line: "halachah" and "rashi_tosafos" (default: Akiva Publishing\'s interlinear Rashi, Tosafos and Ran on the line), "commentaries" (Sefaria\'s), "links".', { items: { type: 'string', enum: ['halachah', 'rashi_tosafos', 'commentaries', 'links'] } }),
       format: S('string', 'both (default), hebrew or english.', { enum: ['both', 'hebrew', 'english'] }),
       max_chars: S('integer', 'Most characters (default 30000).') } } },
   { name: 'find_source_in_halachah', title: 'Where the halachah works cite a source',
