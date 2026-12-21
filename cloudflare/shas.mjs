@@ -22,7 +22,7 @@ const DEFAULT_ORIGIN = 'https://akivagutnicki-crypto.github.io/akiva-halachah-li
 let ORIGIN = DEFAULT_ORIGIN;
 const APP = () => `${DEFAULT_ORIGIN}/#`;
 
-const INSTRUCTIONS = `The Shas & Halachah Library: Akiva Publishing's app for halachah and the Gemara. It holds the Shulchan Aruch (interlinear, with Rema and a se'if-by-se'if digest), Mishnah Berurah (with Biur Halachah and Sha'ar HaTziyun), Aruch HaShulchan, Shulchan Aruch HaRav, Kaf HaChaim and Aruch HaShulchan HeAtid, each in Hebrew phrase by phrase with English and footnotes that quote their sources, plus Be'er HaGolah; the Talmud Bavli, Yerushalmi and the Rambam's Mishneh Torah with commentaries and links; and Akiva Publishing's bilingual Tosafos on Shas, the Ran on Nedarim and Rashi (Berachos).
+const INSTRUCTIONS = `The Shas & Halachah Library: Akiva Publishing's app for halachah and the Gemara. It holds the Shulchan Aruch (interlinear, with Rema and a se'if-by-se'if digest), Mishnah Berurah (with Biur Halachah and Sha'ar HaTziyun), Aruch HaShulchan, Shulchan Aruch HaRav, Kaf HaChaim and Aruch HaShulchan HeAtid, each in Hebrew phrase by phrase with English and footnotes that quote their sources, plus Be'er HaGolah; the Talmud Bavli, Yerushalmi and the Rambam's Mishneh Torah with commentaries and links; and Akiva Publishing's bilingual Tosafos on Shas, the Ran on Nedarim, Rashi (Berachos, Shabbos, Eruvin, Pesachim, Kiddushin) and the Rashbam on Pesachim.
 How to use: library_search finds words (Hebrew without nikkud, or English) and gives refs; halachah_get_text reads a siman or se'if ("Mishnah Berurah 1:4", "Shulchan Aruch OC 1:1", "Aruch HaShulchan YD 240:3", "Kaf HaChaim 1:5" = os 5); halachah_connections shows the same halachah in the other works and its sources; talmud_get_text reads a daf ("Berachos 2a", "Shabbos 31a:5", "Yerushalmi Berachos 1:1", "Rambam Hilchos Shabbos 1:1") with the halachah works that cite each line; find_source_in_halachah lists where the halachah works cite a daf, Mishnah, Rambam, pasuk or se'if; tosafos_read reads Tosafos or the Ran on an amud. Ashkenazi and Sefaria spellings both work.
 Quote the text exactly as returned and give the ref and the app link. The English and the notes are the edition's own: cite the sefer itself.`;
 
@@ -388,7 +388,7 @@ async function talmudGet(a) {
   const cBySeg = {};
   if (R.kind === 'bavli' && inc.has('rashi_tosafos')) {
     const ti = await tosIndex();
-    const eds = ti.editions.filter(e => e.p === R.pack && e.amudim.some(z => z[0] === R.chunk)).sort((p, q) => (q.k === 'rashi') - (p.k === 'rashi'));
+    const eds = ti.editions.filter(e => e.p === R.pack && e.amudim.some(z => z[0] === R.chunk)).sort((p, q) => (SECT(q) === 'rashi') - (SECT(p) === 'rashi'));
     for (const e of eds) {
       const f = await getData(`data/tos/${e.e}/${R.chunk}.json.gz`);
       (f?.d || []).forEach((d, i) => { if (d.l) (cBySeg[d.l] = cBySeg[d.l] || []).push([e, i, d]); });
@@ -398,7 +398,7 @@ async function talmudGet(a) {
     const [he, en] = Array.isArray(s) ? s : [s, ''];
     out.push(`[${i}] ${a.format === 'english' ? '' : stripTags(he)}`);
     if (en && a.format !== 'hebrew') out.push(`    ${stripTags(en)}`);
-    for (const [e, k, d] of cBySeg[i] || []) out.push(`    ↳ ${KN(e)}, dibbur ${k + 1}: ${stripTags(d.h)} — ${stripTags(d.e)} [${d.r}] → ${APP()}/${e.k === 'rashi' ? 'rashi' : 'tosafos'}/${e.e}/${R.chunk}/${k + 1} (read it with tosafos_read "${e.k === 'rashi' ? 'Rashi ' : e.k === 'ran' ? 'Ran ' : ''}${R.title} ${R.chunk}:${k + 1}")`);
+    for (const [e, k, d] of cBySeg[i] || []) out.push(`    ↳ ${KN(e)}, dibbur ${k + 1}: ${stripTags(d.h)} — ${stripTags(d.e)} [${d.r}] → ${APP()}/${SECT(e)}/${e.e}/${R.chunk}/${k + 1} (read it with tosafos_read "${e.k === 'tos' ? '' : KN(e) + ' '}${R.title} ${R.chunk}:${k + 1}")`);
     if (inc.has('halachah') && hBySeg[i]) {
       const seen = new Set();
       for (const h of hBySeg[i]) {
@@ -428,10 +428,10 @@ async function findSource(a) {
       key = h.sub ? `${h.siman}:${h.sub}` : h.siman;
     }
   } catch { /* not a halachah ref */ }
-  const cm = !book && ref.match(/^(tosafos|tosafot|tosfos|rashi|ran)\s+(?:on\s+)?(.+)$/i);
+  const cm = !book && ref.match(/^(tosafos|tosafot|tosfos|rashbam|rashi|ran)\s+(?:on\s+)?(.+)$/i);
   if (cm) {             // a commentary on the Gemara: "Rashi on Berachos 24a", "Tosafos Shabbos 2a"
     const R = await parseTalmudRef(cm[2]);
-    const pre = { rashi: 'Rashi', ran: 'Ran' }[cm[1].toLowerCase()] || 'Tosafot';
+    const pre = { rashi: 'Rashi', ran: 'Ran', rashbam: 'Rashbam' }[cm[1].toLowerCase()] || 'Tosafot';
     cat = 'meforshim'; book = Object.entries(ix.meforshim).find(([k]) => k === `${pre} on ${R.sefaria}`); key = R.chunk;
   }
   if (!book) {
@@ -461,24 +461,25 @@ async function findSource(a) {
 
 // ---- Tosafos, the Ran and Rashi
 
-const KN = e => e.k === 'ran' ? 'Ran' : e.k === 'rashi' ? 'Rashi' : 'Tosafos';
+const KN = e => e.k === 'ran' ? 'Ran' : e.k === 'rashi' ? 'Rashi' : e.k === 'rashbam' ? 'Rashbam' : 'Tosafos';
+const SECT = e => e && (e.k === 'rashi' || e.k === 'rashbam') ? 'rashi' : 'tosafos';
 
 async function tosafosRead(a) {
   const ti = await tosIndex();
   let s = norm(a.ref || '').trim();
-  const kind = /^ran\b/.test(s) ? 'ran' : /^rashi\b/.test(s) ? 'rashi' : 'tos';
-  s = s.replace(/^(tosafos|tosafot|tosfos|tos\.|ran|rashi)\s+(on\s+)?/, '');
+  const kind = /^ran\b/.test(s) ? 'ran' : /^rashbam\b/.test(s) ? 'rashbam' : /^rashi\b/.test(s) ? 'rashi' : 'tos';
+  s = s.replace(/^(tosafos|tosafot|tosfos|tos\.|ran|rashbam|rashi)\s+(on\s+)?/, '');
   const m = s.match(/^(.+?)\s+(\d+[ab])(?:[:.](\d+))?/);
   if (!m) throw new ToolError('Give an amud: "Shabbos 2a", "Tosafos Bava Basra 2a:3" (the third dibbur), "Ran Nedarim 2a".');
   const t = await toc();
   const b = t.find(x => x.k === 'bavli' && (skel(x.t) === skel(m[1]) || skel(x.n) === skel(m[1])));
-  const eds = ti.editions.filter(e => (b ? e.p === b.p || skel(e.n) === skel(b.n) : skel(e.n) === skel(m[1])) && (kind === 'tos' ? e.k !== 'rashi' : e.k === kind));
+  const eds = ti.editions.filter(e => (b ? e.p === b.p || skel(e.n) === skel(b.n) : skel(e.n) === skel(m[1])) && (kind === 'tos' ? !['rashi', 'rashbam'].includes(e.k) : e.k === kind));
   const e = eds.find(x => x.k === kind) || eds[0];
   if (!e) throw new ToolError(`No Tosafos edition for "${m[1]}". List them with library_contents {"kind": "tosafos"}.`);
   const d = await getData(`data/tos/${e.e}/${m[2]}.json.gz`);
   if (!d) throw new ToolError(`${KN(e)} on ${e.n} has nothing on ${m[2]}.`);
   const only = m[3] ? +m[3] : null;
-  const out = [`# ${KN(e)} on ${e.n} ${m[2]}${only ? ' — dibbur ' + only : ''} (${d.d.length} dibburim)`, `App: ${APP()}/${e.k === 'rashi' ? 'rashi' : 'tosafos'}/${e.e}/${m[2]}${only ? '/' + only : ''}`, ''];
+  const out = [`# ${KN(e)} on ${e.n} ${m[2]}${only ? ' — dibbur ' + only : ''} (${d.d.length} dibburim)`, `App: ${APP()}/${SECT(e)}/${e.e}/${m[2]}${only ? '/' + only : ''}`, ''];
   for (const [i, x] of d.d.entries()) {
     if (only && i + 1 !== only) continue;
     out.push(`## ${i + 1}. ${stripTags(x.h)} — ${stripTags(x.e)}`, `Ref: ${x.r}${x.l ? ` · on Gemara line ${x.l}` : ''}`);
@@ -608,7 +609,7 @@ async function search(a) {
     } else {
       const [ed, amud, i, ref, he, en] = r;
       const e = tIx.editions.find(x => x.e === ed);
-      out.push(`- ${KN(e || {})} on ${e?.n || ed} ${amud}, dibbur ${i + 1}: ${he} — ${en.slice(0, 120)} [${ref}] → ${APP()}/${e?.k === 'rashi' ? 'rashi' : 'tosafos'}/${ed}/${amud}/${i + 1}`);
+      out.push(`- ${KN(e || {})} on ${e?.n || ed} ${amud}, dibbur ${i + 1}: ${he} — ${en.slice(0, 120)} [${ref}] → ${APP()}/${SECT(e)}/${ed}/${amud}/${i + 1}`);
       const th = terms.find(t => t.he), te = terms.find(t => !t.he);
       if (th && !heKey(he, loose).includes(th.k)) out.push(`  ${snip(r[7], true)}`);
       if (te && !enKey(en).includes(te.k)) out.push(`  ${snip(r[6], false)}`);
@@ -658,9 +659,9 @@ const TOOLS = [
     description: 'The Mafteach: every place the Shulchan Aruch, Mishnah Berurah, Aruch HaShulchan, Shulchan Aruch HaRav, Kaf HaChaim and HeAtid in the library cite a daf, Rashi or Tosafos on a daf ("Rashi on Berachos 24a", "Tosafos Shabbos 2a"), a Yerushalmi, a Mishnah, a Rambam, a pasuk, a se\'if of the Shulchan Aruch or the Aruch HaShulchan; "(in a note)" marks a citation in the edition\'s footnotes. Examples: {"ref": "Berachos 2a"}, {"ref": "Rambam Hilchos Shabbos 1:1"}, {"ref": "Mishnah Berachos 1:1"}, {"ref": "Genesis 1:1"}, {"ref": "Shulchan Aruch OC 1:1"}.',
     inputSchema: { type: 'object', required: ['ref'], properties: { ref: S('string', 'The source.'), limit: S('integer', 'Most places per work (default 60).') } } },
   { name: 'tosafos_read', title: 'Read Tosafos, the Ran or Rashi',
-    description: 'Akiva Publishing\'s bilingual Tosafos on Shas (36 masechtos), the Ran on Nedarim and Rashi (Berachos so far), as in the app (start the ref with "Rashi" for Rashi: its Gemara Background, Elucidation and words phrase by phrase): each dibbur hamaschil in Hebrew and English, its Gemara line, its Gemara Intro, Summary and labelled steps (Kasha, Teirutz…) phrase by phrase with footnotes, and the meforshim. Examples: {"ref": "Shabbos 2a"}, {"ref": "Bava Basra 2a:3"} (the third dibbur), {"ref": "Ran Nedarim 2a"}, {"ref": "Kiddushin 2a", "summary_only": true}.',
+    description: 'Akiva Publishing\'s bilingual Tosafos on Shas (36 masechtos), the Ran on Nedarim, Rashi and the Rashbam (Pesachim perek 10), as in the app (start the ref with "Rashi" for Rashi: its Gemara Background, Elucidation and words phrase by phrase): each dibbur hamaschil in Hebrew and English, its Gemara line, its Gemara Intro, Summary and labelled steps (Kasha, Teirutz…) phrase by phrase with footnotes, and the meforshim. Examples: {"ref": "Shabbos 2a"}, {"ref": "Bava Basra 2a:3"} (the third dibbur), {"ref": "Ran Nedarim 2a"}, {"ref": "Kiddushin 2a", "summary_only": true}.',
     inputSchema: { type: 'object', required: ['ref'], properties: {
-      ref: S('string', 'Masechta and amud, ":n" for the n-th dibbur; start with "Ran" for the Ran on Nedarim, "Rashi" for Rashi.'),
+      ref: S('string', 'Masechta and amud, ":n" for the n-th dibbur; start with "Ran" for the Ran on Nedarim, "Rashi" for Rashi, "Rashbam" for the Rashbam.'),
       summary_only: S('boolean', 'Only each dibbur\'s heading and Summary.'), include_notes: S('boolean', 'Include the footnotes and meforshim (default true).'),
       max_chars: S('integer', 'Most characters (default 30000).') } } },
   { name: 'library_search', title: 'Search the library',
