@@ -468,7 +468,7 @@ async function tosafosRead(a) {
     if (a.summary_only) { const sm = (x.s || []).find(z => /summary/i.test(z[0])); if (sm) out.push(`${sm[0]}: ${stripTags(sm[1])}`); out.push(''); continue; }
     const fns = new Set();
     for (const [type, note, phrases] of x.s || []) {
-      out.push(`**${type}**${note ? ': ' + stripTags(note) : ''}`);
+      if (type || note) out.push(`${type ? `**${type}**` : ''}${note ? (type ? ': ' : '') + stripTags(note) : ''}`);
       if (phrases?.length) out.push(phrases.map(p => { (p[2] || []).forEach(f => fns.add(f)); return `${stripTags(p[0])} — ${stripTags(p[1])}${p[2]?.length ? `[${p[2].join(',')}]` : ''}`; }).join(' · '));
     }
     if (a.include_notes !== false) {
