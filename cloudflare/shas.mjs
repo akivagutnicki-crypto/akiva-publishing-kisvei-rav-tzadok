@@ -428,6 +428,12 @@ async function findSource(a) {
       key = h.sub ? `${h.siman}:${h.sub}` : h.siman;
     }
   } catch { /* not a halachah ref */ }
+  const cm = !book && ref.match(/^(tosafos|tosafot|tosfos|rashi|ran)\s+(?:on\s+)?(.+)$/i);
+  if (cm) {             // a commentary on the Gemara: "Rashi on Berachos 24a", "Tosafos Shabbos 2a"
+    const R = await parseTalmudRef(cm[2]);
+    const pre = { rashi: 'Rashi', ran: 'Ran' }[cm[1].toLowerCase()] || 'Tosafot';
+    cat = 'meforshim'; book = Object.entries(ix.meforshim).find(([k]) => k === `${pre} on ${R.sefaria}`); key = R.chunk;
+  }
   if (!book) {
     const R = await parseTalmudRef(ref);
     cat = R.kind;
@@ -649,7 +655,7 @@ const TOOLS = [
       format: S('string', 'both (default), hebrew or english.', { enum: ['both', 'hebrew', 'english'] }),
       max_chars: S('integer', 'Most characters (default 30000).') } } },
   { name: 'find_source_in_halachah', title: 'Where the halachah works cite a source',
-    description: 'The Mafteach: every place the Shulchan Aruch, Mishnah Berurah, Aruch HaShulchan, Shulchan Aruch HaRav, Kaf HaChaim and HeAtid in the library cite a daf, a Yerushalmi, a Mishnah, a Rambam, a pasuk, a se\'if of the Shulchan Aruch or the Aruch HaShulchan; "(in a note)" marks a citation in the edition\'s footnotes. Examples: {"ref": "Berachos 2a"}, {"ref": "Rambam Hilchos Shabbos 1:1"}, {"ref": "Mishnah Berachos 1:1"}, {"ref": "Genesis 1:1"}, {"ref": "Shulchan Aruch OC 1:1"}.',
+    description: 'The Mafteach: every place the Shulchan Aruch, Mishnah Berurah, Aruch HaShulchan, Shulchan Aruch HaRav, Kaf HaChaim and HeAtid in the library cite a daf, Rashi or Tosafos on a daf ("Rashi on Berachos 24a", "Tosafos Shabbos 2a"), a Yerushalmi, a Mishnah, a Rambam, a pasuk, a se\'if of the Shulchan Aruch or the Aruch HaShulchan; "(in a note)" marks a citation in the edition\'s footnotes. Examples: {"ref": "Berachos 2a"}, {"ref": "Rambam Hilchos Shabbos 1:1"}, {"ref": "Mishnah Berachos 1:1"}, {"ref": "Genesis 1:1"}, {"ref": "Shulchan Aruch OC 1:1"}.',
     inputSchema: { type: 'object', required: ['ref'], properties: { ref: S('string', 'The source.'), limit: S('integer', 'Most places per work (default 60).') } } },
   { name: 'tosafos_read', title: 'Read Tosafos, the Ran or Rashi',
     description: 'Akiva Publishing\'s bilingual Tosafos on Shas (36 masechtos), the Ran on Nedarim and Rashi (Berachos so far), as in the app (start the ref with "Rashi" for Rashi: its Gemara Background, Elucidation and words phrase by phrase): each dibbur hamaschil in Hebrew and English, its Gemara line, its Gemara Intro, Summary and labelled steps (Kasha, Teirutz…) phrase by phrase with footnotes, and the meforshim. Examples: {"ref": "Shabbos 2a"}, {"ref": "Bava Basra 2a:3"} (the third dibbur), {"ref": "Ran Nedarim 2a"}, {"ref": "Kiddushin 2a", "summary_only": true}.',
