@@ -398,6 +398,7 @@ async function talmudGet(a) {
     const [he, en] = Array.isArray(s) ? s : [s, ''];
     out.push(`[${i}] ${a.format === 'english' ? '' : stripTags(he)}`);
     if (en && a.format !== 'hebrew') out.push(`    ${stripTags(en)}`);
+    for (const [e, k, d] of cBySeg[i] || []) out.push(`    ↳ ${KN(e)}, dibbur ${k + 1}: ${stripTags(d.h)} — ${stripTags(d.e)} [${d.r}] → ${APP()}/${e.k === 'rashi' ? 'rashi' : 'tosafos'}/${e.e}/${R.chunk}/${k + 1} (read it with tosafos_read "${e.k === 'rashi' ? 'Rashi ' : e.k === 'ran' ? 'Ran ' : ''}${R.title} ${R.chunk}:${k + 1}")`);
     if (inc.has('halachah') && hBySeg[i]) {
       const seen = new Set();
       for (const h of hBySeg[i]) {
@@ -405,7 +406,6 @@ async function talmudGet(a) {
         out.push(`    ↳ cited in ${await halachahRef(h[3], h[4], String(h[5]), h[6])}${h[9] === '1' || h[11] === 'n' ? ' (in a note)' : ''} → ${readLink(h[4], h[3], String(h[5]), h[6])}`);
       }
     }
-    for (const [e, k, d] of cBySeg[i] || []) out.push(`    ↳ ${KN(e)}, dibbur ${k + 1}: ${stripTags(d.h)} — ${stripTags(d.e)} [${d.r}] → ${APP()}/${e.k === 'rashi' ? 'rashi' : 'tosafos'}/${e.e}/${R.chunk}/${k + 1} (read it with tosafos_read "${e.k === 'rashi' ? 'Rashi ' : e.k === 'ran' ? 'Ran ' : ''}${R.title} ${R.chunk}:${k + 1}")`);
     if (inc.has('commentaries') && x?.c?.[i]) for (const [name, ref, texts] of x.c[i]) out.push(`    • ${name} [${ref}]: ${stripTags((texts || []).join(' '))}`);
     if (inc.has('links') && x?.l?.[i]) out.push(`    links: ${x.l[i].map(l => `${l[1]} (${l[0]})`).join('; ')}`);
   }
