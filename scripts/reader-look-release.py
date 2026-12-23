@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261222c'
+MARK = NAME + '-20261222d'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),
@@ -24,6 +24,7 @@ CARDS = {   # section class: (folder, picture description, which part stays in v
 FILES = [f'library/blog/{slug}/home-card.jpg' for slug, *_ in CARDS.values()]
 CSS = 'library/reader-look.css'
 START, END = '/* reader-look:start */', '/* reader-look:end */'
+TC, TC_END = '/* torahcloud-panel:start */', '/* torahcloud-panel:end */'     # TorahCloud's translations in the source panel (their pilot API)
 FONTS = '<link id="reader-look-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">'
 release.allowed = lambda: {'library/index.html', 'library/sw.js', CSS} | set(FILES)
 # The picture sits beside the text as on the earlier weekly cards, and above it on a phone.
@@ -55,9 +56,11 @@ def patch(lib):
     if START in s: s = s[:s.index(START)] + code + s[s.index(END) + len(END) + 1:]
     else:
         i = s.index('/* The Android wrapper intentionally blocks third-party cookies.'); j = s.index('\n})();\n</script>', i); s = s[:j + 1] + code + s[j + 1:]
+    if TC in s: s = s[:s.index(TC)] + s[s.index(TC_END) + len(TC_END) + 1:]
+    k = s.index(END) + len(END) + 1; s = s[:k] + TC + '\n' + Path('dist/library/torahcloud-panel.js').read_text().strip() + '\n' + TC_END + '\n' + s[k:]
     link = f'{FONTS}\n<link id="reader-look-css" rel="stylesheet" href="reader-look.css?v={MARK}">'
     s = re.sub(r'<link id="reader-look-(?:fonts|css)"[^>]*>\n?', '', s); assert s.count('</head>') == 1; s = s.replace('</head>', link + '\n</head>', 1)
-    assert s.count(START) == s.count(END) == s.count('id="reader-look-css"') == 1
+    assert s.count(START) == s.count(END) == s.count('id="reader-look-css"') == s.count(TC) == s.count(TC_END) == 1
     page.write_text(s)
     sw = lib / 'sw.js'; s = sw.read_text()
     if MARK not in s:

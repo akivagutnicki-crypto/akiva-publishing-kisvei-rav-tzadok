@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Browser test of the reader look on a complete site folder: test-reader-look.py <site> [pictures folder]"""
 import functools, http.server, os, sys, threading
+from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright
 SITE, SHOTS = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE)); threading.Thread(target=server.serve_forever, daemon=True).start()
 U = f'http://127.0.0.1:{server.server_port}/library/'; PAGE = "#/read/Torat_Emet,_Parshas_Re'eh_1"; bad = []
+def cloud(route):    # a reply in TorahCloud's form for one passage; "no comment" for the rest
+    q = {k: v[0] for k, v in parse_qs(urlparse(route.request.url).query).items()}; hit = (q['book'], q['verse'], q['commentator']) == ('devarim', '26', 'rashbam')
+    body = {'found': hit, 'error': None if hit else 'commentary_not_found', 'query': {'book': q['book'], 'chapter': int(q['chapter']), 'verse': int(q['verse']), 'commentator': q['commentator']}, 'comments': [{'index': 1, 'hebrew': 'היום מצות', 'english': 'today, commandments', 'license': {'english': 'CC BY-NC-SA 4.0'}}] if hit else []}
+    route.fulfill(status=200 if hit else 404, json=body, headers={'Access-Control-Allow-Origin': '*'})
 def ok(c, m):
     print('pass' if c else 'FAIL', m)
     if not c: bad.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
     for name, view, touch in (('desktop', (1440, 900), False), ('tablet', (820, 1180), True), ('phone', (390, 844), True), ('laptop', (1280, 640), False), ('tablet-side', (1180, 820), True), ('phone-side', (844, 390), True)):
-        c = b.new_context(viewport={'width': view[0], 'height': view[1]}, service_workers='block', has_touch=touch, is_mobile=touch); g = c.new_page(); errs = []
+        c = b.new_context(viewport={'width': view[0], 'height': view[1]}, service_workers='block', has_touch=touch, is_mobile=touch); g = c.new_page(); g.route('https://torahcloud.org/**', cloud); errs = []
         g.on('pageerror', lambda e: errs.append(str(e)[:300]))
         shot = lambda n: SHOTS and g.screenshot(path=f'{SHOTS}/{n}-{name}.png')
         fits = lambda n: ok(g.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), f'{name}: {n} fits the screen')
@@ -39,6 +44,8 @@ with sync_playwright() as p:
         for v in ('inter', 'stack', 'side', 'flow'):
             g.locator(f'.nl-tabs [data-v="{v}"]').click(); g.wait_for_timeout(150); m = g.locator('#text .footnote-marker:visible').first; m.click(); g.wait_for_timeout(200)
             ok(g.evaluate("document.querySelector('#text').dataset.layout") == v and g.evaluate("!!document.querySelector('#noteDialog')?.open"), f'{name}: {v} layout and its note card'); v == 'flow' and shot('note'); g.keyboard.press('Escape')
+        a = g.locator('.reader-footnote a[href*="Rashbam_on_Deuteronomy.11.26"]').first; a.evaluate("e=>{e.closest('.reader-footnote').classList.add('open');e.scrollIntoView({block:'center'});e.click()}"); g.wait_for_selector('#tcHost .tc-by', timeout=15000)
+        ok('היום מצות' in g.locator('#tcHost').inner_text() and 'CC BY-NC-SA 4.0' in g.locator('#tcHost').inner_text() and g.locator('#tcHost .tc-by').get_attribute('href') == 'https://torahcloud.org/devarim/11#v26-rashbam', f'{name}: TorahCloud passage with credit, license and link'); shot('cloud'); g.locator('#pClose').click(); g.wait_for_timeout(300)
         for lang in ('he', 'en', 'bi'): g.locator(f'.nl-ctl [data-l="{lang}"]').click(); ok(g.evaluate("document.querySelector('#text').dataset.lang") == lang, f'{name}: language {lang}')
         where = g.evaluate('location.hash')
         if name == 'desktop': g.wait_for_selector('.nl-sidecol .maf-list a', timeout=30000); link = g.locator('.nl-sidecol .maf-list a').first
