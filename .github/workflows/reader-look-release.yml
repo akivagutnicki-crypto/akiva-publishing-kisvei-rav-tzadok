@@ -1,0 +1,79 @@
+name: Publish the Reader look and the weekly pictures
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - dist/library/reader-look.js
+      - dist/library/reader-look.css
+      - scripts/reader-look-release.py
+      - .github/workflows/reader-look-release.yml
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[reader-look-release]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/zakutinsky-audio-20261129/manifest.json
+            /dist/library/reader-look.js
+            /dist/library/reader-look.css
+            /dist/library/blog/*/home-card.jpg
+      - name: Identify the current complete publication
+        id: baseline
+        run: python3 scripts/reader-look-release.py metadata
+      - name: Download the complete current site
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reader-look-baseline
+          merge-multiple: true
+      - name: Apply the look to the current site and check that nothing else changed
+        run: |
+          python3 scripts/reader-look-release.py restore "$RUNNER_TEMP/reader-look-baseline/artifact.tar"
+          rm -rf "$RUNNER_TEMP/reader-look-baseline"
+          python3 scripts/reader-look-release.py apply
+          python3 scripts/reader-look-release.py verify
+          node --check .reader-look-site/library/sw.js
+      - name: Test the reader on desktop, tablet and phone
+        run: |
+          pip install -q playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/test-reader-look.py .reader-look-site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .reader-look-site
+          retention-days: 14
+      - name: Recheck immediately before publication
+        run: python3 scripts/reader-look-release.py guard
+      - name: Publish the Reader look
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
+      - name: Verify the live files
+        run: python3 scripts/reader-look-release.py published
