@@ -2,7 +2,7 @@
  "title": "Torat Emet",
  "heTitle": "תורת אמת",
  "language": "he",
- "versionTitle": "Akiva Publishing interlinear edition with source notes and parallels (November 2026)",
+ "versionTitle": "Akiva Publishing interlinear edition with source notes (December 2026)",
  "versionSource": "",
  "license": "© Akiva Publishing",
  "categories": [
@@ -12,7 +12,7 @@
  "akiva": true,
  "interlinear": true,
  "editionId": "emes-yesharim-editions-2026-11",
- "editionNote": "Toras Emes (Rabbi Yehudah Leib Eiger of Lublin), Volumes I-III: phrase-by-phrase vocalized Hebrew with English, 6977 numbered source and parallel notes with Sefaria links.",
+ "editionNote": "Toras Emes (Rabbi Yehudah Leib Eiger of Lublin), Volumes I-III: phrase-by-phrase vocalized Hebrew with English, 13410 numbered source notes, each checked against its source and linked to it.",
  "downloads": [
   {
    "source": "sources/akiva/docx/toras-emes-vol-1.docx",
@@ -31,10 +31,10 @@
   }
  ],
  "footnoteImportInfo": {
-  "edition": "Akiva Publishing interlinear edition with source notes and parallels (November 2026)",
-  "notes": 6977,
+  "edition": "Akiva Publishing interlinear edition with source notes (December 2026)",
+  "notes": 13410,
   "firstNumber": 1,
-  "lastNumber": 6977,
+  "lastNumber": 13410,
   "anchorConvention": "Marker after the Hebrew phrase that carries the Word footnote reference (heCharOffset = phrase length)."
  },
  "tocGroups": [

@@ -2,7 +2,7 @@
  "title": "Imrei Emet",
  "heTitle": "אמרי אמת",
  "language": "he",
- "versionTitle": "Akiva Publishing interlinear edition with source notes and parallels (November 2026)",
+ "versionTitle": "Akiva Publishing interlinear edition with source notes (December 2026)",
  "versionSource": "",
  "license": "© Akiva Publishing",
  "categories": [
@@ -12,7 +12,7 @@
  "akiva": true,
  "interlinear": true,
  "editionId": "emes-yesharim-editions-2026-11",
- "editionNote": "Imrei Emes (Rabbi Yehudah Leib Eiger of Lublin), Volumes I-II with Likkutei Amarim and the Kuntres Acharon: phrase-by-phrase vocalized Hebrew with English, 5290 numbered source and parallel notes with Sefaria links.",
+ "editionNote": "Imrei Emes (Rabbi Yehudah Leib Eiger of Lublin), Volumes I-II with Likkutei Amarim and the Kuntres Acharon: phrase-by-phrase vocalized Hebrew with English, 9825 numbered source notes, each checked against its source and linked to it.",
  "downloads": [
   {
    "source": "sources/akiva/docx/imrei-emes.docx",
@@ -21,10 +21,10 @@
   }
  ],
  "footnoteImportInfo": {
-  "edition": "Akiva Publishing interlinear edition with source notes and parallels (November 2026)",
-  "notes": 5290,
+  "edition": "Akiva Publishing interlinear edition with source notes (December 2026)",
+  "notes": 9825,
   "firstNumber": 1,
-  "lastNumber": 5290,
+  "lastNumber": 9825,
   "anchorConvention": "Marker after the Hebrew phrase that carries the Word footnote reference (heCharOffset = phrase length)."
  },
  "tocGroups": [
@@ -446,7 +446,13 @@
     "Parshas Vayakhel and Parshas Parah 12",
     "Parshas Vayakhel and Parshas Parah 13",
     "Parshas Vayakhel and Parshas Parah 14",
-    "Parshas Vayakhel and Parshas Parah 15",
+    "Parshas Vayakhel and Parshas Parah 15"
+   ]
+  },
+  {
+   "en": "The Four Special Portions and Purim: Shabbos Shekalim",
+   "he": "אַרְבַּע פָּרָשִׁיּוֹת וּפוּרִים: שַׁבַּת שְׁקָלִים",
+   "keys": [
     "Parshas Vayakhel and Parshas Parah 16",
     "Parshas Vayakhel and Parshas Parah 17",
     "Parshas Vayakhel and Parshas Parah 18",
@@ -651,15 +657,14 @@
    "en": "Parshas Zachor",
    "he": "בְּפָרָשַׁת זָכוֹר",
    "keys": [
-    "Parshas Zachor 14"
+    "Parshas Zachor 14",
+    "Parshas HaChodesh 8"
    ]
   },
   {
    "en": "Parshas HaChodesh",
    "he": "בְּפָרָשַׁת הַחֹדֶשׁ תַּרְכ״ז עַיֵּן שָׁם וּבְהֶעָרוֹתֵינוּ שָׁם",
-   "keys": [
-    "Parshas HaChodesh 8"
-   ]
+   "keys": []
   },
   {
    "en": "Purim",
@@ -842,7 +847,13 @@
     "Parshas Behar–Bechukosai 13",
     "Parshas Behar–Bechukosai 14",
     "Parshas Behar–Bechukosai 15",
-    "Parshas Behar–Bechukosai 16",
+    "Parshas Behar–Bechukosai 16"
+   ]
+  },
+  {
+   "en": "Parshas Bamidbar",
+   "he": "פָּרָשַׁת בְּמִדְבַּר",
+   "keys": [
     "Parshas Behar–Bechukosai 17",
     "Parshas Behar–Bechukosai 18",
     "Parshas Behar–Bechukosai 19",
@@ -1047,7 +1058,13 @@
     "Parshas Eikev, Year 5624 4",
     "Parshas Eikev, Year 5624 5",
     "Parshas Eikev, Year 5624 6",
-    "Parshas Eikev, Year 5624 7",
+    "Parshas Eikev, Year 5624 7"
+   ]
+  },
+  {
+   "en": "Parshas Re'eh",
+   "he": "פָּרָשַׁת רְאֵה",
+   "keys": [
     "Parshas Eikev, Year 5624 8",
     "Parshas Eikev, Year 5624 9",
     "Parshas Eikev, Year 5624 10",

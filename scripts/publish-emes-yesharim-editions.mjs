@@ -21,8 +21,8 @@ import {spawnSync} from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EDITION_ID = 'emes-yesharim-editions-2026-11';
-const RELEASE = '20261126-emes-yesharim-editions-r3';
-const REPORT = 'library/emes-yesharim-editions-20261126-r3.json';
+const RELEASE = '20261223-emes-yesharim-editions-r4';
+const REPORT = 'library/emes-yesharim-editions-20261223-r4.json';
 const PROOF = 'artifacts/emes-yesharim-editions/final-verification.json';
 const STAGE = 'emes-yesharim-editions-stage.json';
 const PREVIOUS = 'new-books-baseline.json', META = 'new-books-publication.json';
@@ -39,6 +39,8 @@ const isOurAnchor = a => typeof a === 'string' && PREFIXES.some(p => a.startsWit
 const OWN_DIRS = slug => [`library/data/${slug}/`, `mcp-data/text-chunks/${slug}/`];
 const OWN_FILE = (slug, name) => OWN_DIRS(slug).some(d => name.startsWith(d)) || (name.startsWith(`mcp-data/search/${slug}.`));
 
+// December 2026: every note of Toras Emes and Imrei Emes rewritten from its source; sefarim that Sefaria lacks are linked page by page on HebrewBooks
+const SOURCE_URL = /^https:\/\/(?:www\.sefaria\.org\/|hebrewbooks\.org\/pdfpager\.aspx\?req=\d+&st=&pgnum=\d+$|akivagutnicki-crypto\.github\.io\/akiva-publishing-kisvei-rav-tzadok\/)/;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = obj => JSON.stringify(obj);
 const relative = (root, name) => {
@@ -82,7 +84,7 @@ export function loadPack() {
           assert.equal(note.number, n, title + ' note numbering at ' + sec.key);
           assert(item.p[note.phraseIndex], 'Note without its phrase ' + note.sourceId);
           assert(note.paragraphs?.length, 'Empty note ' + note.sourceId);
-          for (const s of note.sources || []) assert(/^https:\/\/www\.sefaria\.org\//.test(s.url), 'Non-Sefaria source ' + note.sourceId);
+          for (const s of note.sources || []) assert(SOURCE_URL.test(s.url), 'Unexpected source link ' + note.sourceId);
         }
       }
     }
