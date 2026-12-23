@@ -69,7 +69,7 @@
     view(true); list.classList.remove('books'); kick.textContent = title; find.value = ''; secs = []; let html = '', last = '';
     const walk = (n, parent) => { if (n.children) return n.children.forEach(c => walk(c, n.children.length > 1 ? n.en || parent : '')); for (const a of sectionsOf(n)) { const ref = secRefOf(n, a); if (!ref) continue; secs.push(ref);
       if (parent && parent !== last && parent !== title) { html += `<div class="g">${esc(parent)}</div>`; } last = parent;
-      const one = sectionsOf(n).length === 1, no = one && n.en && !/\d/.test(n.en) && ref.match(/ (\d+)$/)?.[1]; html += `<a href="#/read/${toHash(ref)}" data-ref="${esc(ref)}"${no ? ' class="numbered"' : ''}>${no ? `<b class="no">${no}</b>` : ''}${no ? '<span>' : ''}${esc(one && n.en && !/^\d+$/.test(n.en) ? n.en : ref.replace(title, '').replace(/^[, ]+/, '') || title)}${one && n.he ? `<i lang="he">${esc(n.he)}</i>` : ''}${no ? '</span>' : ''}</a>`; } };
+      const one = sectionsOf(n).length === 1, no = one && n.en && !/\d/.test(n.en) && ref.startsWith(title + ' ') && ref.slice(title.length).match(/^ (\d+)$/)?.[1]; html += `<a href="#/read/${toHash(ref)}" data-ref="${esc(ref)}"${no ? ' class="numbered"' : ''}>${no ? `<b class="no">${no}</b>` : ''}${no ? '<span>' : ''}${esc(one && n.en && !/^\d+$/.test(n.en) ? n.en : ref.replace(title, '').replace(/^[, ]+/, '') || title)}${one && n.he ? `<i lang="he">${esc(n.he)}</i>` : ''}${no ? '</span>' : ''}</a>`; } };
     walk(toc.toc, ''); list.innerHTML = html; markCurrent();
     const s = D.getElementById('nlSec'); s.innerHTML = secs.map(r => `<option value="${esc(r)}">${esc(r.replace(title, '').replace(/^[, ]+/, '') || title)}</option>`).join(''); s.hidden = secs.length < 2; if (R?.current) s.value = R.current;
   }

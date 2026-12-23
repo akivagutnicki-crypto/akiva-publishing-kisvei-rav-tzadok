@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261222b'
+MARK = NAME + '-20261222c'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),

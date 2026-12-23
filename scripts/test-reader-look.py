@@ -29,10 +29,11 @@ with sync_playwright() as p:
         g.locator('#nlTabMenu').click(); ok(g.locator('.nl-nav a').count() == 11 and g.locator('.nl-nav').is_visible() and not g.locator('.nl-list').is_visible(), f'{name}: the menu'); shot('side-menu'); g.locator('#nlTabBooks').click()
         g.locator('.nl-list.books a', has_text='Tzidkat HaTzadik').click(); g.wait_for_selector('.nl-list a[data-ref]', state='attached', timeout=60000); g.wait_for_timeout(500); openside(); g.locator('#nlFind').fill('100'); ok(0 < g.locator('.nl-list a:visible').count() < 5, f'{name}: finds a siman in the open sefer')
         g.locator('.nl-list a:visible').first.click(); g.wait_for_selector('#text .seg', timeout=60000); g.wait_for_timeout(1500); openside(); ok(g.evaluate("(()=>{const l=document.querySelector('.nl-list').getBoundingClientRect(),a=document.querySelector('.nl-list a.on')?.getBoundingClientRect();return !!a&&a.top>=l.top&&a.bottom<=l.bottom+1})()"), f'{name}: the open siman is marked and in view'); shot('side-in')
+        ok(g.locator('.nl-list a.on .no').inner_text() == '100', f'{name}: the siman number shows')
         g.locator('#nlAll').click(); ok('Tzidkat' in g.locator('.nl-list.books a.on').inner_text() and g.locator('#q').is_visible(), f'{name}: back to all sefarim'); fits('panel')
         if g.evaluate(slides): g.locator('.nl-x').click(); g.wait_for_timeout(400); ok(g.locator('.nl-side').bounding_box()['x'] < 0, f'{name}: the panel closes')
         if name not in ('desktop', 'tablet', 'phone'): ok(not errs, f'{name}: no page errors {errs[:3]}'); c.close(); continue
-        g.goto(U + PAGE); g.wait_for_selector('#text .seg', timeout=60000); g.wait_for_selector('.nl-rhead h1'); g.wait_for_timeout(2500)
+        g.goto(U + PAGE); g.wait_for_selector('#text .seg', timeout=60000); g.wait_for_selector('.nl-rhead h1'); g.wait_for_timeout(2500); ok(g.locator('.nl-list a[data-ref] .no').count() == 0, f'{name}: no siman numbers beside a parsha')
         ok('Re' in g.locator('.nl-rhead h1').inner_text(), f'{name}: heading'); fits('reader'); shot('read')
         ok(g.evaluate("document.querySelector('#text').dataset.layout") == 'flow', f'{name}: opens in the paragraph interlinear')
         for v in ('inter', 'stack', 'side', 'flow'):
