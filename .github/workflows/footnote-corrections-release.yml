@@ -1,0 +1,135 @@
+name: Publish the reviewed footnote and reference corrections (Machshavos Charutz, Poked Akarim, Yisrael Kedoshim 3:2)
+# Applies sources/akiva/footnote-corrections over the exact current Pages artifact; every other file is preserved
+# byte for byte (scripts/publish-footnote-corrections.py). Trigger with [footnote-corrections-release].
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - sources/akiva/footnote-corrections/**
+      - scripts/publish-footnote-corrections.py
+      - .github/workflows/footnote-corrections-release.yml
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[footnote-corrections-release]')) && 'pages' || format('footnote-corrections-skipped-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[footnote-corrections-release]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      NEW_BOOKS_SITE: .corrections-site
+    steps:
+      - name: Checkout the reader source
+        uses: actions/checkout@v6
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Identify the currently published complete Pages artifact
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py metadata
+
+      - name: Download the exact current site
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/corrections-baseline
+          merge-multiple: true
+
+      - name: Safely restore every published file
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,tarfile
+          root=pathlib.Path('.corrections-site').resolve()
+          root.mkdir(exist_ok=True)
+          archive=pathlib.Path(os.environ['RUNNER_TEMP'])/'corrections-baseline/artifact.tar'
+          assert archive.is_file(), 'Missing complete Pages archive'
+          with tarfile.open(archive,'r:') as source:
+              members=source.getmembers()
+              for member in members:
+                  target=(root/member.name).resolve()
+                  assert target==root or root in target.parents, 'Path outside site'
+                  assert member.isdir() or member.isfile(), 'Unsafe archive entry'
+              source.extractall(root,members=members,filter='data')
+          PY
+          rm -rf "$RUNNER_TEMP/corrections-baseline"
+          python3 scripts/new-books-release.py capture
+
+      - name: Apply the corrections and verify that nothing else changed
+        run: |
+          python3 scripts/publish-footnote-corrections.py apply .corrections-site
+          python3 scripts/publish-footnote-corrections.py verify .corrections-site
+          node --check .corrections-site/library/sw.js
+
+      - name: Recheck original live site and main branch before artifact upload
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py guard
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the complete preserved site with only the corrections applied
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .corrections-site
+          retention-days: 14
+
+      - name: Recheck main and latest publication before deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/new-books-release.py guard
+
+      - name: Publish the corrections
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the corrected files are live
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,time,urllib.parse,urllib.request
+          base='https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/'
+          report=json.load(open('.corrections-site/library/footnote-corrections-20261222.json'))
+          pending={n:h for n,h in report['hashes'].items() if n.endswith(('.json','.html','.js','.txt')) }
+          for attempt in range(20):
+              for name in list(pending):
+                  try:
+                      with urllib.request.urlopen(base+urllib.parse.quote(name)+'?check='+str(time.time_ns()),timeout=90) as r:
+                          if hashlib.sha256(r.read()).hexdigest()==pending[name]: pending.pop(name)
+                  except Exception as error: print(name,error)
+              if not pending: break
+              time.sleep(15)
+          assert not pending, 'Not live yet: '+repr(sorted(pending)[:10])
+          print('All corrected reader and MCP files are live.')
+          PY
+
+      - name: Save release verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: footnote-corrections-verification
+          retention-days: 90
+          if-no-files-found: warn
+          path: |
+            new-books-publication.json
+            new-books-baseline.json
+            .corrections-site/library/footnote-corrections-20261222.json
