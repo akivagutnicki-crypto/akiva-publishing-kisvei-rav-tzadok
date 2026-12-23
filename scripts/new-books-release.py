@@ -33,7 +33,8 @@ def digest(file):
 
 def api(route):
     headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
-    if os.environ.get('GITHUB_TOKEN') and not route.startswith('/deployments'):
+    # A workflow with 'deployments: read' sets DEPLOYMENTS_READ, so this lookup is not subject to the anonymous rate limit.
+    if os.environ.get('GITHUB_TOKEN') and (os.environ.get('DEPLOYMENTS_READ') or not route.startswith('/deployments')):
         headers['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
     request = urllib.request.Request('https://api.github.com/repos/' + REPO + route, headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:

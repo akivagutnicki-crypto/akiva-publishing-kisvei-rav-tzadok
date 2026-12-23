@@ -28,6 +28,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       NEW_BOOKS_SITE: .corrections-site
+      DEPLOYMENTS_READ: '1'
     steps:
       - name: Checkout the reader source
         uses: actions/checkout@v6
