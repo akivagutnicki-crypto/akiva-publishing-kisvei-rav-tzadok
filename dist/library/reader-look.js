@@ -13,17 +13,23 @@
   }
   /* ---------- frame ---------- */
   const side = el(`<aside class="nl-side" aria-label="Library navigation"><a class="nl-brand" href="#/" aria-label="Akiva Publishing, library home"><span class="nl-mark" aria-hidden="true">א</span><span><span class="nl-b1">AKIVA</span><span class="nl-b2">PUBLISHING</span></span></a>
-   <div class="nl-kick">The Rav Tzadok Library</div>
-   <nav class="nl-nav"><a href="#/" data-n="home"><span>▤</span>Library</a><a href="#/mafteach" data-n="mafteach"><span>☰</span>Mafteach</a><a href="#/audio" data-n="audio"><span>♪</span>Audio</a><a href="blog/"><span>✦</span>Weekly Torah</a><a href="../"><span>❏</span>Our books</a><a href="#/history" data-n="history"><span>◷</span>Reading history</a><a href="#/bookmarks" data-n="bookmarks"><span>☆</span>My bookmarks</a><a href="#/downloads" data-n="downloads"><span>↓</span>Downloads</a><a href="../#method"><span>ⓘ</span>About</a><a href="#/support" data-n="support"><span>♥</span>Support</a><a href="#" id="nlShare"><span>↗</span>Share</a></nav>
-   <div class="nl-slot"></div><div class="nl-kick" id="nlListKick">Sefarim</div><div class="nl-groups" id="nlGroups"></div><input class="nl-find" id="nlFind" placeholder="Filter this list…" aria-label="Filter this list" autocomplete="off"><div class="nl-list" id="nlList"></div></aside>`);
+   <button class="nl-x" type="button" aria-label="Close">✕</button>
+   <div class="nl-pick" role="tablist" aria-label="Library or menu"><button type="button" role="tab" id="nlTabBooks" data-t="books" aria-controls="nlBooks">Sefarim</button><button type="button" role="tab" id="nlTabMenu" data-t="menu" aria-controls="nlMenu">Menu</button></div>
+   <nav class="nl-nav" id="nlMenu" aria-label="Menu"><a href="#/" data-n="home"><span>▤</span>Library</a><a href="#/mafteach" data-n="mafteach"><span>☰</span>Mafteach</a><a href="#/audio" data-n="audio"><span>♪</span>Audio</a><a href="blog/"><span>✦</span>Weekly Torah</a><a href="../"><span>❏</span>Our books</a><a href="#/history" data-n="history"><span>◷</span>Reading history</a><a href="#/bookmarks" data-n="bookmarks"><span>☆</span>My bookmarks</a><a href="#/downloads" data-n="downloads"><span>↓</span>Downloads</a><a href="../#method"><span>ⓘ</span>About</a><a href="#/support" data-n="support"><span>♥</span>Support</a><a href="#" id="nlShare"><span>↗</span>Share</a></nav>
+   <div class="nl-books" id="nlBooks"><div class="nl-slot"></div><div class="nl-groups" id="nlGroups" role="group" aria-label="Which sefarim"></div><button class="nl-all" id="nlAll" type="button" hidden>‹ All sefarim</button><div class="nl-open" id="nlListKick" hidden></div><input class="nl-find" id="nlFind" type="search" placeholder="Find in this sefer…" aria-label="Find in this sefer" autocomplete="off" hidden><div class="nl-list" id="nlList" tabindex="-1"></div></div></aside>`);
   const frame = el('<div class="nl-app"></div>'), main = el('<div class="nl-main"></div>'), scrim = el('<div class="nl-scrim"></div>');
   header.before(frame); main.append(header, appEl); frame.append(side, main); D.body.append(scrim);
   side.querySelector('.nl-slot').replaceWith(search);
   const menu = el('<button class="nl-btn" type="button" aria-label="Menu">☰</button>'), crumbs = el('<nav class="nl-crumbs" aria-label="Where you are"></nav>'), ctl = el(`<div class="nl-ctl"><select id="nlSec" aria-label="Go to a section" hidden></select><select id="nlPar" aria-label="Go to a paragraph" hidden></select><span class="nl-tgl" role="group" aria-label="Language"><button data-l="he" title="Hebrew only" aria-label="Hebrew only">עב</button><button data-l="bi" title="Hebrew and English" aria-label="Hebrew and English">עב·EN</button><button data-l="en" title="English only" aria-label="English only">EN</button></span><span class="nl-tgl fs" role="group" aria-label="Text size"><button data-s="-1" aria-label="Smaller text">A−</button><button data-s="1" aria-label="Larger text">A+</button></span><button class="nl-btn" id="nlTheme" type="button" aria-label="Day or night"></button></div>`);
   header.prepend(menu, crumbs, ctl);
-  const small = () => matchMedia('(max-width:860px),(max-width:1100px) and (orientation:portrait)').matches;
+  const small = () => matchMedia('(max-width:860px),(max-width:1100px) and (orientation:portrait),(max-height:560px)').matches;
   const closeNav = () => { side.classList.remove('open'); scrim.classList.remove('on'); };
-  menu.onclick = () => { if (small()) { side.classList.add('open'); scrim.classList.add('on'); } else { frame.classList.toggle('nav-off'); store.set('nlNavOff', frame.classList.contains('nav-off')); } };
+  // two full-height views in one panel: the sefarim (always first) and the menu
+  const pick = t => { side.dataset.tab = t; side.querySelectorAll('.nl-pick button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }); if (t === 'books') requestAnimationFrame(() => markCurrent()); };
+  side.querySelector('.nl-pick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.t); });
+  side.querySelector('.nl-pick').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; pick(side.dataset.tab === 'books' ? 'menu' : 'books'); side.querySelector('.nl-pick .on').focus(); });
+  side.querySelector('.nl-x').onclick = () => { closeNav(); menu.focus(); };
+  menu.onclick = () => { if (small()) { pick('books'); side.classList.add('open'); scrim.classList.add('on'); } else { frame.classList.toggle('nav-off'); store.set('nlNavOff', frame.classList.contains('nav-off')); } };
   D.getElementById('nlShare').onclick = e => { e.preventDefault(); const b = D.getElementById('akivaShareButton'); if (b) { e.stopPropagation(); closeNav(); b.click(); } else location.hash = '#/install'; };
   scrim.onclick = closeNav; side.addEventListener('click', e => { if (e.target.closest('a')) closeNav(); });
   if (store.get('nlNavOff', false)) frame.classList.add('nav-off');
@@ -42,22 +48,28 @@
   /* ---------- side list: the sefarim, or the sections of the open sefer ---------- */
   const list = D.getElementById('nlList'), groupsEl = D.getElementById('nlGroups'), find = D.getElementById('nlFind'), kick = D.getElementById('nlListKick');
   let group = store.get('nlGroup', GROUPS[0].id), listFor = '', secs = [];
-  const filter = () => { const q = find.value.trim().toLowerCase(); list.querySelectorAll('a').forEach(a => { a.hidden = !!q && !a.textContent.toLowerCase().includes(q); }); list.querySelectorAll('.g').forEach(g => { g.hidden = !!q; }); };
+  const filter = () => { const q = find.value.trim().toLowerCase(); const num = /^[\d:]+$/.test(q) && !!(listFor); list.querySelectorAll('a').forEach(a => { const ref = (a.dataset.ref || '').toLowerCase(); a.hidden = !!q && !(num ? ref.match(/\d+(?::\d+)*$/)?.[0].split(':').some((x, i, all) => x === q || all.join(':') === q) : a.textContent.toLowerCase().includes(q) || ref.includes(q)); }); list.scrollTop = 0; list.querySelectorAll('.g').forEach(g => { g.hidden = !!q; }); };
   find.oninput = filter;
+  const all = D.getElementById('nlAll'), slotSearch = side.querySelector('.search');
+  const view = inBook => { groupsEl.hidden = slotSearch.hidden = inBook; all.hidden = kick.hidden = find.hidden = !inBook; };
+  const openBook = () => { const h = location.hash.replace(/^#\/?/, ''); return h.startsWith('book/') ? fromHash(h.slice(5).split('?')[0]) : h.startsWith('read/') ? R?.sections.find(s => s.sectionRef === R.current)?.book : ''; };
+  let browsing = false;                                        // "All sefarim" was chosen while a sefer is open
+  all.onclick = () => { const t = openBook(), g = t && localBook(t)?.group; if (g && GROUPS.some(x => x.id === g)) group = t === 'Machshavot Charutz' ? GROUPS[0].id : g; browsing = true; showBooks(); list.querySelector('a.on')?.scrollIntoView({ block: 'center' }); };
   function showBooks() {
-    listFor = ''; secs = []; kick.textContent = 'Sefarim'; groupsEl.hidden = false; find.value = '';
-    groupsEl.innerHTML = GROUPS.map(g => `<button type="button" data-g="${esc(g.id)}" class="${g.id === group ? 'on' : ''}">${g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : 'Rav Tzadok'}</button>`).join('');
+    listFor = ''; secs = []; view(false); find.value = '';
+    const count = id => [...CATALOG, ...REMOTE.filter(r => !localBook(r.title))].filter(b => (b.title === 'Machshavot Charutz' ? GROUPS[0].id : b.group) === id).length;
+    groupsEl.innerHTML = GROUPS.map(g => `<button type="button" data-g="${esc(g.id)}" class="${g.id === group ? 'on' : ''}">${g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : 'Rav Tzadok'} <small>${count(g.id)}</small></button>`).join('');
     const books = [...CATALOG, ...REMOTE.filter(r => !localBook(r.title))].map(b => ({ ...b, group: b.title === 'Machshavot Charutz' ? GROUPS[0].id : b.group })).filter(b => b.group === group).sort((x, y) => (ORDER.indexOf(x.title) + 1 || 99) - (ORDER.indexOf(y.title) + 1 || 99));
-    list.innerHTML = books.map(b => `<a href="#/book/${toHash(b.title)}">${esc(b.title)}<i lang="he">${esc(b.he)}</i></a>`).join(''); list.scrollTop = 0;
+    list.classList.add('books'); list.innerHTML = books.map(b => `<a href="#/book/${toHash(b.title)}" class="${b.title === openBook() ? 'on' : ''}"><b>${esc(b.title)}</b><i lang="he">${esc(b.he)}</i></a>`).join(''); list.scrollTop = 0;
   }
   groupsEl.onclick = e => { const b = e.target.closest('button'); if (b) { group = b.dataset.g; store.set('nlGroup', group); showBooks(); } };
   async function showSections(title) {
-    if (listFor === title) return; const lb = localBook(title); if (!lb) return showBooks();
+    if (listFor === title || browsing) return; const lb = localBook(title); if (!lb) return showBooks();
     listFor = title; let toc; try { toc = await loadToc(lb.slug); } catch { listFor = ''; return; } if (listFor !== title) return;
-    groupsEl.hidden = true; kick.textContent = title; find.value = ''; secs = []; let html = '', last = '';
+    view(true); list.classList.remove('books'); kick.textContent = title; find.value = ''; secs = []; let html = '', last = '';
     const walk = (n, parent) => { if (n.children) return n.children.forEach(c => walk(c, n.children.length > 1 ? n.en || parent : '')); for (const a of sectionsOf(n)) { const ref = secRefOf(n, a); if (!ref) continue; secs.push(ref);
       if (parent && parent !== last && parent !== title) { html += `<div class="g">${esc(parent)}</div>`; } last = parent;
-      const one = sectionsOf(n).length === 1; html += `<a href="#/read/${toHash(ref)}" data-ref="${esc(ref)}">${esc(one && n.en && !/^\d+$/.test(n.en) ? n.en : ref.replace(title, '').replace(/^[, ]+/, '') || title)}${one && n.he ? `<i lang="he">${esc(n.he)}</i>` : ''}</a>`; } };
+      const one = sectionsOf(n).length === 1, no = one && n.en && !/\d/.test(n.en) && ref.match(/ (\d+)$/)?.[1]; html += `<a href="#/read/${toHash(ref)}" data-ref="${esc(ref)}"${no ? ' class="numbered"' : ''}>${no ? `<b class="no">${no}</b>` : ''}${no ? '<span>' : ''}${esc(one && n.en && !/^\d+$/.test(n.en) ? n.en : ref.replace(title, '').replace(/^[, ]+/, '') || title)}${one && n.he ? `<i lang="he">${esc(n.he)}</i>` : ''}${no ? '</span>' : ''}</a>`; } };
     walk(toc.toc, ''); list.innerHTML = html; markCurrent();
     const s = D.getElementById('nlSec'); s.innerHTML = secs.map(r => `<option value="${esc(r)}">${esc(r.replace(title, '').replace(/^[, ]+/, '') || title)}</option>`).join(''); s.hidden = secs.length < 2; if (R?.current) s.value = R.current;
   }
@@ -135,12 +147,13 @@
   /* ---------- each page ---------- */
   const NAMES = { mafteach: 'Mafteach', shiur: 'Shiur builder', audio: 'Audio', history: 'Reading history', bookmarks: 'My bookmarks', downloads: 'Downloads', support: 'Support', install: 'The app' };
   async function page() {
-    closeNav();
+    closeNav(); browsing = false;
     const h = location.hash.replace(/^#\/?/, ''), k = h.split(/[?/]/)[0]; side.querySelectorAll('.nl-nav a').forEach(a => a.classList.toggle('on', a.dataset.n === (k in NAMES ? (k === 'shiur' ? 'mafteach' : k) : 'home')));
     if (k !== 'read') { D.getElementById('nlSec').hidden = D.getElementById('nlPar').hidden = true; await catalogReady; if (k === 'book') { const t = fromHash(h.slice(5).split('?')[0]); crumbs.innerHTML = `<a href="#/">Library</a><b>/</b>${esc(t)}`; showSections(t).then(() => { D.getElementById('nlSec').hidden = true; }); } else { crumbs.innerHTML = NAMES[k] ? `<a href="#/">Library</a><b>/</b>${NAMES[k]}` : 'Library'; showBooks(); } }
     else { D.getElementById('nlSec').hidden = secs.length < 2; const r = fromHash(h.slice(5).split('?')[0]); if (r && !(R?.current && r.startsWith(R.current))) crumbs.innerHTML = `<a href="#/">Library</a><b>/</b>${esc(r)}`; }
     sync();
   }
-  addEventListener('hashchange', page); page();
+  list.addEventListener('click', e => { if (e.target.closest('a')) browsing = false; });      // the open sefer again brings its contents back
+  pick('books'); addEventListener('hashchange', page); page();
   route();                                                     // draw the first page again, now in this layout
 })();

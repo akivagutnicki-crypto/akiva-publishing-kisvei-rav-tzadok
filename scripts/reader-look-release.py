@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261222'
+MARK = NAME + '-20261222b'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),
@@ -61,6 +61,7 @@ def patch(lib):
     page.write_text(s)
     sw = lib / 'sw.js'; s = sw.read_text()
     if MARK not in s:
+        s = re.sub(NAME + r'-\d{8}[a-z]?-', '', s); s = re.sub(r'\n  "\./reader-look\.css\?v=[^\n]*', '', s)    # an earlier edition of the look
         assert s.count('const SHELL = `') == 1; s = s.replace('const SHELL = `', 'const SHELL = `' + MARK + '-', 1)
         head = 'const SHELL_FILES = ['; assert s.count(head) == 1
         s = s.replace(head, head + '\n  ' + ', '.join(json.dumps(x) for x in ['./reader-look.css?v=' + MARK] + ['./' + f[8:] for f in FILES]) + ',', 1)
@@ -79,6 +80,7 @@ def verify():
     assert not before.keys() - after.keys() and changed <= release.allowed(), 'Unrelated files changed: ' + str(sorted(changed - release.allowed())[:10])
     s = (release.ROOT / 'library/index.html').read_text()
     assert s.count('class="weekly-picture"') == len(CARDS) and 'meshiv-new-edition' not in s and s.count(START) == 1 and (release.ROOT / CSS).is_file()
+    sw = (release.ROOT / 'library/sw.js').read_text(); assert sw.count('./reader-look.css?v=') == 1 and sw.count(NAME + '-2026') == 2 and all(sw.count('./' + f[8:]) == 1 for f in FILES), 'Offline list'
     base.write_json(release.REPORT, {'expected': {k: after[k] for k in sorted(changed)}}); print(f'{len(changed)} files changed; all others kept.')
 
 

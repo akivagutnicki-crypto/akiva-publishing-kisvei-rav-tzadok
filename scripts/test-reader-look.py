@@ -12,11 +12,26 @@ def ok(c, m):
     if not c: bad.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
-    for name, view, touch in (('desktop', (1440, 900), False), ('tablet', (820, 1180), True), ('phone', (390, 844), True)):
+    for name, view, touch in (('desktop', (1440, 900), False), ('tablet', (820, 1180), True), ('phone', (390, 844), True), ('laptop', (1280, 640), False), ('tablet-side', (1180, 820), True), ('phone-side', (844, 390), True)):
         c = b.new_context(viewport={'width': view[0], 'height': view[1]}, service_workers='block', has_touch=touch, is_mobile=touch); g = c.new_page(); errs = []
         g.on('pageerror', lambda e: errs.append(str(e)[:300]))
         shot = lambda n: SHOTS and g.screenshot(path=f'{SHOTS}/{n}-{name}.png')
         fits = lambda n: ok(g.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), f'{name}: {n} fits the screen')
+        # the library panel: the sefarim have the panel's height, on every screen
+        slides = "getComputedStyle(document.querySelector('.nl-side')).position==='fixed'"
+        def openside():
+            if g.evaluate(slides): g.locator('.nl-main .nl-btn').first.click(); g.wait_for_timeout(450)
+        def whole(n): return g.evaluate("(()=>{const l=document.querySelector('.nl-list'),q=l.getBoundingClientRect();return [...l.querySelectorAll('a')].filter(a=>{const x=a.getBoundingClientRect();return x.top>=q.top-1&&x.bottom<=Math.min(q.bottom,innerHeight)+1}).length})()") >= n
+        g.goto(U); g.wait_for_selector('.nl-list.books a', state='attached', timeout=60000); g.wait_for_timeout(700); openside(); shot('side')
+        ok(whole(5) and g.locator('.nl-list').bounding_box()['height'] >= .58 * view[1], f'{name}: the list of sefarim is large')
+        for i in (1, 0): x = g.locator('#nlGroups button').nth(i); x.click(); ok(int(x.locator('small').inner_text()) == g.locator('.nl-list.books a').count() > 5, f'{name}: shelf {i + 1} and its count')
+        g.evaluate("document.querySelector('.nl-list').scrollTop=1e6"); g.wait_for_timeout(150); ok(g.evaluate("(()=>{const l=document.querySelector('.nl-list').getBoundingClientRect(),a=[...document.querySelectorAll('.nl-list a')].pop().getBoundingClientRect();return a.bottom<=Math.min(l.bottom,innerHeight)+1})()"), f'{name}: the last sefer can be reached')
+        g.locator('#nlTabMenu').click(); ok(g.locator('.nl-nav a').count() == 11 and g.locator('.nl-nav').is_visible() and not g.locator('.nl-list').is_visible(), f'{name}: the menu'); shot('side-menu'); g.locator('#nlTabBooks').click()
+        g.locator('.nl-list.books a', has_text='Tzidkat HaTzadik').click(); g.wait_for_selector('.nl-list a[data-ref]', state='attached', timeout=60000); g.wait_for_timeout(500); openside(); g.locator('#nlFind').fill('100'); ok(0 < g.locator('.nl-list a:visible').count() < 5, f'{name}: finds a siman in the open sefer')
+        g.locator('.nl-list a:visible').first.click(); g.wait_for_selector('#text .seg', timeout=60000); g.wait_for_timeout(1500); openside(); ok(g.evaluate("(()=>{const l=document.querySelector('.nl-list').getBoundingClientRect(),a=document.querySelector('.nl-list a.on')?.getBoundingClientRect();return !!a&&a.top>=l.top&&a.bottom<=l.bottom+1})()"), f'{name}: the open siman is marked and in view'); shot('side-in')
+        g.locator('#nlAll').click(); ok('Tzidkat' in g.locator('.nl-list.books a.on').inner_text() and g.locator('#q').is_visible(), f'{name}: back to all sefarim'); fits('panel')
+        if g.evaluate(slides): g.locator('.nl-x').click(); g.wait_for_timeout(400); ok(g.locator('.nl-side').bounding_box()['x'] < 0, f'{name}: the panel closes')
+        if name not in ('desktop', 'tablet', 'phone'): ok(not errs, f'{name}: no page errors {errs[:3]}'); c.close(); continue
         g.goto(U + PAGE); g.wait_for_selector('#text .seg', timeout=60000); g.wait_for_selector('.nl-rhead h1'); g.wait_for_timeout(2500)
         ok('Re' in g.locator('.nl-rhead h1').inner_text(), f'{name}: heading'); fits('reader'); shot('read')
         ok(g.evaluate("document.querySelector('#text').dataset.layout") == 'flow', f'{name}: opens in the paragraph interlinear')
@@ -34,7 +49,7 @@ with sync_playwright() as p:
         ok(g.locator('#meshiv-new-edition').count() == 0 and g.locator('.weekly-picture img').count() == 4, f'{name}: weekly pictures are back, old notice gone')
         g.locator('.weekly-picture').first.scroll_into_view_if_needed(); g.wait_for_timeout(700); ok(g.evaluate("(()=>{const i=document.querySelector('.weekly-picture img');return i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().height>100})()"), f'{name}: the first picture shows'); shot('blog')
         g.locator('.nl-resume a').click(); g.wait_for_selector('#text .seg'); g.wait_for_timeout(2500); ok(g.evaluate("s=>{const r=[...document.querySelectorAll('#text .seg')].find(x=>x.dataset.ref===s)?.getBoundingClientRect();return !!r&&r.top<innerHeight&&r.bottom>0}", last['seg']) and g.locator('#panel').is_hidden(), f'{name}: continues at the same paragraph')
-        if touch: g.locator('.nl-main .nl-btn').first.click(); g.wait_for_timeout(450); ok(g.locator('.nl-side').bounding_box()['x'] >= 0, f'{name}: menu slides out'); shot('menu'); g.locator('#q').fill('Tzidkat HaTzadik 5'); g.wait_for_timeout(700); g.locator('#q').press('Enter'); g.wait_for_timeout(2000); ok('Tzidkat' in g.evaluate('decodeURIComponent(location.hash)') and g.locator('.nl-side').bounding_box()['x'] < 0, f'{name}: search goes there and the menu closes')
+        if touch: g.locator('.nl-main .nl-btn').first.click(); g.wait_for_timeout(450); ok(g.locator('.nl-side').bounding_box()['x'] >= 0, f'{name}: menu slides out'); shot('menu'); g.locator('#nlAll').click(); g.locator('#q').fill('Tzidkat HaTzadik 5'); g.wait_for_timeout(700); g.locator('#q').press('Enter'); g.wait_for_timeout(2000); ok('Tzidkat' in g.evaluate('decodeURIComponent(location.hash)') and g.locator('.nl-side').bounding_box()['x'] < 0, f'{name}: search goes there and the menu closes')
         for n, h, sel in (('bookmarks', '#/bookmarks', '.nl-hist a'), ('history', '#/history', '.nl-hist a'), ('mafteach', '#/mafteach?q=emunah', '#app'), ('audio', '#/audio', '#app'), ('downloads', '#/downloads', '.download-page'), ('support', '#/support', '#app'), ('contents', '#/book/Tzidkat_HaTzadik', '#toc a'), ('mei', '#/book/Mei_HaShiloach', '#toc a'), ('pri', '#/read/Peri_Tzadik,_Vayechi_1', '.seg'), ('tz', '#/read/Tzidkat_HaTzadik_100', '.seg'), ('sod', "#/read/Sod_Yesharim,_Re'eh", '.seg'), ('gemara', '#/read/Berakhot_2a', '#text')):
             g.goto(U + h); g.wait_for_selector(sel, timeout=60000); g.wait_for_timeout(1500); fits(n); shot('p-' + n)
         g.evaluate("document.getElementById('nlShare').click()"); g.wait_for_timeout(500); ok(g.evaluate("!!document.querySelector('dialog[open],[role=dialog]:not([hidden])')"), f'{name}: share opens'); shot('share')
