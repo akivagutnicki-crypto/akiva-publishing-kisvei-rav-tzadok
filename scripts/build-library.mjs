@@ -398,6 +398,19 @@ function connect(slug, sectionRef, sep, items) {
         if (!found) throw new Error('Missing Tzidkat 1 Scripture allusion: ' + word);
       }
     }
+    // Reviewed corrections of automatic citation links in this paragraph: {"found ref": "exact ref" | null (not a citation)}.
+    if (item.linkCorrections) {
+      for (const [from, to] of Object.entries(item.linkCorrections)) {
+        let found = false;
+        item.p = item.p.map(pair => pair.map(h => String(h).replace(/<a\b[^>]*data-ref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (all, r, inner) => {
+          if (decode(r) !== from) return all;
+          found = true;
+          return to ? all.replace(r, to) : inner;
+        })));
+        if (!found) throw new Error('Link to correct not found: ' + from + ' in ' + anchor);
+      }
+      delete item.linkCorrections;
+    }
     const refs = new Set();
     for (const [he, en] of item.p) for (const m of (he + en).matchAll(/data-ref="([^"]+)"/g)) refs.add(decode(m[1]));
     // Reviewed document connections are sources linked by the supplied edition,
