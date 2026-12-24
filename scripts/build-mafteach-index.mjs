@@ -45,7 +45,7 @@ export function sourceShard(key) {
 }
 
 // Sefarim the printed index does not cover whose Akiva Publishing editions carry verified source notes, the name each
-// edition goes by, and its corpus (ir = Ishbitz-Radzin; rt = R. Tzadok's own works outside HaMafteach HaShalem)
+// edition goes by, and its corpus (ir = Ishbitz-Radzin; rt = R. Tzadok's own works outside HaMafteach HaShalem; ot = other Akiva editions)
 export const EDITION_BOOKS = [
   ['Beit Yaakov', 'the Akiva Publishing Beis Yaakov edition'],
   ["Sha'ar HaEmunah VeYesod HaChasidut", "the Akiva Publishing Sha'ar HaEmunah edition"],
@@ -85,6 +85,10 @@ export const EDITION_BOOKS = [
     .map(([t, he]) => [t, `the Akiva Publishing ${he} edition`, 'rt']),
   // the Pri Tzaddik interlinear study editions (sources/mafteach/curated-sources/*-edition.json), as Pri Tzaddik edition notes
   ['Peri Tzadik', 'the Akiva Publishing Pri Tzaddik study edition', 'pt', 'edp'],
+  // outside the school: the Maharal's Nesivos Olam and Sefer HaYashar (attributed to Rabbeinu Tam), corpus "ot"
+  // (sources/mafteach/curated-sources/maharal-rabbeinu-tam-editions.json)
+  ['Nesivos Olam', 'the Akiva Publishing Nesivos Olam edition (the Maharal)', 'ot', 'edo'],
+  ['Sefer HaYashar', 'the Akiva Publishing Sefer HaYashar edition (attributed to Rabbeinu Tam)', 'ot', 'edo'],
 ];
 // A Sefaria ref of an edition note -> the index's source key: "Berakhot 6b:4" -> "Berakhot 6b", "Psalms 81:4-5" -> "Psalms 81:4",
 // "Bereshit Rabbah 3:1" stays; works the printed index has no heading for keep their own title ("Zohar, Terumah 39:4").

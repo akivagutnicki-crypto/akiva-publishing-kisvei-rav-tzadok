@@ -638,7 +638,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         source: { type: 'string', description: 'Book and address, e.g. "Tehillim 92:2", "Psalms 92", "Sanhedrin 97b", "שמות רבה ג", "Pirkei DeRabbi Eliezer".' },
-        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories).' },
+        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim', 'other-editions'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories); other-editions = the verified source notes of the Akiva Publishing Nesivos Olam (the Maharal) and Sefer HaYashar (attributed to Rabbeinu Tam) editions.' },
         offset: { type: 'integer', minimum: 0, default: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 300, default: 60 },
         response_format: FORMAT,
@@ -673,7 +673,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Hebrew words (all must appear) or a quoted phrase; English/transliteration matches headings only.' },
-        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories).' },
+        corpus: { type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim', 'other-editions'], default: 'all', description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (not in the printed index); shiurim = the Akiva Publishing shiur transcripts (the passages each shiur teaches, the sources in its footnotes, its section headings and stories); other-editions = the verified source notes of the Akiva Publishing Nesivos Olam (the Maharal) and Sefer HaYashar (attributed to Rabbeinu Tam) editions.' },
         offset: { type: 'integer', minimum: 0, default: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 200, default: 40 },
         response_format: FORMAT,
@@ -1476,10 +1476,10 @@ async function findParallels({ ref, school, limit, response_format }) {
 
 const fileKey = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const SITE_LIB = 'https://akivagutnicki-crypto.github.io/akiva-publishing-kisvei-rav-tzadok/library/';
-const MAF_PART = { '1-2': 'א-ב', '3': 'ג', '4': 'ד', '5': 'ה-ו', '7': 'ז', ed: 'edition notes', edt: 'edition notes', edr: 'edition notes', ede: 'edition notes', edp: 'edition notes', sh: 'shiur transcripts', shb: 'shiur transcripts', shc: 'shiur transcripts', axr: 'concordance of R. Tzadok\'s sefarim', axp: 'concordance of Pri Tzaddik', axi: 'concordance of the Izhbitz-Radzin sefarim', axj: 'concordance of the Izhbitz-Radzin sefarim (Sod Yesharim, Sidrei Taharos, Toras Emes, Imrei Emes, Mei HaShiloach)' };
-const MAF_CORPUS = { all: null, 'rav-tzadok': 'rt', 'pri-tzadik': 'pt', 'ishbitz-radzin': 'ir', shiurim: 'sh' };
+const MAF_PART = { '1-2': 'א-ב', '3': 'ג', '4': 'ד', '5': 'ה-ו', '7': 'ז', ed: 'edition notes', edt: 'edition notes', edr: 'edition notes', ede: 'edition notes', edp: 'edition notes', edo: 'edition notes', sh: 'shiur transcripts', shb: 'shiur transcripts', shc: 'shiur transcripts', axr: 'concordance of R. Tzadok\'s sefarim', axp: 'concordance of Pri Tzaddik', axi: 'concordance of the Izhbitz-Radzin sefarim', axj: 'concordance of the Izhbitz-Radzin sefarim (Sod Yesharim, Sidrei Taharos, Toras Emes, Imrei Emes, Mei HaShiloach)' };
+const MAF_CORPUS = { all: null, 'rav-tzadok': 'rt', 'pri-tzadik': 'pt', 'ishbitz-radzin': 'ir', shiurim: 'sh', 'other-editions': 'ot' };
 const MAF_CORPUS_SCHEMA = {
-  type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim'], default: 'all',
+  type: 'string', enum: ['all', 'rav-tzadok', 'pri-tzadik', 'ishbitz-radzin', 'shiurim', 'other-editions'], default: 'all',
   description: 'all; rav-tzadok = his sefarim other than Pri Tzaddik (Mafteach parts 1-3); pri-tzadik = Pri Tzaddik (parts 4-7); ishbitz-radzin = the verified source notes of the Akiva Publishing Ishbitz-Radzin editions (Beis Yaakov, Sha\'ar HaEmunah, Naos Deshe, Tiferes HaChanochi, Ein HaTecheiles, Pesil Techeiles, Sefunei Temunei Chol, Orchos Chaim, Tiferes Yosef, Sidrei Taharos on Ohalos and Keilim, Sod Yesharim, and the Toras Emes and Imrei Emes of R. Leibele Eiger), which the printed index does not cover; rav-tzadok also includes the edition notes of Otzar HaMelech and Tiferes Tzvi; shiurim = the Akiva Publishing shiur transcripts (657 shiurim: the passages each teaches, the verified sources of its footnotes, its section headings filed under the index\'s topics, and Rabbi Lieff\'s stories).',
 };
 const MAF_CODES = { 'רל': 'Resisei Layla', 'צה': 'Tzidkat HaTzadik', 'מח': 'Machshavot Charutz', 'תה': 'Takanat HaShavin' };
@@ -1674,7 +1674,7 @@ function mafEntryLine(M, e, { topic = false, source = true } = {}) {
 }
 function mafJson(M, e) {
   return {
-    id: e.id, part: MAF_PART[e.v], scan_page: e.ed ? undefined : e.p, index: e.x === 't' ? 'topics' : 'sources', corpus: e.ax ? 'Concordance (Akiva Publishing)' : e.c === 'sh' ? 'Shiur transcripts' : e.c === 'pt' ? (e.ed ? 'Pri Tzaddik edition notes' : 'Pri Tzaddik') : e.c === 'ir' ? 'Ishbitz-Radzin edition notes' : e.ed ? 'Rav Tzadok edition notes' : 'Rav Tzadok sefarim', edition: e.ed || undefined,
+    id: e.id, part: MAF_PART[e.v], scan_page: e.ed ? undefined : e.p, index: e.x === 't' ? 'topics' : 'sources', corpus: e.ax ? 'Concordance (Akiva Publishing)' : e.c === 'sh' ? 'Shiur transcripts' : e.c === 'pt' ? (e.ed ? 'Pri Tzaddik edition notes' : 'Pri Tzaddik') : e.c === 'ir' ? 'Ishbitz-Radzin edition notes' : e.c === 'ot' ? 'Maharal and Rabbeinu Tam edition notes' : e.ed ? 'Rav Tzadok edition notes' : 'Rav Tzadok sefarim', edition: e.ed || undefined,
     topic: e.T != null ? { he: M.byId.get(e.T)?.he, en: M.byId.get(e.T)?.en } : (e.Th || undefined),
     subtopic: e.U != null ? { he: M.byId.get(e.U)?.he, en: M.byId.get(e.U)?.en } : (e.Uh || undefined),
     source: e.x === 's' ? { key: e.k || null, book: e.b || null, chapter: e.ch || null, verse: e.vs || null, sefaria_ref: e.zs || (mafSefaria(e) ? e.k : null), sefaria_url: mafSefaria(e) } : undefined,
@@ -1903,7 +1903,7 @@ async function mafSearch({ query, corpus, offset, limit, response_format }) {
     const phrases = [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m => (m[1] || m[2]).trim()).filter(Boolean);
     const terms = phrases.map(p => norm(p).trim()).filter(Boolean);
     if (!terms.length) throw new ToolError('the query has no letters to search for.');
-    const parts = MAF_CORPUS[corpus] === 'rt' ? ['1-2', '3', ...M.raw.parts.filter(p => p === 'edr' || p === 'axr')] : MAF_CORPUS[corpus] === 'pt' ? ['4', '5', '7', ...M.raw.parts.filter(p => p === 'edp' || p === 'axp')] : MAF_CORPUS[corpus] === 'ir' ? M.raw.parts.filter(p => p === 'ed' || p === 'edt' || p === 'ede' || p === 'axi' || p === 'axj') : MAF_CORPUS[corpus] === 'sh' ? M.raw.parts.filter(p => p === 'sh' || p === 'shb' || p === 'shc') : M.raw.parts;
+    const parts = MAF_CORPUS[corpus] === 'rt' ? ['1-2', '3', ...M.raw.parts.filter(p => p === 'edr' || p === 'axr')] : MAF_CORPUS[corpus] === 'pt' ? ['4', '5', '7', ...M.raw.parts.filter(p => p === 'edp' || p === 'axp')] : MAF_CORPUS[corpus] === 'ir' ? M.raw.parts.filter(p => p === 'ed' || p === 'edt' || p === 'ede' || p === 'axi' || p === 'axj') : MAF_CORPUS[corpus] === 'sh' ? M.raw.parts.filter(p => p === 'sh' || p === 'shb' || p === 'shc') : MAF_CORPUS[corpus] === 'ot' ? M.raw.parts.filter(p => p === 'edo') : M.raw.parts;
     for (const p of parts) {
       let text = '';
       try {
