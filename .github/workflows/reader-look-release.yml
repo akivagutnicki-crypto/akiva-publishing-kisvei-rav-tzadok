@@ -6,6 +6,8 @@ on:
     paths:
       - dist/library/reader-look.js
       - dist/library/reader-look.css
+      - dist/library/manifest.webmanifest
+      - dist/library/icons/**
       - dist/library/torahcloud-panel.js
       - scripts/reader-look-release.py
       - .github/workflows/reader-look-release.yml
@@ -39,6 +41,8 @@ jobs:
             /incoming/zakutinsky-audio-20261129/manifest.json
             /dist/library/reader-look.js
             /dist/library/reader-look.css
+            /dist/library/manifest.webmanifest
+            /dist/library/icons/
             /dist/library/torahcloud-panel.js
             /dist/library/blog/*/home-card.jpg
       - name: Identify the current complete publication

@@ -11,8 +11,10 @@
     prefs.layout = 'flow'; store.set('layout', 'flow'); store.set('nl1', true);
     if (!store.get('history', []).length) store.set('history', store.get('recent', []).map(r => ({ ref: r.ref, seg: '', book: r.book, t: r.displayTitle || r.ref, he: r.heRef || '', at: 0 })));
   }
+  // day and night only, in the Shas & Halachah Library's colors: a device that kept the old parchment opens in day
+  if (prefs.theme !== 'dark' && prefs.theme !== 'light') { prefs.theme = 'light'; store.set('theme', 'light'); applyTheme(); }
   /* ---------- frame ---------- */
-  const side = el(`<aside class="nl-side" aria-label="Library navigation"><a class="nl-brand" href="#/" aria-label="Akiva Publishing, library home"><span class="nl-mark" aria-hidden="true">א</span><span><span class="nl-b1">AKIVA</span><span class="nl-b2">PUBLISHING</span></span></a>
+  const side = el(`<aside class="nl-side" aria-label="Library navigation"><a class="nl-brand" href="#/" aria-label="Akiva Publishing, library home"><span class="nl-mark" aria-hidden="true">ע</span><span><span class="nl-b1">AKIVA</span><span class="nl-b2">PUBLISHING</span></span></a>
    <button class="nl-x" type="button" aria-label="Close">✕</button>
    <div class="nl-pick" role="tablist" aria-label="Library or menu"><button type="button" role="tab" id="nlTabBooks" data-t="books" aria-controls="nlBooks">Sefarim</button><button type="button" role="tab" id="nlTabMenu" data-t="menu" aria-controls="nlMenu">Menu</button></div>
    <nav class="nl-nav" id="nlMenu" aria-label="Menu"><a href="#/" data-n="home"><span>▤</span>Library</a><a href="#/mafteach" data-n="mafteach"><span>☰</span>Mafteach</a><a href="#/audio" data-n="audio"><span>♪</span>Audio</a><a href="blog/"><span>✦</span>Weekly Torah</a><a href="../"><span>❏</span>Our books</a><a href="#/history" data-n="history"><span>◷</span>Reading history</a><a href="#/bookmarks" data-n="bookmarks"><span>☆</span>My bookmarks</a><a href="#/downloads" data-n="downloads"><span>↓</span>Downloads</a><a href="../#method"><span>ⓘ</span>About</a><a href="#/support" data-n="support"><span>♥</span>Support</a><a href="#" id="nlShare"><span>↗</span>Share</a></nav>
@@ -35,11 +37,11 @@
   if (store.get('nlNavOff', false)) frame.classList.add('nav-off');
   D.addEventListener('keydown', e => { if (e.key !== 'Escape') return; closeNav(); if (!D.getElementById('noteDialog')?.open && D.body.classList.contains('panel-open')) closePanel(); });
   /* ---------- settings ---------- */
-  const NEXT = { light: 'dark', dark: 'sepia', sepia: 'light' }, ICONS = { light: '☀', dark: '☾', sepia: '◐' };
+  const NEXT = { light: 'dark', dark: 'light' }, ICONS = { light: '☀', dark: '☾' };
   function sync() {
     ctl.querySelectorAll('[data-l]').forEach(b => { b.classList.toggle('on', b.dataset.l === prefs.lang); b.setAttribute('aria-pressed', b.dataset.l === prefs.lang); });
     D.querySelectorAll('.nl-tabs [data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === prefs.layout); b.setAttribute('aria-pressed', b.dataset.v === prefs.layout); });
-    const n = NEXT[prefs.theme] || 'dark', tb = D.getElementById('nlTheme'); tb.textContent = ICONS[n]; tb.title = tb.ariaLabel = 'Switch to ' + n;
+    const n = NEXT[prefs.theme] || 'dark', tb = D.getElementById('nlTheme'); tb.textContent = ICONS[n]; tb.title = tb.ariaLabel = n === 'dark' ? 'Night mode' : 'Day mode';
   }
   const setPref = (k, v) => { prefs[k] = v; store.set(k, v); applyTheme(); syncPrefs(); };
   const baseSync = syncPrefs; syncPrefs = function () { baseSync(); sync(); };
@@ -58,7 +60,7 @@
   function showBooks() {
     listFor = ''; secs = []; view(false); find.value = '';
     const count = id => [...CATALOG, ...REMOTE.filter(r => !localBook(r.title))].filter(b => (b.title === 'Machshavot Charutz' ? GROUPS[0].id : b.group) === id).length;
-    groupsEl.innerHTML = GROUPS.map(g => `<button type="button" data-g="${esc(g.id)}" class="${g.id === group ? 'on' : ''}">${g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : 'Rav Tzadok'} <small>${count(g.id)}</small></button>`).join('');
+    groupsEl.innerHTML = GROUPS.map(g => `<button type="button" data-g="${esc(g.id)}" class="${g.id === group ? 'on' : ''}">${g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : g.id === 'Maharal' ? 'Maharal' : g.id === 'Rabbeinu Tam' ? 'Rabbeinu Tam' : 'Rav Tzadok'} <small>${count(g.id)}</small></button>`).join('');
     const books = [...CATALOG, ...REMOTE.filter(r => !localBook(r.title))].map(b => ({ ...b, group: b.title === 'Machshavot Charutz' ? GROUPS[0].id : b.group })).filter(b => b.group === group).sort((x, y) => (ORDER.indexOf(x.title) + 1 || 99) - (ORDER.indexOf(y.title) + 1 || 99));
     list.classList.add('books'); list.innerHTML = books.map(b => `<a href="#/book/${toHash(b.title)}" class="${b.title === openBook() ? 'on' : ''}"><b>${esc(b.title)}</b><i lang="he">${esc(b.he)}</i></a>`).join(''); list.scrollTop = 0;
   }
@@ -116,7 +118,7 @@
       sync();
     }
     const g = GROUPS.find(x => x.id === localBook(d.book)?.group);
-    col.querySelector('.nl-rhead .nl-kick').textContent = [g ? (g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : 'Rav Tzadok HaKohen') : 'Source', d.book].join(' · ');
+    col.querySelector('.nl-rhead .nl-kick').textContent = [g ? (g.id === 'Izhbitz' ? 'Izhbitz–Radzin' : g.id === 'Maharal' ? 'Maharal of Prague' : g.id === 'Rabbeinu Tam' ? 'Rabbeinu Tam' : 'Rav Tzadok HaKohen') : 'Source', d.book].join(' · ');
     col.querySelector('.nl-rhead h1').textContent = headTitle(d); col.querySelector('.nl-rhead .h').textContent = d.heRef || ''; star();
     crumbs.innerHTML = `<a href="#/">Library</a><b>/</b><a href="#/book/${toHash(d.book)}">${esc(d.book)}</a><b>/</b>${esc(shortTitle(d))}`;
     const s = D.getElementById('nlSec'); if (listFor === d.book) s.value = ref; markCurrent(); showSections(d.book);

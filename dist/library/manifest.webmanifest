@@ -18,8 +18,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#fbf8f1",
-  "theme_color": "#17372d",
+  "background_color": "#f7f5ef",
+  "theme_color": "#1d3a32",
   "lang": "en",
   "dir": "ltr",
   "categories": [
@@ -29,25 +29,25 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/icon-192.png?v=ayin",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-512.png?v=ayin",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-512.png",
+      "src": "icons/maskable-512.png?v=ayin",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon.svg",
+      "src": "icons/icon.svg?v=ayin",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -59,7 +59,7 @@
       "url": "./#/book/Takanat_HaShavin",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=ayin",
           "sizes": "192x192"
         }
       ]
@@ -69,7 +69,7 @@
       "url": "./#/book/Resisei_Layla",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=ayin",
           "sizes": "192x192"
         }
       ]
@@ -79,7 +79,7 @@
       "url": "./#/book/Dover_Tzedek",
       "icons": [
         {
-          "src": "icons/icon-192.png",
+          "src": "icons/icon-192.png?v=ayin",
           "sizes": "192x192"
         }
       ]

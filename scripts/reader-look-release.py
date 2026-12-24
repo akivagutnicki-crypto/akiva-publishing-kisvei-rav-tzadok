@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261222d'
+MARK = NAME + '-20261224a'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),
@@ -23,10 +23,12 @@ CARDS = {   # section class: (folder, picture description, which part stays in v
 }
 FILES = [f'library/blog/{slug}/home-card.jpg' for slug, *_ in CARDS.values()]
 CSS = 'library/reader-look.css'
+ICONS = ['library/icons/' + x for x in ('icon.svg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png')]    # the logo, with an ayin
+ASSETS = [CSS, 'library/manifest.webmanifest', *ICONS]
 START, END = '/* reader-look:start */', '/* reader-look:end */'
 TC, TC_END = '/* torahcloud-panel:start */', '/* torahcloud-panel:end */'     # TorahCloud's translations in the source panel (their pilot API)
 FONTS = '<link id="reader-look-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">'
-release.allowed = lambda: {'library/index.html', 'library/sw.js', CSS} | set(FILES)
+release.allowed = lambda: {'library/index.html', 'library/sw.js'} | set(ASSETS) | set(FILES)
 # The picture sits beside the text as on the earlier weekly cards, and above it on a phone.
 STYLE = '''<style id="home-weekly-pictures-style">
 section[class^="weekly-"].has-picture{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:21px;padding:0;overflow:hidden}
@@ -61,6 +63,9 @@ def patch(lib):
     link = f'{FONTS}\n<link id="reader-look-css" rel="stylesheet" href="reader-look.css?v={MARK}">'
     s = re.sub(r'<link id="reader-look-(?:fonts|css)"[^>]*>\n?', '', s); assert s.count('</head>') == 1; s = s.replace('</head>', link + '\n</head>', 1)
     assert s.count(START) == s.count(END) == s.count('id="reader-look-css"') == s.count(TC) == s.count(TC_END) == 1
+    # the logo (a new address, so a browser that kept the old picture asks again) and the window color of the Shas & Halachah Library
+    s = re.sub(r'(<link rel="(?:icon|apple-touch-icon)" href="icons/[\w-]+\.(?:png|svg))(?:\?[^"]*)?"', r'\1?v=ayin"', s)
+    s, n = re.subn(r'(<meta name="theme-color" content=)"#[0-9a-fA-F]+"', r'\1"#1d3a32"', s); assert n == 1
     page.write_text(s)
     sw = lib / 'sw.js'; s = sw.read_text()
     if MARK not in s:
@@ -73,7 +78,7 @@ def patch(lib):
 
 def apply():
     for f in FILES: shutil.copyfile(Path('dist') / f, release.ROOT / f)
-    shutil.copyfile(Path('dist') / CSS, release.ROOT / CSS)
+    for f in ASSETS: shutil.copyfile(Path('dist') / f, release.ROOT / f)
     patch(release.ROOT / 'library'); print('Reader look and weekly pictures applied.')
 
 

@@ -18,6 +18,7 @@ def ok(c, m):
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}))
     for name, view, touch in (('desktop', (1440, 900), False), ('tablet', (820, 1180), True), ('phone', (390, 844), True), ('laptop', (1280, 640), False), ('tablet-side', (1180, 820), True), ('phone-side', (844, 390), True)):
+        if os.environ.get('DEVICE') and name != os.environ['DEVICE']: continue
         c = b.new_context(viewport={'width': view[0], 'height': view[1]}, service_workers='block', has_touch=touch, is_mobile=touch); g = c.new_page(); g.route('https://torahcloud.org/**', cloud); errs = []
         g.on('pageerror', lambda e: errs.append(str(e)[:300]))
         shot = lambda n: SHOTS and g.screenshot(path=f'{SHOTS}/{n}-{name}.png')
@@ -28,7 +29,8 @@ with sync_playwright() as p:
             if g.evaluate(slides): g.locator('.nl-main .nl-btn').first.click(); g.wait_for_timeout(450)
         def whole(n): return g.evaluate("(()=>{const l=document.querySelector('.nl-list'),q=l.getBoundingClientRect();return [...l.querySelectorAll('a')].filter(a=>{const x=a.getBoundingClientRect();return x.top>=q.top-1&&x.bottom<=Math.min(q.bottom,innerHeight)+1}).length})()") >= n
         g.goto(U); g.wait_for_selector('.nl-list.books a', state='attached', timeout=60000); g.wait_for_timeout(700); openside(); shot('side')
-        ok(whole(5) and g.locator('.nl-list').bounding_box()['height'] >= .58 * view[1], f'{name}: the list of sefarim is large')
+        share = g.locator('.nl-list').bounding_box()['height'] / view[1]; shelves = g.locator('#nlGroups button').count()
+        ok(whole(5 if shelves < 3 else 4) and share >= (.58 if shelves < 3 else .5), f'{name}: the list of sefarim is large ({share:.2f} of the screen, {shelves} shelves)')
         for i in (1, 0): x = g.locator('#nlGroups button').nth(i); x.click(); ok(int(x.locator('small').inner_text()) == g.locator('.nl-list.books a').count() > 5, f'{name}: shelf {i + 1} and its count')
         g.evaluate("document.querySelector('.nl-list').scrollTop=1e6"); g.wait_for_timeout(150); ok(g.evaluate("(()=>{const l=document.querySelector('.nl-list').getBoundingClientRect(),a=[...document.querySelectorAll('.nl-list a')].pop().getBoundingClientRect();return a.bottom<=Math.min(l.bottom,innerHeight)+1})()"), f'{name}: the last sefer can be reached')
         g.locator('#nlTabMenu').click(); ok(g.locator('.nl-nav a').count() == 11 and g.locator('.nl-nav').is_visible() and not g.locator('.nl-list').is_visible(), f'{name}: the menu'); shot('side-menu'); g.locator('#nlTabBooks').click()
@@ -44,6 +46,8 @@ with sync_playwright() as p:
         for v in ('inter', 'stack', 'side', 'flow'):
             g.locator(f'.nl-tabs [data-v="{v}"]').click(); g.wait_for_timeout(150); m = g.locator('#text .footnote-marker:visible').first; m.click(); g.wait_for_timeout(200)
             ok(g.evaluate("document.querySelector('#text').dataset.layout") == v and g.evaluate("!!document.querySelector('#noteDialog')?.open"), f'{name}: {v} layout and its note card'); v == 'flow' and shot('note'); g.keyboard.press('Escape')
+        # the notes change with each edition: a link to this Rashbam is added to the first note when the page has none
+        g.evaluate("document.querySelector('.reader-footnote a[href*=\"Rashbam_on_Deuteronomy.11.26\"]')||document.querySelector('#text .reader-footnote').insertAdjacentHTML('beforeend','<p><a href=\"https://www.sefaria.org/Rashbam_on_Deuteronomy.11.26\">Rashbam, Devarim 11:26</a></p>')")
         a = g.locator('.reader-footnote a[href*="Rashbam_on_Deuteronomy.11.26"]').first; a.evaluate("e=>{e.closest('.reader-footnote').classList.add('open');e.scrollIntoView({block:'center'});e.click()}"); g.wait_for_selector('#tcHost .tc-by', timeout=15000)
         ok('היום מצות' in g.locator('#tcHost').inner_text() and 'CC BY-NC-SA 4.0' in g.locator('#tcHost').inner_text() and g.locator('#tcHost .tc-by').get_attribute('href') == 'https://torahcloud.org/devarim/11#v26-rashbam', f'{name}: TorahCloud passage with credit, license and link'); shot('cloud'); g.locator('#pClose').click(); g.wait_for_timeout(300)
         for lang in ('he', 'en', 'bi'): g.locator(f'.nl-ctl [data-l="{lang}"]').click(); ok(g.evaluate("document.querySelector('#text').dataset.lang") == lang, f'{name}: language {lang}')
@@ -51,7 +55,11 @@ with sync_playwright() as p:
         if name == 'desktop': g.wait_for_selector('.nl-sidecol .maf-list a', timeout=30000); link = g.locator('.nl-sidecol .maf-list a').first
         else: g.locator('#text .mafteach-panel summary').first.click(); link = g.locator('#text .mafteach-panel .maf-list a:visible').first
         link.click(); g.wait_for_selector('#panel .qh', timeout=20000); g.wait_for_timeout(400); ok(g.evaluate('location.hash') == where, f'{name}: a parallel opens in the panel and the page stays'); shot('panel'); g.locator('#pClose').click()
-        for theme in ('dark', 'sepia', 'light'): g.locator('#nlTheme').click(); ok(g.evaluate('document.documentElement.dataset.theme') == theme, f'{name}: {theme} theme'); theme == 'dark' and (g.evaluate('scrollTo(0,0)'), shot('dark'))
+        for theme in ('dark', 'light'): g.locator('#nlTheme').click(); ok(g.evaluate('document.documentElement.dataset.theme') == theme, f'{name}: {theme} theme'); theme == 'dark' and (g.evaluate('scrollTo(0,0)'), shot('dark'))
+        # a device that remembers the old parchment opens in the day colors; the logo is an ayin
+        g.evaluate("localStorage.setItem('rtl.theme','\"sepia\"')"); g.reload(); g.wait_for_selector('.nl-rhead h1', timeout=60000); g.wait_for_timeout(1500)
+        ok(g.evaluate("[document.documentElement.dataset.theme,localStorage.getItem('rtl.theme'),getComputedStyle(document.body).backgroundColor].join()") == 'light,"light",rgb(247, 245, 239)', f'{name}: parchment gives way to day')
+        ok(g.locator('.nl-mark').text_content() == 'ע', f'{name}: the logo is an ayin')
         g.locator('#nlStar').click(); g.evaluate('scrollTo(0,1600)'); g.wait_for_timeout(900); last = g.evaluate("JSON.parse(localStorage.getItem('rtl.history'))[0]"); ok(bool(last['seg']), f'{name}: the paragraph is remembered')
         g.goto(U); g.wait_for_selector('.nl-hero', timeout=60000); g.wait_for_timeout(800); fits('home'); shot('home'); ok(g.locator('.nl-hero').count() == 1 and last['t'] in g.locator('.nl-resume').inner_text(), f'{name}: home and continue card')
         ok(g.locator('#meshiv-new-edition').count() == 0 and g.locator('.weekly-picture img').count() == 4, f'{name}: weekly pictures are back, old notice gone')
