@@ -17,7 +17,18 @@ export function readBookText(dir, slug) {
 // The books published in parts. Peri Tzadik joined them with its Vayikra, Bamidbar and Devarim editions (its release
 // scripts read and write the parts: scripts/pri-vbd/release.py). Bais Yaakov keeps its whole files (grandfathered in
 // scripts/test-mcp-budget.mjs) because their own release scripts publish those files by name.
-export const SPLIT = new Set(['peri-tzadik', 'sidrei-taharot-kelim', 'sidrei-taharot-ohalot', 'tiferet-tzvi-part-i', 'sod-yesharim', 'torat-emet', 'imrei-emet']);
+export const SPLIT = new Set(['peri-tzadik', 'sidrei-taharot-kelim', 'sidrei-taharot-ohalot', 'tiferet-tzvi-part-i', 'sod-yesharim', 'torat-emet', 'imrei-emet', 'mei-hashiloach']);   // Mei HaShiloach: 14.3 MB with its Word v3 footnotes (Dec 17, 2026)
+// A book's paragraphs in reading order, cut into lists of under PART_MAX bytes each.
+export function partition(paras) {
+  const parts = []; let cur = [], size = 0;
+  for (const p of paras) {
+    const b = Buffer.byteLength(JSON.stringify(p)) + 1;
+    if (cur.length && size + b > PART_MAX) { parts.push(cur); cur = []; size = 0; }
+    cur.push(p); size += b;
+  }
+  if (cur.length) parts.push(cur);
+  return parts;
+}
 // Split those books' whole-book texts, when over 10 MB, into parts under PART_MAX bytes.
 export function splitLargeTexts(dir) {
   const out = [];
@@ -25,13 +36,7 @@ export function splitLargeTexts(dir) {
     const full = path.join(dir, file);
     if (!SPLIT.has(file.slice(0, -5)) || fs.statSync(full).size <= 10_000_000) continue;
     const {slug, paras} = JSON.parse(fs.readFileSync(full, 'utf8'));
-    const parts = []; let cur = [], size = 0;
-    for (const p of paras) {
-      const b = Buffer.byteLength(JSON.stringify(p)) + 1;
-      if (cur.length && size + b > PART_MAX) { parts.push(cur); cur = []; size = 0; }
-      cur.push(p); size += b;
-    }
-    if (cur.length) parts.push(cur);
+    const parts = partition(paras);
     parts.forEach((list, i) => fs.writeFileSync(path.join(dir, `${slug}.part${i + 1}.json`), JSON.stringify({slug, part: i + 1, paras: list})));
     fs.writeFileSync(full, JSON.stringify({slug, parts: parts.length, n: paras.length}));
     out.push([slug, parts.length]);

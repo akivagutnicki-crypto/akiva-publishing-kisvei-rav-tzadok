@@ -42,15 +42,6 @@ jobs:
       - name: Check the release
         run: node scripts/publish-mcp-text-parts.mjs --check-pack
 
-      - name: Build the MCP data with the canonical library builder
-        run: |
-          node scripts/import-mei-vayera-bo.mjs
-          node scripts/build-library.mjs
-          node scripts/build-mcp-index.mjs
-          node scripts/build-parallels.mjs
-          rm -rf .parts-build && mv dist .parts-build
-          git checkout -- dist
-
       - name: Identify the currently published complete Pages artifact
         id: baseline
         env:
@@ -87,11 +78,11 @@ jobs:
           PY
           python3 scripts/new-books-release.py capture
 
-      - name: Add the seven new books and replace Tiferet Yosef
+      - name: Split the whole-book texts still over 10 MB (from their own published text)
         run: |
-          node scripts/publish-mcp-text-parts.mjs --apply .parts-site .parts-build
+          node scripts/publish-mcp-text-parts.mjs --apply .parts-site
           node scripts/publish-mcp-text-parts.mjs --finalize .parts-site
-          node scripts/publish-mcp-text-parts.mjs --verify .parts-site .parts-build
+          node scripts/publish-mcp-text-parts.mjs --verify .parts-site
           node --check .parts-site/library/sw.js
 
       - name: Recheck original live site and main branch before artifact upload

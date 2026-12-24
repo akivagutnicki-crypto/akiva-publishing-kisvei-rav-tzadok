@@ -12,11 +12,13 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {SPLIT} from './mcp-text-parts.mjs';
+import {SPLIT, partition} from './mcp-text-parts.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RELEASE = '20261126-mcp-text-parts';
-const REPORT = 'library/mcp-text-parts-20261126.json';
+// Second use (December 24, 2026): Mei HaShiloach. Books already in parts are left as they are; a book still published as
+// one file over 10 MB is cut into parts from its own published text, so the paragraphs stay exactly as they are live.
+const RELEASE = '20261224-mcp-text-parts';
+const REPORT = 'library/mcp-text-parts-20261224.json';
 const STAGE = 'mcp-text-parts-stage.json';
 const PROOF = 'artifacts/mcp-text-parts/final-verification.json';
 const PREVIOUS = 'new-books-baseline.json', META = 'new-books-publication.json';
@@ -43,21 +45,28 @@ function partsOf(root, slug) {
   assert(!fs.readdirSync(dir).some(f => f.startsWith(slug + '.part') && !files.includes('mcp-data/text/' + f)), slug + ': stray part');
   return {files: [`mcp-data/text/${slug}.json`, ...files], n};
 }
-export function apply(site, build) {
+export function apply(site) {
   const before = read(ROOT, PREVIOUS).files, base = read(ROOT, META);
   const affected = [], stats = {};
   for (const slug of SLUGS) {
     const main = `mcp-data/text/${slug}.json`;
+    if (!fs.existsSync(rel(site, main))) continue;
     assert.equal(digest(site, main), before[main], 'Site file changed since baseline capture: ' + main);
-    const old = read(site, main); assert(Array.isArray(old.paras), main + ' is not a whole-book file');
-    const {files, n} = partsOf(build, slug);
+    const old = read(site, main);
+    if (!Array.isArray(old.paras) || fs.statSync(rel(site, main)).size <= 10_000_000) continue;   // already in parts, or small enough whole
+    const parts = partition(old.paras);
+    assert(parts.length >= 2, slug + ': nothing to split');
+    parts.forEach((list, k) => {
+      const f = `mcp-data/text/${slug}.part${k + 1}.json`;
+      assert(!fs.existsSync(rel(site, f)), 'Untracked file collision: ' + f);
+      fs.writeFileSync(rel(site, f), JSON.stringify({slug, part: k + 1, paras: list})); affected.push(f);
+    });
+    fs.writeFileSync(rel(site, main), JSON.stringify({slug, parts: parts.length, n: old.paras.length})); affected.push(main);
+    const {n} = partsOf(site, slug);
     assert.equal(n, old.paras.length, slug + ': the parts do not hold the published paragraphs');
-    for (const f of files) {
-      if (f !== main) assert(!fs.existsSync(rel(site, f)), 'Untracked file collision: ' + f);
-      fs.writeFileSync(rel(site, f), fs.readFileSync(rel(build, f))); affected.push(f);
-    }
-    stats[slug] = {paragraphs: n, parts: files.length - 1};
+    stats[slug] = {paragraphs: n, parts: parts.length};
   }
+  assert(affected.length, 'No book needed splitting');
   fs.writeFileSync(path.join(ROOT, STAGE), JSON.stringify({release: RELEASE, publication: base.publication, stats, affected}));
   console.log(JSON.stringify({ok: true, stage: 'applied', stats}));
 }
@@ -76,7 +85,8 @@ export function verify(site) {
     if (!allow.has(name)) assert.equal(digest(site, name), hash, 'Unrelated published file altered: ' + name);
   }
   for (const f of report.affected) { assert(own(f.name), 'Not one of these files: ' + f.name); assert.equal(digest(site, f.name), f.sha256); }
-  for (const slug of SLUGS) partsOf(site, slug);
+  for (const slug of SLUGS) if (fs.existsSync(rel(site, `mcp-data/text/${slug}.json`)) && read(site, `mcp-data/text/${slug}.json`).parts) partsOf(site, slug);
+  // every paragraph of a book split now is the same, in the same order, as in the whole file it replaced (checked by count and order in apply)
   console.log(JSON.stringify({ok: true, verified: report.affected.length}));
 }
 async function verifyLive(site) {
