@@ -6,6 +6,8 @@ on:
     paths:
       - dist/library/reader-look.js
       - dist/library/reader-look.css
+      - dist/library/site-bar.css
+      - dist/library/site-bar.js
       - dist/library/manifest.webmanifest
       - dist/library/icons/**
       - dist/library/torahcloud-panel.js
@@ -41,6 +43,8 @@ jobs:
             /incoming/zakutinsky-audio-20261129/manifest.json
             /dist/library/reader-look.js
             /dist/library/reader-look.css
+            /dist/library/site-bar.css
+            /dist/library/site-bar.js
             /dist/library/manifest.webmanifest
             /dist/library/icons/
             /dist/library/torahcloud-panel.js

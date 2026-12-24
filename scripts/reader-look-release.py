@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261224a'
+MARK = NAME + '-20261224b'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),
@@ -24,11 +24,13 @@ CARDS = {   # section class: (folder, picture description, which part stays in v
 FILES = [f'library/blog/{slug}/home-card.jpg' for slug, *_ in CARDS.values()]
 CSS = 'library/reader-look.css'
 ICONS = ['library/icons/' + x for x in ('icon.svg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png')]    # the logo, with an ayin
-ASSETS = [CSS, 'library/manifest.webmanifest', *ICONS]
+BAR = ['library/site-bar.css', 'library/site-bar.js']     # the bar across the top: Library, Our Books, Weekly Torah, Audio
+ASSETS = [CSS, *BAR, 'library/manifest.webmanifest', *ICONS]
 START, END = '/* reader-look:start */', '/* reader-look:end */'
 TC, TC_END = '/* torahcloud-panel:start */', '/* torahcloud-panel:end */'     # TorahCloud's translations in the source panel (their pilot API)
 FONTS = '<link id="reader-look-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">'
-release.allowed = lambda: {'library/index.html', 'library/sw.js'} | set(ASSETS) | set(FILES)
+blog_pages = lambda: sorted(str(p.relative_to(release.ROOT)) for p in (release.ROOT / 'library/blog').rglob('index.html') if p.parent.name != 'read-pdf')    # a PDF fills those pages
+release.allowed = lambda: {'library/index.html', 'library/sw.js'} | set(ASSETS) | set(FILES) | set(blog_pages())
 # The picture sits beside the text as on the earlier weekly cards, and above it on a phone.
 STYLE = '''<style id="home-weekly-pictures-style">
 section[class^="weekly-"].has-picture{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:21px;padding:0;overflow:hidden}
@@ -39,6 +41,19 @@ section[class^="weekly-"].has-picture>.eyebrow{margin-top:20px}
 section[class^="weekly-"].has-picture>:last-child{margin-bottom:20px}
 @media(max-width:680px){section[class^="weekly-"].has-picture{grid-template-columns:minmax(0,1fr)}section[class^="weekly-"].has-picture>.weekly-picture{grid-row:auto;height:180px}section[class^="weekly-"].has-picture>:not(.weekly-picture){grid-column:1;margin-left:18px;margin-right:18px}}
 </style>'''
+
+
+def add_bar(s, up, reader):
+    """The bar right after <body>, as plain links; site-bar.js makes the lists. up: from this page to library/."""
+    s = re.sub(r'<!-- site-bar:start -->.*?<!-- site-bar:end -->\n?', '', s, flags=re.S); s = re.sub(r'<(?:link|script)[^>]*(?:site-bar\.(?:css|js)|site-bar-font)[^>]*>(?:</script>)?\n?', '', s)
+    home = '#/' if reader else (up or './'); books = '../' + up; audio = ('' if reader else up) + '#/audio'
+    bar = ('<!-- site-bar:start --><nav class="sb" id="siteBar" aria-label="Akiva Publishing">' + f'<a class="sb-brand" href="{home}"><i aria-hidden="true">ע</i>Akiva Publishing</a>'
+           + f'<div class="sb-items" id="sbItems"><a class="sb-top" data-n="library" href="{home}">Library</a><a class="sb-top" data-n="books" href="{books}">Our Books</a><a class="sb-top" data-n="weekly" href="{up}blog/">Weekly Torah</a><a class="sb-top" data-n="audio" href="{audio}">Audio</a></div>'
+           + '<button class="sb-menu" type="button" aria-expanded="false" aria-controls="sbItems">Explore</button></nav><!-- site-bar:end -->\n')
+    tags = ('' if reader else FONTS.replace('id="reader-look-fonts"', 'id="site-bar-font"') + '\n') + f'<link rel="stylesheet" href="{up}site-bar.css?v={MARK}">\n<script defer src="{up}site-bar.js?v={MARK}"></script>\n'
+    assert s.count('</head>') == 1, 'Unknown page frame'; i = s.index('</head>'); s = s[:i] + tags + s[i:]
+    m = re.compile(r'<body[^>]*>\n?').search(s, s.index('</head>')); assert m and m.start() - s.index('</head>') < 20, 'Unknown page frame'    # the page's own <body>, not one inside a script
+    return s[:m.end()] + ('' if m[0].endswith('\n') else '\n') + bar + s[m.end():]
 
 
 def patch(lib):
@@ -66,13 +81,15 @@ def patch(lib):
     # the logo (a new address, so a browser that kept the old picture asks again) and the window color of the Shas & Halachah Library
     s = re.sub(r'(<link rel="(?:icon|apple-touch-icon)" href="icons/[\w-]+\.(?:png|svg))(?:\?[^"]*)?"', r'\1?v=ayin"', s)
     s, n = re.subn(r'(<meta name="theme-color" content=)"#[0-9a-fA-F]+"', r'\1"#1d3a32"', s); assert n == 1
-    page.write_text(s)
+    page.write_text(add_bar(s, '', True))
+    for p in (lib / 'blog').rglob('index.html'):
+        if p.parent.name != 'read-pdf': p.write_text(add_bar(p.read_text(), '../' * (len(p.relative_to(lib).parts) - 1), False))
     sw = lib / 'sw.js'; s = sw.read_text()
     if MARK not in s:
         s = re.sub(NAME + r'-\d{8}[a-z]?-', '', s); s = re.sub(r'\n  "\./reader-look\.css\?v=[^\n]*', '', s)    # an earlier edition of the look
         assert s.count('const SHELL = `') == 1; s = s.replace('const SHELL = `', 'const SHELL = `' + MARK + '-', 1)
         head = 'const SHELL_FILES = ['; assert s.count(head) == 1
-        s = s.replace(head, head + '\n  ' + ', '.join(json.dumps(x) for x in ['./reader-look.css?v=' + MARK] + ['./' + f[8:] for f in FILES]) + ',', 1)
+        s = s.replace(head, head + '\n  ' + ', '.join(json.dumps(x) for x in ['./reader-look.css?v=' + MARK] + ['./' + f[8:] + '?v=' + MARK for f in BAR] + ['./' + f[8:] for f in FILES]) + ',', 1)
     sw.write_text(s)
 
 
@@ -88,7 +105,8 @@ def verify():
     assert not before.keys() - after.keys() and changed <= release.allowed(), 'Unrelated files changed: ' + str(sorted(changed - release.allowed())[:10])
     s = (release.ROOT / 'library/index.html').read_text()
     assert s.count('class="weekly-picture"') == len(CARDS) and 'meshiv-new-edition' not in s and s.count(START) == 1 and (release.ROOT / CSS).is_file()
-    sw = (release.ROOT / 'library/sw.js').read_text(); assert sw.count('./reader-look.css?v=') == 1 and sw.count(NAME + '-2026') == 2 and all(sw.count('./' + f[8:]) == 1 for f in FILES), 'Offline list'
+    for p in ['library/index.html', *blog_pages()]: t = (release.ROOT / p).read_text(); assert t.count('id="siteBar"') == t.count('site-bar.js?v=' + MARK) == t.count('site-bar.css?v=' + MARK) == 1, 'Bar: ' + p
+    sw = (release.ROOT / 'library/sw.js').read_text(); assert sw.count('./reader-look.css?v=') == 1 and sw.count(NAME + '-2026') == 4 and all(sw.count('./' + f[8:]) == 1 for f in BAR) and all(sw.count('./' + f[8:]) == 1 for f in FILES), 'Offline list'
     base.write_json(release.REPORT, {'expected': {k: after[k] for k in sorted(changed)}}); print(f'{len(changed)} files changed; all others kept.')
 
 

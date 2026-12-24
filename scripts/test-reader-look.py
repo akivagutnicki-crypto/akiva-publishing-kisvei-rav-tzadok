@@ -28,9 +28,28 @@ with sync_playwright() as p:
         def openside():
             if g.evaluate(slides): g.locator('.nl-main .nl-btn').first.click(); g.wait_for_timeout(450)
         def whole(n): return g.evaluate("(()=>{const l=document.querySelector('.nl-list'),q=l.getBoundingClientRect();return [...l.querySelectorAll('a')].filter(a=>{const x=a.getBoundingClientRect();return x.top>=q.top-1&&x.bottom<=Math.min(q.bottom,innerHeight)+1}).length})()") >= n
+        # the bar across the top, on the reader and the Weekly Torah pages: always in view, two lists, tap and keyboard
+        for where in ('', 'blog/', 'blog/when-the-brothers-could-not-speak/', '#/audio', '#/read/Takanat_HaShavin_1'):
+            g.goto('about:blank'); g.goto(U + where); g.wait_for_selector('.sb-group', state='attached', timeout=60000); g.wait_for_selector('#text .seg' if 'read' in where else 'h1,h2,.nl-hero', timeout=60000); g.wait_for_timeout(700)
+            g.evaluate('scrollTo(0,1500)'); g.wait_for_timeout(300); fold = view[0] <= 860 or view[1] <= 560; title = name + ': bar on ' + (where or 'home')
+            seen = "(s=>{const e=document.querySelector(s).getBoundingClientRect(),t=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return e.top>=0&&e.bottom<=170&&!!t?.closest(s)})"
+            ok(g.evaluate(seen + ("('.sb-menu')" if fold else "('.sb-top[data-n=books]')")), title + ' stays in view')
+            if not fold and '.nl' in g.evaluate("document.documentElement.classList.contains('nl')?'.nl':''"): ok(g.evaluate("Math.abs(document.querySelector('header.top').getBoundingClientRect().top-42)<1.5"), title + ' sits above the reading toolbar')
+            if not fold and 'read' in where: ok(g.evaluate("Math.abs(document.querySelector('.nl-tabs').getBoundingClientRect().top-document.querySelector('header.top').getBoundingClientRect().bottom)<2"), title + ': the layout tabs stay in view under the toolbar')
+            def openbar():
+                if fold and not g.locator('.sb-items.open').count(): g.locator('.sb-menu').click(); g.wait_for_timeout(150)
+            for key, first, whole_list in (('weekly', 'blog/', 'blog/'), ('audio', '#/audio/shiur/', '#/audio')):
+                openbar(); b_ = g.locator(f'.sb-top[data-n={key}]'); b_.click(); g.wait_for_selector(f'#sb-{key} a.new', timeout=30000); links = g.locator(f'#sb-{key} a')
+                ok(b_.get_attribute('aria-expanded') == 'true' and first in links.first.get_attribute('href') and links.last.get_attribute('href').endswith(whole_list) and links.count() >= 6, f'{title}: {key} list, newest first, See all last')
+                if not where: shot('bar-' + key)
+                b_.focus(); g.keyboard.press('ArrowDown'); ok(g.evaluate("document.activeElement.classList.contains('new')"), f'{title}: {key} by keyboard')
+                g.keyboard.press('Escape'); ok(g.locator(f'#sb-{key}').is_hidden() and g.evaluate("document.activeElement.dataset.n") == key, f'{title}: Escape closes {key}')
+                if fold: g.keyboard.press('Escape')
+            fits('bar on ' + (where or 'home'))
+        g.goto('about:blank')
         g.goto(U); g.wait_for_selector('.nl-list.books a', state='attached', timeout=60000); g.wait_for_timeout(700); openside(); shot('side')
         share = g.locator('.nl-list').bounding_box()['height'] / view[1]; shelves = g.locator('#nlGroups button').count()
-        ok(whole(5 if shelves < 3 else 4) and share >= (.58 if shelves < 3 else .5), f'{name}: the list of sefarim is large ({share:.2f} of the screen, {shelves} shelves)')
+        ok(whole(5 if shelves < 3 else 3) and share >= (.58 if shelves < 3 else .48), f'{name}: the list of sefarim is large ({share:.2f} of the screen, {shelves} shelves)')
         for i in (1, 0): x = g.locator('#nlGroups button').nth(i); x.click(); ok(int(x.locator('small').inner_text()) == g.locator('.nl-list.books a').count() > 5, f'{name}: shelf {i + 1} and its count')
         g.evaluate("document.querySelector('.nl-list').scrollTop=1e6"); g.wait_for_timeout(150); ok(g.evaluate("(()=>{const l=document.querySelector('.nl-list').getBoundingClientRect(),a=[...document.querySelectorAll('.nl-list a')].pop().getBoundingClientRect();return a.bottom<=Math.min(l.bottom,innerHeight)+1})()"), f'{name}: the last sefer can be reached')
         g.locator('#nlTabMenu').click(); ok(g.locator('.nl-nav a').count() == 11 and g.locator('.nl-nav').is_visible() and not g.locator('.nl-list').is_visible(), f'{name}: the menu'); shot('side-menu'); g.locator('#nlTabBooks').click()

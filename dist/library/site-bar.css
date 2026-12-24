@@ -1,0 +1,61 @@
+/* The bar across the top of the reader and the Weekly Torah pages: Library, Our Books, Weekly Torah, Audio.
+   On a phone it folds into one Explore button. Works with site-bar.js; without it the four are plain links. */
+.sb{--sb-h:42px;position:sticky;top:0;z-index:55;height:var(--sb-h);background:#1d3a32;color:#f3efe4;font:500 15px/1.35 "DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:normal;text-align:left;box-sizing:border-box;display:flex;align-items:stretch;gap:18px;padding:0 24px}
+.sb *{box-sizing:border-box}
+.sb a,.sb button{font:inherit;color:inherit;text-decoration:none;letter-spacing:inherit;text-transform:none}
+.sb-brand{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.sb-brand i{display:grid;place-items:center;width:24px;height:29px;border:1.25px solid #e8dcc0;border-radius:12px 12px 2px 2px;font:400 15px/1 "Frank Ruhl Libre","Times New Roman",serif}
+.sb-items{display:flex;align-items:stretch;gap:4px}
+.sb-top{display:flex;align-items:center;gap:7px;height:100%;padding:0 14px;border:0;background:none;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 transparent}
+.sb-top:hover,.sb-top[aria-expanded="true"]{background:rgba(255,255,255,.1)}
+.sb-top.on{box-shadow:inset 0 -3px 0 #d2b07a}
+.sb :focus-visible,.sb-menu:focus-visible{outline:2px solid #d2b07a;outline-offset:-2px;border-radius:4px}
+button.sb-top::after,.sb-menu::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:translateY(-2px) rotate(45deg);opacity:.85}
+button.sb-top[aria-expanded="true"]::after,.sb-menu[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
+.sb-group{position:relative}
+/* the lists take the page's own day or night colors */
+.sb-drop{--p:#fdfcf8;--t:#1d2a25;--m:#4d5a54;--l:#e2e3da;--g:#86622f;--h:#e7ece6;--k:#24584a;position:absolute;top:100%;left:0;width:390px;max-width:calc(100vw - 24px);max-height:calc(100vh - var(--sb-h) - 16px);overflow:auto;overscroll-behavior:contain;background:var(--p);color:var(--t);border:1px solid var(--l);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 18px 44px rgba(20,35,30,.22);padding:10px}
+:root[data-theme="dark"] .sb-drop{--p:#1d2a25;--t:#eef0ea;--m:#c8cfc9;--l:#2c3a34;--g:#d2b07a;--h:#25342e;--k:#a8d3c0}
+.sb-drop[hidden]{display:none!important}
+.sb-drop a{display:block;padding:9px 12px;border-radius:9px;font-weight:400}
+.sb-drop a:hover{background:var(--h)}
+.sb-drop :focus-visible{outline-color:#b48a4f}
+.sb-drop b{display:block;font-weight:600}
+.sb-drop small{display:block;font-size:13px;color:var(--m)}
+.sb-drop .new{background:var(--h);margin-bottom:6px}
+.sb-drop .new small:first-child{color:var(--g);font-weight:600}
+.sb-kick{font-size:12.5px;color:var(--m);padding:8px 12px 3px}
+.sb-two{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+.sb-two a{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sb-two span{color:var(--m);font-size:13px}
+.sb-drop .all{margin-top:6px;border-top:1px solid var(--l);border-radius:0 0 9px 9px;padding-top:12px;color:var(--k);font-weight:600}
+.sb-menu{display:none}
+/* Weekly Torah pages: the bar takes the place of their old top line, and what sticks to the top sticks under the bar */
+.sb~header.nav,.sb~nav.topbar{display:none}
+html:not(.nl):has(.sb){scroll-padding-top:56px}
+.sb~* .shop-sidebar,.sb~* .sidebar{top:60px;max-height:calc(100vh - 78px)}
+/* in the reader the side panel has the logo; its own toolbar and side panel start under the bar */
+.nl .sb-brand{display:none}
+@media(min-width:861px) and (min-height:561px){
+ /* --head-h is the toolbar's own height, measured by responsive-ui.js */
+ .nl .nl-tabs{top:calc(var(--head-h) + 42px)}
+ .nl .nl-sidecol{top:calc(var(--head-h) + 108px);max-height:calc(100vh - var(--head-h) - 132px)}
+ .nl .offline-pill{top:calc(var(--head-h) + 50px)}
+ .nl header.top{top:42px;padding-top:9px;padding-bottom:9px}
+ .nl .nl-app{min-height:calc(100vh - 42px)}
+ .nl .nl-app .nl-side{top:42px;height:calc(100vh - 42px);height:calc(100dvh - 42px)}
+}
+/* one button on a phone, upright or on its side */
+@media(max-width:860px),(max-height:560px){
+ .sb{padding:0 14px;justify-content:space-between}
+ .sb-menu{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line,rgba(255,255,255,.35));background:var(--panel,transparent);color:inherit;border-radius:10px;padding:0 13px;min-height:36px;font:500 14px/1 "DM Sans",system-ui,-apple-system,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+ .sb>.sb-menu{align-self:center;border-color:rgba(255,255,255,.35);background:none;color:#f3efe4;min-height:34px}
+ .sb-items{display:none;position:fixed;top:var(--sb-top,var(--sb-h));left:8px;right:8px;z-index:70;flex-direction:column;gap:0;max-height:calc(100dvh - var(--sb-top,var(--sb-h)) - 12px);overflow:auto;overscroll-behavior:contain;background:#1d3a32;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:6px}
+ .sb-items.open{display:flex}
+ .sb-items>*{flex:none}
+ .nl .sb{position:static;height:0;padding:0}
+ .sb-top{width:100%;height:auto;min-height:50px;justify-content:space-between;padding:0 16px;font-size:17px;border-radius:9px}
+ .sb-top.on{box-shadow:inset 3px 0 0 #d2b07a}
+ .sb-drop{position:static;width:auto;max-width:none;max-height:none;border:0;border-radius:10px;box-shadow:none;margin:2px 4px 8px;padding:8px}
+ .sb-drop a{padding:11px 12px}
+}
+@media print{.sb{display:none!important}}
