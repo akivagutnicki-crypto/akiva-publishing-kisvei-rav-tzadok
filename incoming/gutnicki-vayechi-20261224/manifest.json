@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mark": "gutnicki-vayechi-20261224",
+  "entries": [
+    {
+      "track": {
+        "id": "gutnicki-vayechi-dan-yehudah-shimshon",
+        "title": "Vayechi: Dan, Yehudah, and Shimshon — Rav Tzadok on Yaakov’s Blessing to Dan",
+        "hebrewTitle": "פרשת ויחי · דן, יהודה ושמשון בברכת יעקב לדן על פי רבי צדוק הכהן מלובלין",
+        "speaker": "Rabbi Akiva Gutnicki",
+        "series": "Rav Tzadok Shiurim",
+        "sefarim": [
+          "Poked Akarim",
+          "Yisrael Kedoshim",
+          "Likkutei Maamarim"
+        ],
+        "duration": "49:51",
+        "date": "2026-12-24",
+        "description": "Why did Yaakov see Mashiach in Shimshon? Rabbi Akiva Gutnicki traces the bond between Dan and Yehudah, the place of every Jew in Klal Yisrael, and what Shimshon’s final tefillah teaches about human effort and Hashem’s help.",
+        "audio": "https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/gutnicki-vayechi-dan-yehudah-shimshon.m4a",
+        "sourceRef": "Poked Akarim 4:13",
+        "readerSources": [
+          {
+            "name": "Poked Akarim",
+            "refs": [
+              "Poked Akarim 4:13",
+              "Poked Akarim 5:8",
+              "Poked Akarim 5:10"
+            ]
+          },
+          {
+            "name": "Yisrael Kedoshim",
+            "refs": [
+              "Yisrael Kedoshim 5:8",
+              "Yisrael Kedoshim 5:9",
+              "Yisrael Kedoshim 5:15"
+            ]
+          },
+          {
+            "name": "Likkutei Maamarim, On Shimshon",
+            "refs": [
+              "Likkutei Maamarim, On Shimshon 22",
+              "Likkutei Maamarim, On Shimshon 23"
+            ]
+          }
+        ],
+        "pdf": "audio/transcripts/shiurim/gutnicki-vayechi-dan-yehudah-shimshon.pdf",
+        "pdfBytes": 354603,
+        "pdfSha256": "15cf330dd0c1b82ceb3ac31f2ba33e221aaff7c34390d55bfe3b8314cfdcc195",
+        "pdfPages": 16,
+        "docx": "audio/transcripts/shiurim/gutnicki-vayechi-dan-yehudah-shimshon.docx",
+        "docxBytes": 83002,
+        "docxSha256": "76fefdea602b376a68562ff67da09ace03a9b2e077964e47c8d0db14a2684960",
+        "sourcePdf": "audio/transcripts/shiurim/gutnicki-vayechi-dan-yehudah-shimshon-interlinear-sources.pdf",
+        "sourcePdfBytes": 165519,
+        "sourcePdfSha256": "90272d9066fd31addb4a3f64741f328848dda8ee4d4a349f74041128a8da3660",
+        "sourcePdfPages": 12,
+        "audioBytes": 18778561,
+        "audioSha256": "30d0e2a9ddb2e70c7c7526b120b6a35d93d4ba96a2cd76f71d1c5493b721fcf0"
+      },
+      "refs": [
+        "Poked Akarim 4",
+        "Poked Akarim 5",
+        "Yisrael Kedoshim 5",
+        "Likkutei Maamarim, On Shimshon"
+      ],
+      "seconds": 2990.95,
+      "chunks": [
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/000.bin",
+          "bytes": 2000000,
+          "sha256": "3d4f708da7ca697617c867d72be4903ee150b081a8c874b84f532546ac287353"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/001.bin",
+          "bytes": 2000000,
+          "sha256": "159440e94cfeb72320b2a0a28fb2cdd8082958db78bfd9c56a64483bd34d6e76"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/002.bin",
+          "bytes": 2000000,
+          "sha256": "64aad6c39f2e9f442fbaee070ea5c7cc61c7fa85aa69b2c53b5289149136b07f"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/003.bin",
+          "bytes": 2000000,
+          "sha256": "7e7518abf152eb6d9404d74cc0346de5c94094432cf7d3b22192dfac025f9ac6"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/004.bin",
+          "bytes": 2000000,
+          "sha256": "0e6d975b27d18f0bf64c0f68dfb80e1c54ff86ecfb616cbc2adee5b65047c498"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/005.bin",
+          "bytes": 2000000,
+          "sha256": "20de2bcb2b6ceb35ed73b815623bca9a364dde2f01e2e6097f39b21de7162977"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/006.bin",
+          "bytes": 2000000,
+          "sha256": "da9b41a26856a3ca9205d52088bb590ab4434d072e64b5b6e8fde5d5dd2900d1"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/007.bin",
+          "bytes": 2000000,
+          "sha256": "d24d42f8347543c166a97b6cc773312cce485fd8b0b7a33dd1bdef6bffd7ae51"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/008.bin",
+          "bytes": 2000000,
+          "sha256": "a5b018ae17e92aca47cabcf0e8b9c712ae82cff4d4e336b6915063d2d63727fd"
+        },
+        {
+          "path": "incoming/gutnicki-vayechi-20261224/parts/009.bin",
+          "bytes": 778561,
+          "sha256": "eda8cd8f8b268ef2ef705418e09b5cb84a48bd346e45593af4f8b38d3e6b7f42"
+        }
+      ]
+    }
+  ]
+}
