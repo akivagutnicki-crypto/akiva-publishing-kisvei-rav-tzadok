@@ -1,0 +1,65 @@
+{
+  "version": "weekly-vayechi-5787-20261224",
+  "posts": [
+    {
+      "id": "the-last-tribe-in-line",
+      "slug": "the-last-tribe-in-line",
+      "title": "The Last Tribe in Line",
+      "subtitle": "If I’m not the head, do I matter at all?",
+      "author": "Rabbi Akiva Gutnicki",
+      "publishedAt": "2026-12-24",
+      "status": "published",
+      "featured": true,
+      "category": "Weekly Parsha and Chassidus",
+      "tags": [
+        "Parshas Vayechi",
+        "Poked Akarim",
+        "Rav Tzadok HaKohen",
+        "Dan",
+        "Shimshon",
+        "Yehudah",
+        "Nicholas Winton"
+      ],
+      "readingTime": "8 min read",
+      "excerpt": "Dan walked at the back of the camp to return what others lost. What does that tell us about the boy in the back row, a butcher caring for his parents, and a man in a television studio who turned around to find the whole room standing?",
+      "url": "blog/the-last-tribe-in-line/",
+      "pdf": "blog/pdfs/the-last-tribe-in-line.pdf",
+      "image": "blog/the-last-tribe-in-line/dan.jpg",
+      "shiur": "#/audio/shiur/gutnicki-vayechi-dan-yehudah-shimshon",
+      "audio": "https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/gutnicki-vayechi-dan-yehudah-shimshon.m4a",
+      "refs": [
+        "Poked Akarim 4",
+        "Poked Akarim 5",
+        "Yisrael Kedoshim 5",
+        "Likkutei Maamarim, On Shimshon"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "library/blog/pdfs/the-last-tribe-in-line.pdf",
+      "sha256": "e3e4ed2ed1077f41490d85b2273c0723ecfb2760e73d8208cdf6230fdfa720ef",
+      "bytes": 1523913
+    },
+    {
+      "path": "library/blog/the-last-tribe-in-line/dan.jpg",
+      "sha256": "13b55879a346ea569298879155619fd7e03bfb75dcef070a71742c2bb088b2ab",
+      "bytes": 284408
+    },
+    {
+      "path": "library/blog/the-last-tribe-in-line/index.html",
+      "sha256": "13413c9281db3f305b35bc439b1c17887156a95f0ee145284d2ada61671d4458",
+      "bytes": 18146
+    },
+    {
+      "path": "library/blog/the-last-tribe-in-line/nanas.jpg",
+      "sha256": "52061fabafc1a1eb00a70d277022e91219dd06796cecb26a08bfa0ae53c8c6b3",
+      "bytes": 421361
+    },
+    {
+      "path": "library/blog/the-last-tribe-in-line/winton.jpg",
+      "sha256": "0e9d7e00f1c4d49377967902373a25a4770f996d7b9739959b7cc8ad4fbea4e2",
+      "bytes": 330521
+    }
+  ]
+}
