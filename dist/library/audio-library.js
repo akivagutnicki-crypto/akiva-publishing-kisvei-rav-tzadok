@@ -23,7 +23,7 @@
     ['Shavuos', /shavuos|shavuot/i], ['Three Weeks', /three weeks|3 weeks|tisha b|menachem av/i], ["Tu B'Av", /tu b.?av/i],
     ['Rosh Chodesh', /rosh chodesh/i]
   ];
-  const SEFARIM = [['Poked Akarim', /poked akarim/i], ['Yisrael Kedoshim', /yisrael kedoshim/i], ['Likkutei Maamarim', /likkutei maamarim/i], ['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Sod Yesharim', /sod yesharim/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i], ['Sefer HaZichronos', /zichronos/i]];
+  const SEFARIM = [['Beis Yaakov', /beis yaakov/i], ['Noam Elimelech', /noam elimelech/i], ['Poked Akarim', /poked akarim/i], ['Yisrael Kedoshim', /yisrael kedoshim/i], ['Likkutei Maamarim', /likkutei maamarim/i], ['Divrei Sofrim', /divrei so/i], ['Dover Tzedek', /dover tzedek/i], ['Tzidkas HaTzaddik', /tzidkas/i], ['Resisei Laylah', /resisei|risesai/i], ['Machshavos Charutz', /machshavos/i], ['Kometz HaMinchah', /kometz/i], ['Divrei Chalomos', /divrei chalomos/i], ['Sod Yesharim', /sod yesharim/i], ['Mei HaShiloach', /mei hashiloach/i], ['Pri Tzaddik', /pri tzad/i], ['Reb Leibele Eiger', /leibele|leibel eiger/i], ['Sefer HaZichronos', /zichronos/i]];
 
   function parshaOf(t) {
     const words = t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/);
@@ -68,7 +68,7 @@
     if (DATA && Date.now() - loadedAt < 30000) return DATA;
     const [a, b, extra] = await Promise.all([
       fetch('audio/shiurim-transcripts.json?v=20261204-recent', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Transcript catalog unavailable'); return r.json();}),
-      fetch('audio/catalog.json?v=gutnicki-vayechi-20261224', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
+      fetch('audio/catalog.json?v=weinrib-vayechi-20261225', {cache: 'no-store'}).then(r => {if (!r.ok) throw Error('Audio catalog unavailable'); return r.json();}),
       fetch('audio/sefer-extra-tracks.json?v=20261204-recent', {cache: 'no-store'}).then(r => r.ok ? r.json() : {tracks: []}).catch(() => ({tracks: []}))
     ]);
     const tracks = [];
@@ -308,7 +308,7 @@
       <div class="audio-library-actions">${t.pdf ? `<a class="btn" href="${esc(t.pdf)}" download>↓ Transcript PDF</a>` : ''}${t.docx ? `<a class="btn" href="${esc(t.docx)}" download>↓ Word transcript</a>` : ''}${t.sourcePdf ? `<a class="btn" href="${esc(t.sourcePdf)}" download>↓ Interlinear source PDF</a>` : ''}<button type="button" class="btn" id="alShare">Share</button></div>
       ${t.readerSources?.length ? `<nav class="al-reader-sources" aria-label="Sources in the Reader">
         <h2>Sources in the Reader</h2>
-        ${t.readerSources.map(group => `<p><strong>${esc(group.name)}</strong> · ${group.refs.map(ref => `<a href="#/read/${esc(ref.replace(/ /g, '_'))}" target="_blank" rel="noopener" aria-label="${esc(ref)}">${esc(ref.slice(group.name.length + 1))}</a>`).join(' · ')}</p>`).join('')}
+        ${t.readerSources.map(group => `<p><strong>${esc(group.name)}</strong> · ${group.refs.map(ref => `<a href="#/read/${esc(ref.replace(/ /g, '_'))}" target="_blank" rel="noopener" aria-label="${esc(ref)}">${esc(ref.slice(group.name.length + 1))}</a>`).join(' · ')}${group.note ? `<br><small>${esc(group.note)}</small>` : ''}</p>`).join('')}
       </nav>` : ''}
       ${t.pdf ? `<details class="audio-library-transcript" open><summary>Read the transcript</summary><div class="al-pdf" id="alPdf"></div></details>` : ''}
       <div class="al-pn">${prev ? `<a class="al-card" href="#/audio/shiur/${esc(prev.id)}"><p class="al-card-who">PREVIOUS</p><h3>${esc(prev.title)}</h3></a>` : '<span></span>'}${next ? `<a class="al-card" href="#/audio/shiur/${esc(next.id)}"><p class="al-card-who">NEXT</p><h3>${esc(next.title)}</h3></a>` : ''}</div>
