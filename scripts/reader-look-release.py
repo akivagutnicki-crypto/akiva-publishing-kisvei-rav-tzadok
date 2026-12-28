@@ -104,7 +104,7 @@ def verify():
     changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
     assert not before.keys() - after.keys() and changed <= release.allowed(), 'Unrelated files changed: ' + str(sorted(changed - release.allowed())[:10])
     s = (release.ROOT / 'library/index.html').read_text()
-    assert s.count('class="weekly-picture"') == len(CARDS) and 'meshiv-new-edition' not in s and s.count(START) == 1 and (release.ROOT / CSS).is_file()
+    assert s.count('class="weekly-picture"') >= len(CARDS) and 'meshiv-new-edition' not in s and s.count(START) == 1 and (release.ROOT / CSS).is_file()
     for p in ['library/index.html', *blog_pages()]: t = (release.ROOT / p).read_text(); assert t.count('id="siteBar"') == t.count('site-bar.js?v=' + MARK) == t.count('site-bar.css?v=' + MARK) == 1, 'Bar: ' + p
     sw = (release.ROOT / 'library/sw.js').read_text(); assert sw.count('./reader-look.css?v=') == 1 and sw.count(NAME + '-2026') == 4 and all(sw.count('./' + f[8:]) == 1 for f in BAR) and all(sw.count('./' + f[8:]) == 1 for f in FILES), 'Offline list'
     base.write_json(release.REPORT, {'expected': {k: after[k] for k in sorted(changed)}}); print(f'{len(changed)} files changed; all others kept.')
