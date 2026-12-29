@@ -1,0 +1,76 @@
+name: Publish Rabbi Oelbaum's enhanced Rav Tzadok shiurim
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - incoming/oelbaum-enhanced/verified.json
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out publication tools and recording manifests
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/oelbaum-ta-r2/manifest.json
+            /incoming/oelbaum-enhanced/verified.json
+      - name: Verify all enhanced streams and identify the live publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/oelbaum-enhanced-publish.py metadata
+      - name: Download the complete current Pages publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/oelbaum-enhanced-baseline
+          merge-multiple: true
+      - name: Restore the site and verify exactly 30 audio URL changes
+        run: |
+          set -euo pipefail
+          python3 scripts/oelbaum-enhanced-publish.py restore "$RUNNER_TEMP/oelbaum-enhanced-baseline/artifact.tar"
+          rm "$RUNNER_TEMP/oelbaum-enhanced-baseline/artifact.tar"
+          python3 scripts/oelbaum-enhanced-publish.py apply
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Stage the complete publication
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .oelbaum-enhanced-site
+          retention-days: 14
+      - name: Recheck the current publication immediately before deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/oelbaum-enhanced-publish.py guard
+      - name: Publish the enhanced Oelbaum audio catalog
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the live catalog and playback on all 30 recordings
+        run: python3 scripts/oelbaum-enhanced-publish.py published
