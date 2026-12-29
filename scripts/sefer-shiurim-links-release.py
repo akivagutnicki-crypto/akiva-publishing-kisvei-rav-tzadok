@@ -15,8 +15,8 @@ META, STATE, REPORT = Path('sefer-shiurim-links-publication.json'), Path('sefer-
 ASSETS = ['sefer-shiurim.js', 'audio/sefer-shiurim.json', 'audio/shiur-titles.json', 'audio/sefer-extra-tracks.json']
 EXTRA = json.loads(Path('dist/library/audio/sefer-extra-tracks.json').read_text()).get('tracks', [])
 R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/'
-EXTERNAL = ('https://media.blubrry.com/gedoleitorah/media.blubrry.com/shiurimeshelpub/ins.blubrry.com/shiurimeshelpub/', 'https://pinecast.com/listen/')
-PAGES = ('https://shiurim.eshelpublications.com/', 'https://nesivos-olam-with-rabbi-aryeh-.pinecast.co/episode/')
+EXTERNAL = ('https://media.blubrry.com/gedoleitorah/media.blubrry.com/shiurimeshelpub/ins.blubrry.com/shiurimeshelpub/', 'https://pinecast.com/listen/', 'https://torahcdn.net/tdn/')
+PAGES = ('https://shiurim.eshelpublications.com/', 'https://nesivos-olam-with-rabbi-aryeh-.pinecast.co/episode/', 'https://torahdownloads.org/shiur-')
 for _t in EXTRA:
     if _t.get('external'):   # a recording streamed from its publisher, linked with its source page; no transcript
         assert _t['audio'].startswith(EXTERNAL) and re.fullmatch(r'[a-z0-9-]+', _t['id']) and _t['page'].startswith(PAGES), 'Bad external track: ' + _t['id']
