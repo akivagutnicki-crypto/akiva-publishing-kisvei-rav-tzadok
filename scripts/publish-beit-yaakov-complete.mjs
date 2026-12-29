@@ -18,8 +18,8 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EDITION_ID = 'beit-yaakov-complete-2026-11';
-const RELEASE = '20261123-beit-yaakov-complete';
-const REPORT = 'library/beit-yaakov-complete-20261123.json';
+const RELEASE = '20261229-beit-yaakov-bereishis-v2';
+const REPORT = 'library/beit-yaakov-bereishis-v2-20261229.json';
 const PROOF = 'artifacts/beit-yaakov-complete/final-verification.json';
 const STAGE = 'beit-yaakov-complete-stage.json';
 const PREVIOUS = 'new-books-baseline.json', META = 'new-books-publication.json';
