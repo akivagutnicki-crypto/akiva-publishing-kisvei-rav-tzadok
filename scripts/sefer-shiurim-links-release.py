@@ -15,7 +15,12 @@ META, STATE, REPORT = Path('sefer-shiurim-links-publication.json'), Path('sefer-
 ASSETS = ['sefer-shiurim.js', 'audio/sefer-shiurim.json', 'audio/shiur-titles.json', 'audio/sefer-extra-tracks.json']
 EXTRA = json.loads(Path('dist/library/audio/sefer-extra-tracks.json').read_text()).get('tracks', [])
 R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/'
+EXTERNAL = ('https://media.blubrry.com/gedoleitorah/media.blubrry.com/shiurimeshelpub/ins.blubrry.com/shiurimeshelpub/',)
 for _t in EXTRA:
+    if _t.get('external'):   # a recording streamed from its publisher, linked with its source page; no transcript
+        assert _t['audio'].startswith(EXTERNAL) and re.fullmatch(r'[a-z0-9-]+', _t['id']) and _t['page'].startswith('https://shiurim.eshelpublications.com/'), 'Bad external track: ' + _t['id']
+        assert not _t.get('pdf') and not _t.get('docx'), 'External tracks carry no transcript: ' + _t['id']
+        continue
     assert _t['audio'].startswith(R2) and re.fullmatch(r'[a-z0-9-]+', _t['id']), 'Bad extra track: ' + _t['id']
     for _k in ('pdf', 'docx'):
         assert re.fullmatch(r'audio/transcripts/shiurim/' + re.escape(_t['id']) + r'\.' + _k, _t[_k]), 'Bad transcript path: ' + _t[_k]

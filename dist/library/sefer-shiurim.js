@@ -3,7 +3,7 @@
   'use strict';
   const P = window.AkivaShiurPlayer;
   if (!P) return;
-  const V = 'weekly-vayigash-5787-20261218';
+  const V = 'nesivos-lopiansky-20261229';
   const R2 = 'https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/';
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -43,6 +43,8 @@
     return parts.filter(Boolean).join('-');
   };
   const osLabel = ref => {
+    const nv = /^Nesivos Olam, (.+) (\d+)$/.exec(String(ref || ''));
+    if (nv) return `${nv[1]} · Perek ${nv[2]}`;   // Nesivos Olam is divided into perakim, not osiyos
     const m = /^(.*\D)\s(\d+)$/.exec(String(ref || ''));
     if (!m || +m[2] < 1 || +m[2] > 499) return '';
     return `${m[1].replace(/^Peri Tzadik\b/, 'Pri Tzaddik').replace(/,\s*$/, '')} · Os ${osName(+m[2])}`;
@@ -59,17 +61,17 @@
       ${t.illustratedEssay ? `<div class="shiur-audio-actions illustrated-essay">
         <a class="btn" href="${esc(t.illustratedEssay.pdf)}" target="_blank" rel="noopener noreferrer">Illustrated PDF ↗</a>
         <a href="${esc(t.illustratedEssay.url)}">${esc(t.illustratedEssay.title)}</a></div>` : ''}
-      <details class="sefer-shiur-pdf"><summary>📄 Preview the shiur transcript</summary>
+      ${t.external ? `<p class="shiur-audio-meta">Recording from <a href="${esc(t.page)}" target="_blank" rel="noopener noreferrer">${esc(t.publisher)} ↗</a></p>` : `<details class="sefer-shiur-pdf"><summary>📄 Preview the shiur transcript</summary>
         <div class="al-pdf sefer-shiur-pages"></div>
         <div class="shiur-audio-actions"><a class="btn" href="${esc(t.pdf)}" target="_blank" rel="noopener noreferrer">Open or download PDF ↗</a><a class="btn" href="${esc(t.docx)}" download>↓ Word</a></div>
-      </details>
+      </details>`}
     </aside>`;
 
   function mountCard(el, t, isGone) {
     const off = [];
     const on = (n, e, f) => { n.addEventListener(e, f); off.push(() => n.removeEventListener(e, f)); };
     const det = el.querySelector('details');
-    on(det, 'toggle', () => {
+    if (det) on(det, 'toggle', () => {
       const box = el.querySelector('.sefer-shiur-pages');
       if (det.open && !box.dataset.loaded && window.AkivaAudioLibrary?.showPdf) { box.dataset.loaded = '1'; window.AkivaAudioLibrary.showPdf(box, t.pdf, isGone); }
     });
