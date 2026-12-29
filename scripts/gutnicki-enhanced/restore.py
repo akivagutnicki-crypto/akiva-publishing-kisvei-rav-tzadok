@@ -150,6 +150,11 @@ def correction(z,f,time,i,level,curve):
         z*=amp(-rub[:,None]*curve([0,350,550,780],[1,1,.34,0]))
 
 def process(y,fs,i,start,full_floor=None):
+    # Low pressure outside the voice band identifies bumps in these takes.
+    # Retain the raw signal only where handling noise was established.
+    damaged=i in MUFFLED and any(start<r+1 and start+len(y)/fs>l-1 for l,r in MUFFLED[i])
+    if damaged:
+        sub=signal.sosfiltfilt(signal.butter(6,84,fs=fs,output='sos'),y)
     y=front_end(y,fs,i)
     hop=fs//100
     n=hop*4
@@ -172,7 +177,34 @@ def process(y,fs,i,start,full_floor=None):
         noise_reduce(z,floor,amount*(.72 if i in HUM else 1.16))
         z*=amp(curve([0,200,420,950,1700,3200,5400,8000,11500,16000],
                     [0,0,-.8,0,1.3,1.35,.3,-.5,-.85,-1.0]))
-    if i in MUFFLED:correction(z,f,t,i,level,curve)
+    if damaged:
+        pressure=db(nd.uniform_filter1d(np.pad(sub**2,(0,n)),hop*4)[::hop][:len(t)])
+        buf=level(125,475)
+        high=level(2400,6700)
+        body=level(600,2200)
+        # Abrupt broadband impacts, or wind blasts with most of their energy
+        # below 85 Hz, even when leakage reaches the middle of the voice band.
+        if i!=17:
+            ceiling=-31 if i==69 else -28
+            hit=np.clip((pressure-ceiling)*.99,0,16)
+            hit=np.maximum(hit,np.clip((pressure-body-12)*.54,0,9)*expit((pressure+32)/2))
+            if i==69:
+                hit=np.maximum(hit,np.clip((high+29)*.68,0,16))
+        else:
+            # A separate damaged section has strong rubbing sounds centered
+            # on 200-450 Hz. Distinguish voiced notes from broadband impacts.
+            p=abs(z[:,4:25])**2
+            tones=np.max(p,1)/(np.sum(p,1)+1.e-10)
+            friction=expit((.34-tones)*26)
+            hit=np.maximum(np.clip((pressure+45)*.72,0,12),
+                           np.clip((buf+36)*.75,0,15)*friction)
+            hit=np.maximum(hit,np.clip((high+49)*.68,0,13)*friction)
+            hit=np.maximum(hit,np.clip((buf-body-12)*.56,0,14)*expit((buf+40)/3))
+        area=np.zeros(len(t))
+        for l,r in MUFFLED[i]:
+            area=np.maximum(area,np.clip(np.minimum(t-l,r-t)/.6,0,1))
+        hit=smooth(nd.maximum_filter1d(hit,5),1.7)*area
+        correction(z,f,t,i,level,curve)
     if i==42:
         z*=amp(curve([0,160,285,395,520,850,1300,1910,2900,4050,6400,9000,14000],
                      [0,0,-1.5,-3.5,-2.1,.3,1.4,2.2,1.2,2.3,3.8,2.9,0]))
@@ -195,6 +227,14 @@ def process(y,fs,i,start,full_floor=None):
     soft=2.8*expit((-held-25)/3)*expit((held+43)/3)
     comp=soft-1.24*np.logaddexp(0,(held+16.6)/2.6)
     z*=amp(smooth(comp,4.4)[:,None])
+    if damaged:
+        if i==17:
+            # A gentle secondary ride brings up quiet syllables under the
+            # rustle without boosting the original codec dropout.
+            low=nd.maximum_filter1d(level(150,2250)-hit,24)
+            ride=smooth(np.clip((-22-low)*.58,0,7)*expit((low+51)/3),6)
+            hit-=ride*area
+        z*=amp(-hit[:,None])
     out=np.zeros(n+(len(z)-1)*hop,dtype='f')
     frames=fft.irfft(z)*win
     for j in range(4):

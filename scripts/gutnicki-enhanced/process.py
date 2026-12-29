@@ -25,7 +25,8 @@ def job(row,local=None):
     i,fs=row['number'],row['rate']
     name=row['id']
     check(re.fullmatch(r'gutnicki-[a-z0-9-]+',name) and row['sourceKey']==name+'.mp3','Source mismatch')
-    check(row['key']==name+'-enhanced-v1.mp3','Unexpected destination')
+    suffix='-enhanced-v2.mp3' if i in restore.MUFFLED else '-enhanced-v1.mp3'
+    check(row['key']==name+suffix,'Unexpected destination')
     out=Path(row['key']).resolve()
     with tempfile.TemporaryDirectory() as td:
         tmp=Path(td)

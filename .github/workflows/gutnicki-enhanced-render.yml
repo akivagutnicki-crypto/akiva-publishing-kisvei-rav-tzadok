@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        part: [3, 4, 7, 17, 35, 36, 38, 42, 56, 62, 64, 69]
+        part: ${{ fromJSON(github.event_name == 'push' && '[3,4,17,69]' || '[3,4,7,17,35,36,38,42,56,62,64,69]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -eu
           key=$(cat key.txt)
-          [[ "$key" =~ ^gutnicki-[a-z0-9-]+-enhanced-v1\.mp3$ ]] || exit 1
+          [[ "$key" =~ ^gutnicki-[a-z0-9-]+-enhanced-v[12]\.mp3$ ]] || exit 1
           sha=$(sha256sum "$key" | cut -d' ' -f1)
           if existing=$(aws s3api head-object --bucket akiva-audio --endpoint-url "$ENDPOINT" --key "$key" --query Metadata.sha256 --output text 2>head.err); then
             test "$existing" = "$sha" || { echo "A different version already exists. No overwrite."; exit 1; }
