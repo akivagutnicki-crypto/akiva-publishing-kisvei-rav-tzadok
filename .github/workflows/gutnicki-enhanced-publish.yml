@@ -1,0 +1,75 @@
+name: Publish Rabbi Akiva Gutnicki's enhanced Rav Tzadok shiurim
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - incoming/gutnicki-enhanced/verified.json
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out publication tools and recording manifests
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/
+            /incoming/gutnicki-enhanced/verified.json
+      - name: Verify all enhanced streams and identify the live publication
+        id: baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/gutnicki-enhanced-publish.py metadata
+      - name: Download the complete current Pages publication
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/gutnicki-enhanced-baseline
+          merge-multiple: true
+      - name: Restore the site and verify only the selected audio replacements
+        run: |
+          set -euo pipefail
+          python3 scripts/gutnicki-enhanced-publish.py restore "$RUNNER_TEMP/gutnicki-enhanced-baseline/artifact.tar"
+          rm "$RUNNER_TEMP/gutnicki-enhanced-baseline/artifact.tar"
+          python3 scripts/gutnicki-enhanced-publish.py apply
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Stage the complete publication
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .gutnicki-enhanced-site
+          retention-days: 14
+      - name: Recheck the current publication immediately before deployment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/gutnicki-enhanced-publish.py guard
+      - name: Publish the enhanced Akiva Gutnicki audio catalog
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the live catalog and playback of the selected recordings
+        run: python3 scripts/gutnicki-enhanced-publish.py published

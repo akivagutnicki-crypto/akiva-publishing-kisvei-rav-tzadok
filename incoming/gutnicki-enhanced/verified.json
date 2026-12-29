@@ -1,0 +1,152 @@
+{
+  "renderRuns": [
+    52587285776,
+    52588021709
+  ],
+  "files": [
+    {
+      "number": 3,
+      "id": "gutnicki-pri-tzaddik-pesach-ois-zayin-and-ches",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-pesach-ois-zayin-and-ches.mp3",
+      "key": "gutnicki-pri-tzaddik-pesach-ois-zayin-and-ches-enhanced-v2.mp3",
+      "bytes": 52780893,
+      "sha256": "965554a55b085b71d734847766ad07ac59390914b018c077bddb68192872abea",
+      "samples": 96982272,
+      "loudness": -17.9,
+      "peak": -2.1
+    },
+    {
+      "number": 4,
+      "id": "gutnicki-pri-tzaddik-pesach-ois-yud-zayin",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-pesach-ois-yud-zayin.mp3",
+      "key": "gutnicki-pri-tzaddik-pesach-ois-yud-zayin-enhanced-v2.mp3",
+      "bytes": 72053613,
+      "sha256": "c32b3b7640ca416279590a091e5c60edcad4f0d826c887a07fb20afd11b94961",
+      "samples": 132395904,
+      "loudness": -17.9,
+      "peak": -2.3
+    },
+    {
+      "number": 7,
+      "id": "gutnicki-pri-tzaddik-sukkos-ois-yud-ches",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-sukkos-ois-yud-ches.mp3",
+      "key": "gutnicki-pri-tzaddik-sukkos-ois-yud-ches-enhanced-v1.mp3",
+      "bytes": 58618535,
+      "sha256": "9b14f14d51bb69a3b0da00f53151b123b2d3fb92ed3e276a8cc6536921151798",
+      "samples": 117233664,
+      "loudness": -18,
+      "peak": -2.3
+    },
+    {
+      "number": 17,
+      "id": "gutnicki-pri-tzaddik-parshas-yisro-ois-vav",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-parshas-yisro-ois-vav.mp3",
+      "key": "gutnicki-pri-tzaddik-parshas-yisro-ois-vav-enhanced-v2.mp3",
+      "bytes": 84861673,
+      "sha256": "883b4285858ffd244579af8cc6b8911137f6cb5988e12e3aeacd2b8bbd7bc5e9",
+      "samples": 169719808,
+      "loudness": -18,
+      "peak": -2.4
+    },
+    {
+      "number": 35,
+      "id": "gutnicki-dover-tzedek-avodah-zarah-seif-5-6",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-dover-tzedek-avodah-zarah-seif-5-6.mp3",
+      "key": "gutnicki-dover-tzedek-avodah-zarah-seif-5-6-enhanced-v1.mp3",
+      "bytes": 29182640,
+      "sha256": "5629ccc1a3505faab17a77b7eba8c6ed5aafbeb8f1b03e294867768e8de2be3e",
+      "samples": 58361856,
+      "loudness": -18,
+      "peak": -2.2
+    },
+    {
+      "number": 36,
+      "id": "gutnicki-dover-tzedek-avodah-zarah-ois-aleph-daled",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-dover-tzedek-avodah-zarah-ois-aleph-daled.mp3",
+      "key": "gutnicki-dover-tzedek-avodah-zarah-ois-aleph-daled-enhanced-v1.mp3",
+      "bytes": 74031733,
+      "sha256": "703207ba1d206d110c99843c9573287c94df2df0d82853994cde45b22a10332f",
+      "samples": 148060160,
+      "loudness": -18.1,
+      "peak": -1.7
+    },
+    {
+      "number": 38,
+      "id": "gutnicki-dover-tzedek-eruvin-seif-zayin",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-dover-tzedek-eruvin-seif-zayin.mp3",
+      "key": "gutnicki-dover-tzedek-eruvin-seif-zayin-enhanced-v1.mp3",
+      "bytes": 36385514,
+      "sha256": "3803023bf0bf7bc37c7c28ab84b123af7da2da269f28f7d84bfe98e246ae71da",
+      "samples": 72767488,
+      "loudness": -18,
+      "peak": -2
+    },
+    {
+      "number": 42,
+      "id": "gutnicki-lag-baomer-shiur",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-lag-baomer-shiur.mp3",
+      "key": "gutnicki-lag-baomer-shiur-enhanced-v1.mp3",
+      "bytes": 101063960,
+      "sha256": "a8f15e4b2f00c0ff5c501fc57c81b6b29599ef59ad40d8e97919b440628748c8",
+      "samples": 134748843,
+      "loudness": -17.9,
+      "peak": -2.4
+    },
+    {
+      "number": 56,
+      "id": "gutnicki-pri-tzaddik-parshas-ki-seitzei-ois-beis",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-parshas-ki-seitzei-ois-beis.mp3",
+      "key": "gutnicki-pri-tzaddik-parshas-ki-seitzei-ois-beis-enhanced-v1.mp3",
+      "bytes": 37362415,
+      "sha256": "ae6c485e686312525656578fa5594451b2f3824b700938274b5ca83f7c7b7ffd",
+      "samples": 74721280,
+      "loudness": -18.1,
+      "peak": -2.2
+    },
+    {
+      "number": 62,
+      "id": "gutnicki-pri-tzaddik-parshas-nitzavim-ois-yud-ches",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-parshas-nitzavim-ois-yud-ches.mp3",
+      "key": "gutnicki-pri-tzaddik-parshas-nitzavim-ois-yud-ches-enhanced-v1.mp3",
+      "bytes": 51334449,
+      "sha256": "dadf4ec07d9e4405ff9bd9d217b0f6086457214c317b01e75a140a41842d1d61",
+      "samples": 102666240,
+      "loudness": -18.1,
+      "peak": -2.3
+    },
+    {
+      "number": 64,
+      "id": "gutnicki-pri-tzaddik-parshas-reeh-ois-beis",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-parshas-reeh-ois-beis.mp3",
+      "key": "gutnicki-pri-tzaddik-parshas-reeh-ois-beis-enhanced-v1.mp3",
+      "bytes": 55665386,
+      "sha256": "5d73c9ebca60a4d5e17b61ec4b1759219d80808fcf3efa1385e9a77306665322",
+      "samples": 111327232,
+      "loudness": -18.2,
+      "peak": -1.6
+    },
+    {
+      "number": 69,
+      "id": "gutnicki-pri-tzaddik-parshas-shemini-ois-yud-aleph",
+      "source": "shiurim-transcripts.json",
+      "original": "gutnicki-pri-tzaddik-parshas-shemini-ois-yud-aleph.mp3",
+      "key": "gutnicki-pri-tzaddik-parshas-shemini-ois-yud-aleph-enhanced-v2.mp3",
+      "bytes": 71936817,
+      "sha256": "9bf3e750041b2f72542309647165071c5eeb9bcffb2eca4e8e9e1d6aa3b49541",
+      "samples": 143869952,
+      "loudness": -18.1,
+      "peak": -1.5
+    }
+  ]
+}
