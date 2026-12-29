@@ -1,0 +1,62 @@
+name: Restore selected Rabbi Akiva Gutnicki Rav Tzadok recordings to versioned R2 objects
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['incoming/gutnicki-enhanced/render.json']
+permissions:
+  contents: read
+concurrency:
+  group: gutnicki-enhanced-r2
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.repository == 'akivagutnicki-crypto/akiva-publishing-kisvei-rav-tzadok' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: [3, 4, 7, 17, 35, 36, 38, 42, 56, 62, 64, 69]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/gutnicki-enhanced/
+            /incoming/gutnicki-enhanced/render.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install audio processing dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all:  numpy==2.3.5 scipy==1.17.0 imageio-ffmpeg==0.6.0
+      - name: Check the input digest, restore this lecture and validate the MP3
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python scripts/gutnicki-enhanced/process.py ${{ matrix.part }}
+      - name: Stage the verified recording without changing the live catalog
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          ENDPOINT: https://a0d02d4a20cbc470a8d4c8efd601f930.r2.cloudflarestorage.com
+        run: |
+          set -eu
+          key=$(cat key.txt)
+          [[ "$key" =~ ^gutnicki-[a-z0-9-]+-enhanced-v1\.mp3$ ]] || exit 1
+          sha=$(sha256sum "$key" | cut -d' ' -f1)
+          if existing=$(aws s3api head-object --bucket akiva-audio --endpoint-url "$ENDPOINT" --key "$key" --query Metadata.sha256 --output text 2>head.err); then
+            test "$existing" = "$sha" || { echo "A different version already exists. No overwrite."; exit 1; }
+          else
+            grep -Eq '404|Not Found' head.err || { cat head.err; exit 1; }
+            aws s3api put-object --bucket akiva-audio --endpoint-url "$ENDPOINT" --key "$key" --body "$key" --metadata "sha256=$sha" --content-type audio/mpeg --if-none-match '*' >/dev/null
+          fi
+          curl --fail --silent --show-error --retry 4 "https://akiva-publishing-kisvei-rav-tzadok.akivagutnicki.workers.dev/audio-files/$key" -o public.mp3
+          echo "$sha  public.mp3" | sha256sum --check
+          echo "Verified $key $sha" >> "$GITHUB_STEP_SUMMARY"
