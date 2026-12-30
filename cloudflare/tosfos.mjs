@@ -100,10 +100,14 @@ async function audioBytes({url,offset,length}, media) {
 
 // The MB list contains only opaque recording IDs in the Reader. Source file IDs
 // stay in a sealed manifest, fetched from the same repository as the text.
-let mbTable;
-async function mbSource(env, id) {
-  if (!mbTable || mbTable.until <= Date.now()) {
-    const res = await fetch(RAW+'main/data/mb-audio/sources.json', {cf:{cacheTtl:120,cacheEverything:true}});
+// Each addition can be sealed with the public key without re-exporting the
+// original list. Only consult the supplemental index for a new recording.
+const mbTables = new Map();
+async function mbIndex(env, name) {
+  let table = mbTables.get(name);
+  if (!table || table.until <= Date.now()) {
+    const res = await fetch(RAW+'main/data/mb-audio/'+name+'.json', {cf:{cacheTtl:120,cacheEverything:true}});
+    if (res.status === 404 && name === 'sources-additions') return new Map();
     if (!res.ok) throw Error('Recording index unavailable');
     const {wrapped, iv, data} = await res.json();
     const ns = env.TOSFOS_PLAYBACK;
@@ -114,9 +118,15 @@ async function mbSource(env, id) {
     const key = await crypto.subtle.importKey('raw',await resp.arrayBuffer(),'AES-GCM',false,['decrypt']);
     const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(iv),additionalData:utf8('mb-sources-v1')},key,from64(data));
     const tracks = new Map(JSON.parse(new TextDecoder().decode(bytes)));
-    mbTable = {tracks,until:Date.now()+300000};
+    table = {tracks,until:Date.now()+300000};
+    mbTables.set(name,table);
   }
-  return mbTable.tracks.get(id);
+  return table.tracks;
+}
+async function mbSource(env, id) {
+  if (!/^[a-f0-9]{20}$/.test(id)) return;
+  const original = (await mbIndex(env,'sources')).get(id);
+  return original ?? (await mbIndex(env,'sources-additions')).get(id);
 }
 async function mbStream(request, env, id) {
   const ref = await mbSource(env,id);
