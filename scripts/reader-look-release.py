@@ -14,7 +14,7 @@ base = release.base
 NAME = 'reader-look'
 release.ROOT = Path('.' + NAME + '-site')
 release.META, release.STATE, release.REPORT = (Path(f'{NAME}-{x}.json') for x in ('publication', 'baseline', 'verification'))
-MARK = NAME + '-20261228a'
+MARK = NAME + '-20261230a'
 CARDS = {   # section class: (folder, picture description, which part stays in view when the picture is cropped)
     'vayigash': ('when-the-brothers-could-not-speak', 'Yosef reveals his identity to his eleven brothers in Egypt', '12%'),
     'mikeitz': ('the-rebbe-saw-something-i-couldnt', 'Motzei Shabbos, late at night: the line for a bracha and a word of advice', '52%'),
@@ -27,7 +27,8 @@ ICONS = ['library/icons/' + x for x in ('icon.svg', 'icon-192.png', 'icon-512.pn
 BAR = ['library/site-bar.css', 'library/site-bar.js']     # the bar across the top: Library, Our Books, Weekly Torah, Audio
 ASSETS = [CSS, *BAR, 'library/manifest.webmanifest', *ICONS]
 START, END = '/* reader-look:start */', '/* reader-look:end */'
-TC, TC_END = '/* torahcloud-panel:start */', '/* torahcloud-panel:end */'     # TorahCloud's translations in the source panel (their pilot API)
+TC, TC_END = '/* torahcloud-panel:start */', '/* torahcloud-panel:end */'
+SE, SE_END = '/* shas-editions:start */', '/* shas-editions:end */'     # the Shas & Halachah Library's own interlinear editions in the source panel     # TorahCloud's translations in the source panel (their pilot API)
 FONTS = '<link id="reader-look-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">'
 blog_pages = lambda: sorted(str(p.relative_to(release.ROOT)) for p in (release.ROOT / 'library/blog').rglob('index.html') if p.parent.name != 'read-pdf')    # a PDF fills those pages
 release.allowed = lambda: {'library/index.html', 'library/sw.js'} | set(ASSETS) | set(FILES) | set(blog_pages())
@@ -75,9 +76,11 @@ def patch(lib):
         i = s.index('/* The Android wrapper intentionally blocks third-party cookies.'); j = s.index('\n})();\n</script>', i); s = s[:j + 1] + code + s[j + 1:]
     if TC in s: s = s[:s.index(TC)] + s[s.index(TC_END) + len(TC_END) + 1:]
     k = s.index(END) + len(END) + 1; s = s[:k] + TC + '\n' + Path('dist/library/torahcloud-panel.js').read_text().strip() + '\n' + TC_END + '\n' + s[k:]
+    if SE in s: s = s[:s.index(SE)] + s[s.index(SE_END) + len(SE_END) + 1:]
+    k = s.index(TC_END) + len(TC_END) + 1; s = s[:k] + SE + '\n' + Path('dist/library/shas-editions.js').read_text().strip() + '\n' + SE_END + '\n' + s[k:]
     link = f'{FONTS}\n<link id="reader-look-css" rel="stylesheet" href="reader-look.css?v={MARK}">'
     s = re.sub(r'<link id="reader-look-(?:fonts|css)"[^>]*>\n?', '', s); assert s.count('</head>') == 1; s = s.replace('</head>', link + '\n</head>', 1)
-    assert s.count(START) == s.count(END) == s.count('id="reader-look-css"') == s.count(TC) == s.count(TC_END) == 1
+    assert s.count(START) == s.count(END) == s.count('id="reader-look-css"') == s.count(TC) == s.count(TC_END) == s.count(SE) == s.count(SE_END) == 1
     # the logo (a new address, so a browser that kept the old picture asks again) and the window color of the Shas & Halachah Library
     s = re.sub(r'(<link rel="(?:icon|apple-touch-icon)" href="icons/[\w-]+\.(?:png|svg))(?:\?[^"]*)?"', r'\1?v=ayin"', s)
     s, n = re.subn(r'(<meta name="theme-color" content=)"#[0-9a-fA-F]+"', r'\1"#1d3a32"', s); assert n == 1

@@ -11,6 +11,7 @@ on:
       - dist/library/manifest.webmanifest
       - dist/library/icons/**
       - dist/library/torahcloud-panel.js
+      - dist/library/shas-editions.js
       - scripts/reader-look-release.py
       - .github/workflows/reader-look-release.yml
 permissions:
@@ -48,6 +49,7 @@ jobs:
             /dist/library/manifest.webmanifest
             /dist/library/icons/
             /dist/library/torahcloud-panel.js
+            /dist/library/shas-editions.js
             /dist/library/blog/*/home-card.jpg
       - name: Identify the current complete publication
         id: baseline
