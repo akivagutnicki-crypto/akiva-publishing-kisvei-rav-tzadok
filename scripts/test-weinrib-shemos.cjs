@@ -46,7 +46,16 @@ const route = ref => '#/read/' + ref.replace(/ /g, '_');
         await page.goto(base + '/library/#/audio/shiur/' + t.id);
         const audio = page.locator('.al-player audio'); await audio.waitFor();
         assert.equal(await audio.getAttribute('src'), t.audio);
-        assert.equal((await page.locator('h1.al-title').innerText()).trim(), t.title);
+        // The Reader decorates Haber headings with the short title and a separate os label.
+        const heading = page.locator('h1.al-title[data-sl]');
+        await heading.waitFor();
+        assert.equal((await heading.innerText()).trim(), t.about || t.title);
+        if (t.num) {
+          const label = await page.locator('h1.al-title + .al-row-meta').innerText();
+          assert(label.includes('Tzidkat HaTzadik') && label.includes('Os '), 'missing os label for ' + t.id);
+          assert.equal(t.sourceRef, e.refs[0] + ':1');
+          console.log('Haber heading and os', t.about, label, t.sourceRef);
+        }
         for (const [ext, label] of [['pdf','Transcript PDF'], ['docx','Word transcript']]) {
           const href = await page.getByRole('link', {name:label}).getAttribute('href');
           assert.equal(href, t[ext], 'shiur page pairs its own ' + ext);
